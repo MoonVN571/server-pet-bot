@@ -1,187 +1,192 @@
 import type { PetState } from '../../domain/pet.ts';
 import type { StageId } from '../../domain/stage.ts';
-import { COLORS as C, ellipse, poly, shape, star, type Ctx } from './brush.ts';
+import { at, box, COLORS as C, ellipse, poly, shape, spiral, type Ctx, type Path } from './brush.ts';
 
 export type Mood = Exclude<PetState, 'ranAway'>;
 
-/** The mascot: a jade dumpling whose sprout grows with every stage. Drawn around (0, 0), about 110 units tall. */
+const SHIFT = 2.4;
+const print = (ctx: Ctx, path: Path, fill: string, width = 5) => shape(ctx, path, { fill, width, shift: SHIFT });
+const carve = (ctx: Ctx, path: Path, width = 3.5) => shape(ctx, path, { width });
+const stoneFor = (mood: Mood) => (mood === 'hungry' ? C.stonePale : C.stone);
+
+/**
+ * The mascot: a village stone dog that is carved further at every stage, from a pebble to a guardian.
+ * Drawn around (0, 0), about 120 units tall.
+ */
 export function drawCreature(ctx: Ctx, stage: StageId, mood: Mood): void {
-  if (stage === 'egg') return drawEgg(ctx, mood);
-  if (stage === 'legend') drawWings(ctx);
-  if (stage === 'adult' || stage === 'legend') drawTail(ctx, stage === 'legend' ? C.gold : C.jade);
-  drawHeadgear(ctx, stage, 'behind');
-  drawBody(ctx);
-  if (stage === 'adult' || stage === 'legend') drawScarf(ctx, stage === 'legend' ? C.gold : C.coral);
-  drawFace(ctx, mood);
-  drawHeadgear(ctx, stage, 'front');
+  if (stage === 'egg') return drawPebble(ctx, mood);
+  if (stage === 'baby') return at(ctx, 0, 12, 0.8, () => drawDog(ctx, stage, mood));
+  if (stage === 'teen') return at(ctx, 0, 5, 0.92, () => drawDog(ctx, stage, mood));
+  drawDog(ctx, stage, mood);
 }
 
-const bodyPath = (ctx: Ctx) => {
-  ctx.moveTo(0, -36);
-  ctx.bezierCurveTo(30, -36, 50, -8, 49, 18);
-  ctx.bezierCurveTo(48, 42, 26, 47, 0, 47);
-  ctx.bezierCurveTo(-26, 47, -48, 42, -49, 18);
-  ctx.bezierCurveTo(-50, -8, -30, -36, 0, -36);
-  ctx.closePath();
+function drawPebble(ctx: Ctx, mood: Mood): void {
+  print(ctx, (c) => {
+    c.moveTo(-50, 50);
+    c.bezierCurveTo(-64, 12, -38, -26, 2, -26);
+    c.bezierCurveTo(46, -26, 64, 18, 50, 52);
+    c.quadraticCurveTo(0, 64, -50, 50);
+    c.closePath();
+  }, stoneFor(mood), 6);
+  carve(ctx, spiral(29, 1, 12, 1, 2));
+  carve(ctx, poly([[-38, 6], [-29, -5], [-25, 2]], false));
+  print(ctx, (c) => { c.moveTo(-6, -26); c.quadraticCurveTo(-30, -48, -36, -33); c.quadraticCurveTo(-24, -21, -6, -26); }, C.leaf, 4);
+  drawEyes(ctx, 24, 0.8, mood);
+  drawMouth(ctx, 39, 0.6, mood, false);
+}
+
+function drawDog(ctx: Ctx, stage: Exclude<StageId, 'egg'>, mood: Mood): void {
+  const stone = stoneFor(mood);
+  const guardian = stage === 'legend';
+  const curls = guardian ? [-2.75, -2.25, -1.57, -0.9, -0.4] : stage === 'adult' ? [-2.1, -1.57, -1.04] : [];
+
+  if (guardian) drawFlameTail(ctx);
+  else drawTail(ctx, stone, stage === 'adult');
+  drawBody(ctx, stone, stage !== 'baby');
+  drawEars(ctx, guardian ? C.red : stone);
+  for (const angle of curls) {
+    const [x, y] = [40 * Math.cos(angle), -20 + 38 * Math.sin(angle)];
+    print(ctx, ellipse(x, y, 14), C.gold);
+    carve(ctx, spiral(x, y, 8, x < 0 ? 1 : -1, 0, 1.2), 3);
+  }
+
+  print(ctx, headPath, stone, 6);
+  shape(ctx, muzzlePath, { fill: C.pale, stroke: null });
+  if (stage === 'teen') carve(ctx, spiral(0, -40, 8, 1, 1.2, 1.2), 3.5);
+  drawEyes(ctx, -22, 1, mood);
+  shape(ctx, nosePath, { fill: C.ink, stroke: null });
+  drawMouth(ctx, 6, 1, mood, stage !== 'baby');
+  if (stage !== 'baby') drawCollar(ctx);
+}
+
+const headPath: Path = (c) => {
+  c.moveTo(-42, -26);
+  c.bezierCurveTo(-40, -58, 40, -58, 42, -26);
+  c.bezierCurveTo(52, 0, 36, 16, 0, 16);
+  c.bezierCurveTo(-36, 16, -52, 0, -42, -26);
+  c.closePath();
 };
 
-function drawBody(ctx: Ctx): void {
-  for (const side of [-1, 1]) shape(ctx, ellipse(side * 20, 46, 12, 8), { fill: C.jadeDark });
-  shape(ctx, bodyPath, { fill: C.jade, stroke: null });
-  ctx.save();
-  ctx.beginPath();
-  bodyPath(ctx);
-  ctx.clip();
-  shape(ctx, ellipse(0, 44, 34, 22), { fill: C.jadeLight, stroke: null });
-  shape(ctx, ellipse(-28, -16, 8, 13, 0.6), { fill: C.jadeLight, stroke: null });
-  ctx.restore();
-  shape(ctx, bodyPath, {});
-}
+const muzzlePath: Path = (c) => {
+  c.moveTo(-27, -4);
+  c.quadraticCurveTo(0, -22, 27, -4);
+  c.quadraticCurveTo(24, 13, 0, 13);
+  c.quadraticCurveTo(-24, 13, -27, -4);
+};
 
-export function drawFace(ctx: Ctx, mood: Mood): void {
-  const line = { width: 4.5 };
+const nosePath: Path = (c) => {
+  c.moveTo(-11, -13);
+  c.quadraticCurveTo(0, -18, 11, -13);
+  c.quadraticCurveTo(10, -3, 0, -2);
+  c.quadraticCurveTo(-10, -3, -11, -13);
+};
+
+function drawEars(ctx: Ctx, fill: string): void {
   for (const side of [-1, 1]) {
-    const puffed = mood === 'sulking' ? 1.35 : 1;
-    shape(ctx, ellipse(side * 32, 17, 7.5 * puffed, 5.5 * puffed), { fill: C.blush, stroke: null });
-  }
-  if (mood === 'asleep') {
-    for (const side of [-1, 1]) shape(ctx, (c) => c.arc(side * 18, 4, 7, 0.15 * Math.PI, 0.85 * Math.PI), line);
-    shape(ctx, ellipse(0, 19, 3.5, 4.5), { fill: C.ink, stroke: null });
-    return;
-  }
-  const [eyeW, eyeH] = mood === 'hungry' ? [9.5, 11] : [7, 9];
-  for (const side of [-1, 1]) {
-    shape(ctx, ellipse(side * 18, 5, eyeW, eyeH), { fill: C.ink, stroke: null });
-    const look = mood === 'sulking' ? 3 : -2.2;
-    shape(ctx, ellipse(side * 18 + look, 1, 3), { fill: C.white, stroke: null });
-    if (mood === 'hungry') shape(ctx, ellipse(side * 18 + 3, 10, 2), { fill: C.white, stroke: null });
-    if (mood === 'sulking') shape(ctx, poly([[side * 28, -11], [side * 10, -4]], false), { width: 5.5 });
-  }
-  if (mood === 'normal') {
-    shape(ctx, (c) => { c.arc(0, 14, 8, 0, Math.PI); c.closePath(); }, { fill: C.coralDark, width: 4 });
-  } else if (mood === 'hungry') {
-    shape(ctx, poly([[-10, 22], [-5, 18], [0, 22], [5, 18], [10, 22]], false), line);
-    shape(ctx, (c) => { c.moveTo(9, 24); c.quadraticCurveTo(3, 34, 9, 35); c.quadraticCurveTo(15, 34, 9, 24); }, { fill: C.sky, width: 3 });
-  } else {
-    shape(ctx, (c) => c.arc(0, 27, 8, 1.15 * Math.PI, 1.85 * Math.PI), line);
-  }
-}
-
-function drawEgg(ctx: Ctx, mood: Mood): void {
-  const egg = (c: Ctx) => {
-    c.moveTo(0, -52);
-    c.bezierCurveTo(26, -52, 43, -12, 43, 12);
-    c.bezierCurveTo(43, 36, 24, 49, 0, 49);
-    c.bezierCurveTo(-24, 49, -43, 36, -43, 12);
-    c.bezierCurveTo(-43, -12, -26, -52, 0, -52);
-    c.closePath();
-  };
-  shape(ctx, egg, { fill: C.cream, stroke: null });
-  ctx.save();
-  ctx.beginPath();
-  egg(ctx);
-  ctx.clip();
-  for (const [x, y, r] of [[-26, -18, 9], [20, -32, 7], [34, 4, 8], [-34, 34, 10], [28, 38, 9], [2, 46, 7]] as const) {
-    shape(ctx, ellipse(x, y, r), { fill: C.jade, stroke: null });
-  }
-  ctx.restore();
-  shape(ctx, egg, {});
-  shape(ctx, poly([[-8, -50], [-3, -40], [4, -44], [8, -33]], false), { width: 4 });
-  drawFace(ctx, mood);
-}
-
-function drawHeadgear(ctx: Ctx, stage: StageId, layer: 'behind' | 'front'): void {
-  if (stage === 'baby') {
-    if (layer === 'behind') return;
-    const shell: [number, number][] = [[-31, -23], [-20, -17], [-11, -25], [0, -17], [11, -25], [20, -17], [31, -23]];
-    shape(ctx, (c) => {
-      poly(shell, false)(c);
-      c.bezierCurveTo(27, -60, -27, -60, -31, -23);
+    print(ctx, (c) => {
+      c.moveTo(side * 30, -44);
+      c.bezierCurveTo(side * 58, -58, side * 66, -28, side * 54, -8);
+      c.bezierCurveTo(side * 46, -12, side * 40, -20, side * 40, -30);
       c.closePath();
-    }, { fill: C.cream });
-    shape(ctx, ellipse(-10, -38, 5), { fill: C.jade, stroke: null });
-    shape(ctx, ellipse(11, -33, 4), { fill: C.jade, stroke: null });
+    }, fill, 5.5);
+  }
+}
+
+function drawBody(ctx: Ctx, stone: string, carved: boolean): void {
+  print(ctx, (c) => {
+    c.moveTo(-30, 2);
+    c.bezierCurveTo(-44, 30, -46, 48, -42, 56);
+    c.lineTo(42, 56);
+    c.bezierCurveTo(46, 48, 44, 30, 30, 2);
+    c.closePath();
+  }, stone, 6);
+  for (const side of [-1, 1]) {
+    if (carved) carve(ctx, spiral(side * 32, 41, 9, side, 1));
+    print(ctx, box(side * 12 - 10, 22, 20, 36, 9), C.pale);
+    for (const x of [-3, 4]) carve(ctx, poly([[side * 12 + x, 50], [side * 12 + x, 56]], false), 3);
+  }
+}
+
+function drawTail(ctx: Ctx, stone: string, curled: boolean): void {
+  if (curled) {
+    print(ctx, ellipse(54, 24, 15), C.gold);
+    carve(ctx, spiral(54, 24, 9, -1, 2, 1.2), 3);
     return;
   }
-  if (layer === 'front') return;
-  if (stage === 'teen') {
-    shape(ctx, poly([[0, -34], [0, -48]], false), { width: 5 });
-    drawLeaf(ctx, 0, -46, -1);
-    drawLeaf(ctx, 0, -46, 1);
-  } else if (stage === 'adult') {
-    drawLeaf(ctx, 0, -38, -1);
-    drawLeaf(ctx, 0, -38, 1);
-    for (let i = 0; i < 5; i++) {
-      const angle = (i * 2 * Math.PI) / 5 - Math.PI / 2;
-      shape(ctx, ellipse(10 * Math.cos(angle), -49 + 10 * Math.sin(angle), 7.5), { fill: C.coral, width: 4 });
+  print(ctx, (c) => {
+    c.moveTo(30, 40);
+    c.bezierCurveTo(62, 40, 60, 8, 44, 12);
+    c.bezierCurveTo(48, 24, 38, 26, 30, 24);
+    c.closePath();
+  }, stone);
+}
+
+function drawFlameTail(ctx: Ctx): void {
+  for (const [x, y, scale, turn] of [[46, 22, 1, 0.5], [54, 2, 1.1, 0.2], [42, 40, 0.8, 0.9]] as const) {
+    at(ctx, x, y, scale, () => print(ctx, (c) => {
+      c.moveTo(-14, 8);
+      c.quadraticCurveTo(16, 14, 24, -18);
+      c.quadraticCurveTo(4, -14, -14, -8);
+      c.closePath();
+    }, C.red, 4.5), turn);
+  }
+}
+
+function drawCollar(ctx: Ctx): void {
+  print(ctx, (c) => {
+    c.moveTo(-34, 14);
+    c.quadraticCurveTo(0, 30, 34, 14);
+    c.lineTo(33, 21);
+    c.quadraticCurveTo(0, 37, -33, 21);
+    c.closePath();
+  }, C.red, 4);
+  print(ctx, ellipse(0, 30, 8), C.gold, 4);
+  carve(ctx, poly([[0, 31], [0, 36]], false), 3);
+}
+
+function drawEyes(ctx: Ctx, y: number, s: number, mood: Mood): void {
+  for (const side of [-1, 1]) {
+    const x = side * 20 * s;
+    if (mood === 'asleep') {
+      carve(ctx, (c) => { c.moveTo(x - 10 * s, y); c.quadraticCurveTo(x, y + 10 * s, x + 10 * s, y); }, 5);
+      continue;
     }
-    shape(ctx, ellipse(0, -49, 6), { fill: C.gold, width: 3.5 });
-  } else if (stage === 'legend') {
-    shape(ctx, poly([[-25, -28], [-31, -55], [-13, -43], [0, -63], [13, -43], [31, -55], [25, -28]]), { fill: C.gold });
-    shape(ctx, ellipse(0, -42, 5), { fill: C.coral, width: 3.5 });
+    shape(ctx, ellipse(x, y, 12 * s, 13 * s), { fill: C.white, width: 4.5 });
+    // Hungry eyes look down at the bowl, sulking ones look away.
+    const [lookX, lookY] = mood === 'hungry' ? [side * -1, 5] : mood === 'sulking' ? [-5, 1] : [side * -2, 1];
+    shape(ctx, ellipse(x + lookX * s, y + lookY * s, 6 * s, 7.5 * s), { fill: C.ink, stroke: null });
+    shape(ctx, ellipse(x + (lookX - 2) * s, y + (lookY - 3) * s, 2.2 * s), { fill: C.white, stroke: null });
+    const [outer, inner] = mood === 'sulking' ? [-20, -8] : mood === 'hungry' ? [-12, -21] : [-14, -17];
+    carve(ctx, (c) => {
+      c.moveTo(x + side * 14 * s, y + outer * s);
+      c.quadraticCurveTo(x + side * 2 * s, y - 23 * s, x - side * 11 * s, y + inner * s);
+    }, 5.5);
   }
 }
 
-function drawLeaf(ctx: Ctx, x: number, y: number, side: -1 | 1): void {
-  shape(ctx, (c) => {
-    c.moveTo(x, y);
-    c.quadraticCurveTo(x + side * 8, y - 18, x + side * 28, y - 12);
-    c.quadraticCurveTo(x + side * 22, y + 6, x, y);
-    c.closePath();
-  }, { fill: C.jadeDark, width: 4.5 });
+function drawMouth(ctx: Ctx, y: number, s: number, mood: Mood, fangs: boolean): void {
+  if (mood === 'hungry') return shape(ctx, ellipse(0, y, 7 * s, 5.5 * s), { fill: C.red, width: 4 });
+  if (mood === 'sulking') return carve(ctx, (c) => { c.moveTo(-11 * s, y + 4 * s); c.quadraticCurveTo(0, y - 6 * s, 11 * s, y + 4 * s); }, 4.5);
+  carve(ctx, (c) => {
+    c.moveTo(-20 * s, y - 5 * s);
+    c.quadraticCurveTo(-10 * s, y + 5 * s, 0, y - 3 * s);
+    c.quadraticCurveTo(10 * s, y + 5 * s, 20 * s, y - 5 * s);
+  }, 4.5);
+  if (!fangs) return;
+  for (const side of [-1, 1]) shape(ctx, poly([[side * 15, y - 1], [side * 8, y + 0.5], [side * 12, y + 7]]), { fill: C.white, width: 2.5 });
 }
 
-function drawScarf(ctx: Ctx, color: string): void {
-  shape(ctx, poly([[22, 34], [38, 52], [26, 55], [14, 38]]), { fill: color, width: 4 });
-  shape(ctx, (c) => {
-    c.moveTo(-46, 28);
-    c.quadraticCurveTo(0, 44, 46, 28);
-    c.lineTo(43, 37);
-    c.quadraticCurveTo(0, 53, -43, 37);
-    c.closePath();
-  }, { fill: color, width: 4 });
+/** What is left when the pet runs away. */
+export function drawCollarAndPaws(ctx: Ctx): void {
+  print(ctx, (c) => { c.ellipse(-8, -16, 38, 24, -0.2, 0, Math.PI * 2); c.moveTo(20, -20); c.ellipse(-8, -18, 27, 14, -0.2, 0, Math.PI * 2, true); }, C.red, 5.5);
+  print(ctx, ellipse(2, 12, 14), C.gold, 5.5);
+  carve(ctx, poly([[2, 14], [2, 24]], false), 4.5);
+  for (const [x, y] of [[34, 22], [46, 46]] as const) drawPaw(ctx, x, y, 0.85);
 }
 
-function drawTail(ctx: Ctx, color: string): void {
-  shape(ctx, (c) => {
-    c.moveTo(38, 36);
-    c.bezierCurveTo(66, 40, 70, 12, 56, 6);
-    c.bezierCurveTo(60, 20, 50, 24, 42, 20);
-    c.closePath();
-  }, { fill: color });
+export function drawPaw(ctx: Ctx, x: number, y: number, scale: number): void {
+  at(ctx, x, y, scale, () => {
+    shape(ctx, ellipse(0, 4, 8, 6.5), { fill: C.ink, stroke: null });
+    for (const [dx, dy] of [[-9, -4], [0, -8], [9, -4]] as const) shape(ctx, ellipse(dx, dy, 3.6), { fill: C.ink, stroke: null });
+  }, 0.3);
 }
-
-function drawWings(ctx: Ctx): void {
-  for (const side of [-1, 1]) {
-    shape(ctx, (c) => {
-      c.moveTo(side * 36, 8);
-      c.quadraticCurveTo(side * 46, -34, side * 72, -34);
-      c.quadraticCurveTo(side * 66, -22, side * 70, -14);
-      c.quadraticCurveTo(side * 60, -8, side * 62, 2);
-      c.quadraticCurveTo(side * 50, 4, side * 42, 18);
-      c.closePath();
-    }, { fill: C.goldLight });
-  }
-}
-
-export function drawZzz(ctx: Ctx, x: number, y: number, color: string = C.lilac): void {
-  for (const [dx, dy, s] of [[0, 0, 7], [15, -15, 10]] as const) {
-    const z = poly([[x + dx - s, y + dy - s], [x + dx + s, y + dy - s], [x + dx - s, y + dy + s], [x + dx + s, y + dy + s]], false);
-    shape(ctx, z, { stroke: C.ink, width: 9 });
-    shape(ctx, z, { stroke: color, width: 4.5 });
-  }
-}
-
-/** The stick and bundle the pet leaves with. */
-export function drawBindle(ctx: Ctx): void {
-  shape(ctx, poly([[-40, 48], [34, -40]], false), { stroke: C.ink, width: 13 });
-  shape(ctx, poly([[-40, 48], [34, -40]], false), { stroke: C.wood, width: 6 });
-  shape(ctx, ellipse(24, -10, 29, 27), { fill: C.coral });
-  shape(ctx, poly([[24, -32], [6, -50], [20, -54], [30, -38], [46, -50], [50, -38]]), { fill: C.coral });
-  for (const [x, y] of [[12, -16], [32, -20], [20, 3], [39, -2]] as const) shape(ctx, ellipse(x, y, 4), { fill: C.cream, stroke: null });
-}
-
-export function drawSparkles(ctx: Ctx, spots: readonly (readonly [number, number, number])[]): void {
-  for (const [x, y, r] of spots) shape(ctx, star(x, y, r, r * 0.35, 4), { fill: C.goldLight, width: 3 });
-}
-

@@ -1,7 +1,7 @@
 import type { Messages } from './en.ts';
 
 export const vi: Messages = {
-  stages: { egg: 'Trứng', baby: 'Bé', teen: 'Choai', adult: 'Trưởng thành', legend: 'Huyền thoại' },
+  stages: { egg: 'Hòn sỏi', baby: 'Cún đá', teen: 'Chó đá', adult: 'Nghê con', legend: 'Nghê canh làng' },
   states: {
     normal: { label: 'Vui vẻ', line: 'Đang chạy lăng xăng khắp server.', channel: 'đang-chơi' },
     hungry: { label: 'Đói', line: 'Bụng réo ầm ầm, ai có gì ăn không?', channel: 'đói-quá' },

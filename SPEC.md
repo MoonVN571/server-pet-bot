@@ -30,7 +30,7 @@ Fullness and happiness go from 0 to 100 and start at 80. XP only grows.
 
 Stats are computed from elapsed time, so downtime is handled correctly.
 
-Stages: Egg 0, Baby 100, Teen 500, Adult 2,000, Legend 10,000 XP.
+Stages: Pebble 0, Stone Pup 100, Stone Dog 500, Young Guardian 2,000, Village Guardian 10,000 XP. In code and data they keep the ids `egg`, `baby`, `teen`, `adult` and `legend`.
 
 | Action | Fullness | Happiness | XP | Cooldown per member |
 | --- | --- | --- | --- | --- |
@@ -72,7 +72,7 @@ English and Vietnamese. Command names follow each member's Discord language. Pub
 
 ## Visual identity
 
-The mascot is a jade dumpling whose sprout grows with each stage. The avatar, 22 custom emojis and the `/pet` picture come from the same canvas code. Pictures contain no text, so they need no fonts and fit every language. Emojis are uploaded to the bot's own application on startup; standard emojis are the fallback.
+The mascot is a village stone dog, inspired by the guardians at Vietnamese village gates. It is carved further at every stage. The technique is a folk woodblock print: thick ink lines, flat colors that sit slightly off the lines, speckled paper, and the carved spiral as the signature. The avatar, 22 custom emojis and the `/pet` picture come from the same canvas code. Pictures contain no text, so they need no fonts and fit every language. Emojis use a simplified head, thicker lines and a paper rim that keeps them visible on the dark theme. They are uploaded to the bot's own application on startup; standard emojis are the fallback.
 
 ## Technical constraints
 

@@ -12,9 +12,9 @@ import type { EmojiBook } from './emoji-book.ts';
 import { LANGUAGE_NAMES, messagesIn } from './i18n/index.ts';
 
 const STATE_COLORS: Record<PetState, number> = {
-  normal: 0x58c9a3, hungry: 0xffc94d, sulking: 0xff7a66, asleep: 0x4f9fd8, ranAway: 0x8e99b3,
+  normal: 0x4c7a5a, hungry: 0xe3a32c, sulking: 0xc63d2c, asleep: 0x87938f, ranAway: 0x2a1b18,
 };
-const EVENT_COLOR = 0xa99cf0;
+const EVENT_COLOR = 0xb9703f;
 const CARD_FILE = 'pet.png';
 
 export const petName = (pet: { name: string }) => escapeMarkdown(pet.name);

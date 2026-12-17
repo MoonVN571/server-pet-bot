@@ -11,4 +11,5 @@
 | 2026-12-17 | Clean Architecture with four layers, no framework or DI container | The project is also for learning; wiring by hand shows how it works |
 | 2026-12-17 | Public text in the server language, private text in the member's | A shared message can only have one language |
 | 2026-12-17 | Application emojis | They work in every server without using its emoji slots |
+| 2026-12-17 | Stone guardian in folk print style instead of the first green mascot | The owner found the first one too familiar; village guardians fit a pet the whole neighborhood shares |
 | 2026-12-17 | Pictures without text | No fonts to install and nothing to translate |

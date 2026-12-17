@@ -1,8 +1,8 @@
 # Server Pet Bot
 
-<img src="assets/avatar.png" width="128" align="right" alt="Bot avatar: a green dumpling creature with a sprout">
+<img src="assets/avatar.png" width="128" align="right" alt="Bot avatar: a stone guardian dog with a golden mane">
 
-Virtual pets for Discord servers. Raise one pet together, or give every member their own. Chatting feeds them; silence makes them pack their bags.
+Virtual stone guardians for Discord servers. Raise one pet together, or give every member their own. Chatting feeds them; silence makes them pack their bags.
 
 ![Pet cards in every mood](assets/cards-preview.png)
 

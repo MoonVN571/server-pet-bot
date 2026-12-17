@@ -1,116 +1,155 @@
 import { createCanvas } from '@napi-rs/canvas';
-import { at, box, COLORS as C, ellipse, heart, poly, shape, star, type Ctx } from './brush.ts';
-import { drawBindle, drawCreature, drawFace, drawSparkles, drawZzz, type Mood } from './creature.ts';
+import type { StageId } from '../../domain/stage.ts';
+import { at, box, COLORS as C, ellipse, grain, heart, poly, shape, spiral, withRim, type Ctx, type Path } from './brush.ts';
+import { drawCollarAndPaws, drawCreature, type Mood } from './creature.ts';
 
 const SIZE = 128;
+/** Emojis are shown at about 22 px, so lines are thicker than on the big drawings and nothing is carved. */
+const LINE = 8;
 type Draw = (ctx: Ctx) => void;
 
-const creature = (stage: Parameters<typeof drawCreature>[1], scale: number, dy = 0): Draw =>
-  (ctx) => at(ctx, 0, dy, scale, () => drawCreature(ctx, stage, 'normal'));
+const solid = (ctx: Ctx, path: Path, fill: string, width = LINE) => shape(ctx, path, { fill, width });
+const ink = (ctx: Ctx, path: Path, width = 7) => shape(ctx, path, { width });
 
-/** A close-up of the face, so moods stay readable at 22 px. */
-const face = (mood: Mood, color: string, extra?: Draw): Draw => (ctx) => {
-  shape(ctx, ellipse(0, 0, 54, 51), { fill: color, width: 6 });
-  shape(ctx, ellipse(-28, -28, 9, 13, 0.8), { fill: 'rgba(255,255,255,.55)', stroke: null });
-  at(ctx, 0, -8, 1.3, () => drawFace(ctx, mood));
-  extra?.(ctx);
+const facePath: Path = (c) => {
+  c.moveTo(-42, -14);
+  c.bezierCurveTo(-40, -44, 40, -44, 42, -14);
+  c.bezierCurveTo(52, 22, 34, 46, 0, 46);
+  c.bezierCurveTo(-34, 46, -52, 22, -42, -14);
+  c.closePath();
 };
 
-const medal = (metal: string, shine: string, ribbon: string): Draw => (ctx) => {
-  shape(ctx, poly([[-34, -56], [-8, -56], [14, -8], [-12, -2]]), { fill: ribbon });
-  shape(ctx, poly([[34, -56], [8, -56], [-14, -8], [12, -2]]), { fill: ribbon });
-  shape(ctx, ellipse(0, 22, 34), { fill: metal, width: 6 });
-  shape(ctx, star(0, 23, 19, 9), { fill: shine, width: 4 });
+const CURLS: Record<Exclude<StageId, 'egg'>, [number, number][]> = {
+  baby: [],
+  teen: [[0, -43]],
+  adult: [[-22, -42], [22, -42], [0, -48]],
+  legend: [[-40, -22], [40, -22], [-22, -42], [22, -42], [0, -50]],
+};
+
+/** A simplified head: the full creature would turn to mush at emoji size. */
+const head = (stage: Exclude<StageId, 'egg'>, mood: Mood = 'normal'): Draw => (ctx) => at(ctx, 0, 4, 0.98, () => {
+  for (const [x, y] of CURLS[stage]) solid(ctx, ellipse(x, y, 15), C.gold);
+  for (const side of [-1, 1]) {
+    solid(ctx, (c) => {
+      c.moveTo(side * 34, -30);
+      c.bezierCurveTo(side * 60, -34, side * 62, 6, side * 49, 22);
+      c.closePath();
+    }, stage === 'legend' ? C.red : C.stone);
+  }
+  solid(ctx, facePath, mood === 'hungry' ? C.stonePale : C.stone);
+  shape(ctx, ellipse(0, 26, 25, 15), { fill: C.pale, stroke: null });
+  for (const side of [-1, 1]) {
+    const x = side * 20;
+    if (mood === 'asleep') {
+      ink(ctx, (c) => { c.moveTo(x - 10, 0); c.quadraticCurveTo(x, 10, x + 10, 0); });
+      continue;
+    }
+    shape(ctx, ellipse(x, 0, 13, 14), { fill: C.white });
+    shape(ctx, ellipse(x - side * 2, mood === 'hungry' ? 5 : 1, 7, 8), { fill: C.ink, stroke: null });
+    if (mood === 'sulking') ink(ctx, poly([[side * 35, -22], [side * 8, -10]], false), 9);
+  }
+  shape(ctx, ellipse(0, 17, 10, 6.5), { fill: C.ink, stroke: null });
+  if (mood === 'hungry') return shape(ctx, ellipse(0, 34, 8), { fill: C.red });
+  const bend = mood === 'sulking' ? -1 : 1;
+  ink(ctx, (c) => { c.moveTo(-13, 33 - bend * 3); c.quadraticCurveTo(0, 33 + bend * 8, 13, 33 - bend * 3); }, 6);
+});
+
+const medal = (metal: string, ribbon: string): Draw => (ctx) => {
+  for (const side of [-1, 1]) solid(ctx, poly([[side * 34, -54], [side * 8, -54], [side * -12, -8], [side * 14, -4]]), ribbon);
+  solid(ctx, ellipse(0, 20, 34), metal);
+  ink(ctx, spiral(0, 20, 18, 1, 0, 1.3), 6);
 };
 
 /** Each icon is drawn around (0, 0) inside a 128 px square. */
 const ICONS = {
-  egg: creature('egg', 1.12, 2),
-  baby: creature('baby', 1.1, 2),
-  teen: creature('teen', 1.02, 8),
-  adult: creature('adult', 0.96, 6),
-  legend: creature('legend', 0.84, 5),
+  egg: (ctx) => at(ctx, 0, -14, 0.98, () => drawCreature(ctx, 'egg', 'normal')),
+  baby: head('baby'),
+  teen: head('teen'),
+  adult: head('adult'),
+  legend: head('legend'),
 
-  normal: face('normal', C.jade),
-  hungry: face('hungry', C.gold),
-  sulking: face('sulking', C.coral),
-  asleep: face('asleep', C.sky, (ctx) => drawZzz(ctx, 32, -36)),
-  ranAway: drawBindle,
+  normal: (ctx) => {
+    head('baby')(ctx);
+    solid(ctx, (c) => { c.moveTo(-9, 39); c.lineTo(9, 39); c.lineTo(9, 48); c.quadraticCurveTo(0, 62, -9, 48); c.closePath(); }, C.red, 6);
+  },
+  hungry: head('baby', 'hungry'),
+  sulking: head('baby', 'sulking'),
+  asleep: (ctx) => {
+    at(ctx, -5, 7, 0.9, () => head('baby', 'asleep')(ctx));
+    ink(ctx, poly([[28, -54], [50, -54], [28, -30], [50, -30]], false), 8);
+  },
+  ranAway: drawCollarAndPaws,
 
   bowl: (ctx) => {
-    for (const x of [-18, 2, 22]) {
-      shape(ctx, (c) => { c.moveTo(x, -32); c.quadraticCurveTo(x - 9, -41, x, -48); c.quadraticCurveTo(x + 8, -54, x, -60); }, { stroke: C.grey, width: 6 });
-    }
-    shape(ctx, (c) => { c.ellipse(0, 0, 43, 25, 0, Math.PI, 0); c.closePath(); }, { fill: C.cream, width: 6 });
-    shape(ctx, ellipse(-12, -10, 4), { fill: C.jade, stroke: null });
-    shape(ctx, ellipse(14, -9, 4), { fill: C.coral, stroke: null });
-    shape(ctx, (c) => { c.moveTo(-54, 0); c.lineTo(54, 0); c.quadraticCurveTo(50, 44, 18, 50); c.lineTo(-18, 50); c.quadraticCurveTo(-50, 44, -54, 0); c.closePath(); }, { fill: C.coral, width: 6 });
-    shape(ctx, (c) => { c.moveTo(-36, 16); c.quadraticCurveTo(-32, 32, -20, 38); }, { stroke: C.blush, width: 6 });
+    solid(ctx, (c) => { c.ellipse(0, -2, 42, 34, 0, Math.PI, 0); c.closePath(); }, C.white);
+    for (const [x, y] of [[-14, -16], [12, -20], [2, -10]] as const) shape(ctx, ellipse(x, y, 3.5), { fill: C.ink, stroke: null });
+    solid(ctx, (c) => {
+      c.moveTo(-54, -2); c.lineTo(54, -2);
+      c.quadraticCurveTo(48, 46, 18, 48); c.lineTo(-18, 48);
+      c.quadraticCurveTo(-48, 46, -54, -2); c.closePath();
+    }, C.red);
+    ink(ctx, spiral(0, 22, 12, 1, 0, 1.2), 5.5);
   },
-  hand: (ctx) => {
-    at(ctx, 0, 4, 1, () => {
-      for (const [x, y, h] of [[-28, -28, 50], [-10, -42, 60], [8, -45, 62], [26, -36, 54]] as const) shape(ctx, box(x, y, 17, h, 9), { fill: C.sand });
-      shape(ctx, (c) => { c.moveTo(-28, 4); c.lineTo(-43, -8); c.quadraticCurveTo(-57, -6, -52, 8); c.lineTo(-28, 40); c.closePath(); }, { fill: C.sand });
-      shape(ctx, box(-28, -2, 71, 54, 24), { fill: C.sand });
-      shape(ctx, box(-25, -12, 65, 34, 5), { fill: C.sand, stroke: null });
-      shape(ctx, heart(7, 23, 12), { fill: C.coral, width: 4 });
-    }, 0.12);
-  },
-  heart: (ctx) => {
-    shape(ctx, heart(0, 6, 46), { fill: C.coral, width: 6 });
-    shape(ctx, ellipse(-25, -17, 7, 11, 0.7), { fill: C.white, stroke: null });
-  },
+  hand: (ctx) => at(ctx, 2, 6, 1, () => {
+    for (const [x, y, h] of [[-28, -30, 50], [-10, -44, 60], [8, -46, 62], [26, -36, 54]] as const) solid(ctx, box(x, y, 18, h, 9), C.paperDeep, 7);
+    solid(ctx, (c) => { c.moveTo(-28, 6); c.lineTo(-43, -8); c.quadraticCurveTo(-57, -6, -52, 8); c.lineTo(-26, 42); c.closePath(); }, C.paperDeep, 7);
+    solid(ctx, box(-28, 0, 72, 52, 22), C.paperDeep, 7);
+    shape(ctx, box(-24, -8, 64, 30, 5), { fill: C.paperDeep, stroke: null });
+    ink(ctx, spiral(8, 24, 13, 1, 0, 1.3), 5.5);
+  }, 0.12),
+  heart: (ctx) => solid(ctx, heart(0, 6, 40), C.red),
   xp: (ctx) => {
-    shape(ctx, star(0, 4, 56, 28), { fill: C.gold, width: 6 });
-    shape(ctx, ellipse(-12, -8, 5, 10, 0.5), { fill: C.goldLight, stroke: null });
+    solid(ctx, box(-11, -56, 22, 20, 8), C.red);
+    solid(ctx, ellipse(0, 6, 46), C.gold);
+    ink(ctx, poly([[-44, -4], [44, -4]], false));
+    shape(ctx, ellipse(0, 22, 8), { fill: C.ink, stroke: null });
+    ink(ctx, poly([[0, 24], [0, 50]], false));
   },
 
   brokenVase: (ctx) => {
-    shape(ctx, poly([[-34, -8], [-18, 4], [-6, -10], [8, 6], [20, -8], [36, 0], [38, 28], [22, 50], [-22, 50], [-38, 28]]), { fill: C.skyDark, width: 6 });
-    shape(ctx, (c) => { c.moveTo(-30, 26); c.quadraticCurveTo(0, 40, 30, 26); }, { stroke: C.cream, width: 7 });
-    at(ctx, -8, -38, 1, () => shape(ctx, poly([[-22, -12], [22, -12], [16, 2], [6, 12], [-4, 2], [-15, 10]]), { fill: C.skyDark, width: 6 }), -0.35);
-    shape(ctx, poly([[36, -44], [52, -34], [38, -22]]), { fill: C.skyDark });
+    solid(ctx, poly([[-38, -6], [-20, 8], [-6, -8], [8, 8], [22, -6], [40, 4], [40, 30], [22, 52], [-22, 52], [-40, 30]]), C.leaf);
+    ink(ctx, spiral(0, 30, 12, 1, 0, 1.2), 5.5);
+    at(ctx, -10, -36, 1, () => solid(ctx, poly([[-24, -14], [24, -14], [17, 2], [6, 13], [-4, 2], [-16, 11]]), C.leaf), -0.35);
+    solid(ctx, poly([[34, -44], [54, -34], [38, -20]]), C.leaf);
   },
   lostCoin: (ctx) => {
-    shape(ctx, ellipse(0, 4, 48), { fill: C.gold, width: 6 });
-    shape(ctx, ellipse(0, 4, 34), { fill: C.goldLight, stroke: C.goldDark, width: 5 });
-    shape(ctx, box(-11, -7, 22, 22, 3), { fill: C.goldDark, width: 5 });
-    drawSparkles(ctx, [[44, -42, 17]]);
+    solid(ctx, ellipse(0, 0, 52), C.gold);
+    ink(ctx, ellipse(0, 0, 37), 5);
+    solid(ctx, box(-14, -14, 28, 28, 2), C.paper);
   },
   angryCat: (ctx) => {
-    shape(ctx, poly([[-48, -50], [-14, -32], [14, -32], [48, -50], [50, 10], [32, 42], [-32, 42], [-50, 10]]), { fill: C.grey, width: 6 });
+    solid(ctx, poly([[-48, -52], [-16, -34], [16, -34], [48, -52], [52, 10], [32, 44], [-32, 44], [-52, 10]]), C.copper);
+    for (const x of [-12, 0, 12]) ink(ctx, poly([[x, -32], [x, -20]], false), 6);
     for (const side of [-1, 1]) {
-      shape(ctx, poly([[side * 40, -36], [side * 26, -26], [side * 40, -18]]), { fill: C.blush, stroke: null });
-      shape(ctx, poly([[side * 36, -10], [side * 12, 2], [side * 16, 12], [side * 34, 10]]), { fill: C.gold, width: 5 });
-      shape(ctx, ellipse(side * 22, 5, 3, 5), { fill: C.ink, stroke: null });
-      shape(ctx, poly([[side * 34, 22], [side * 56, 18]], false), { width: 4 });
-      shape(ctx, poly([[side * 33, 29], [side * 54, 34]], false), { width: 4 });
+      solid(ctx, poly([[side * 38, -14], [side * 10, 0], [side * 16, 13], [side * 36, 10]]), C.white, 6);
+      shape(ctx, ellipse(side * 23, 4, 4, 6), { fill: C.ink, stroke: null });
     }
-    shape(ctx, poly([[-16, 34], [-8, 24], [0, 32], [8, 24], [16, 34]], false), { width: 5 });
-    shape(ctx, poly([[-6, 13], [6, 13], [0, 20]]), { fill: C.coral, width: 3 });
+    ink(ctx, poly([[-17, 34], [-8, 24], [0, 33], [8, 24], [17, 34]], false), 6);
+    shape(ctx, poly([[-7, 13], [7, 13], [0, 21]]), { fill: C.red, width: 4 });
   },
   suddenRain: (ctx) => {
-    for (const [x, y] of [[-30, 32], [0, 42], [30, 32]] as const) {
-      shape(ctx, (c) => { c.moveTo(x + 4, y - 14); c.quadraticCurveTo(x - 14, y + 12, x, y + 14); c.quadraticCurveTo(x + 14, y + 12, x + 4, y - 14); c.closePath(); }, { fill: C.sky });
-    }
-    const cloud: Draw = (c) => { c.moveTo(-34, 16); c.arc(-34, -6, 22, Math.PI / 2, Math.PI * 1.4); c.arc(-4, -24, 28, Math.PI * 1.1, Math.PI * 1.85); c.arc(34, -6, 22, Math.PI * 1.45, Math.PI / 2); c.closePath(); };
-    shape(ctx, cloud, { fill: C.greyLight, width: 6 });
+    for (const [x, y] of [[-30, 26], [2, 34], [34, 26]] as const) ink(ctx, poly([[x, y], [x - 9, y + 22]], false), 9);
+    solid(ctx, (c) => {
+      c.moveTo(-36, 14);
+      c.arc(-34, -8, 22, Math.PI / 2, Math.PI * 1.4);
+      c.arc(-4, -24, 28, Math.PI * 1.1, Math.PI * 1.85);
+      c.arc(34, -8, 22, Math.PI * 1.45, Math.PI / 2);
+      c.closePath();
+    }, C.stonePale);
+    ink(ctx, spiral(-4, -18, 15, 1, 0.5, 1.3), 6);
   },
   foodTruck: (ctx) => {
-    shape(ctx, box(-56, -30, 78, 62, 8), { fill: C.coral, width: 6 });
-    shape(ctx, (c) => { c.moveTo(22, -14); c.lineTo(40, -14); c.quadraticCurveTo(54, 0, 56, 12); c.lineTo(56, 32); c.lineTo(22, 32); c.closePath(); }, { fill: C.gold, width: 6 });
-    shape(ctx, poly([[31, -4], [39, -4], [46, 9], [31, 9]]), { fill: C.sky, width: 4 });
-    shape(ctx, box(-44, -8, 54, 24, 3), { fill: C.cream });
-    for (let i = 0; i < 4; i++) shape(ctx, box(-48 + i * 15.5, -22, 15.5, 17, 4), { fill: i % 2 ? C.cream : C.jade, width: 4 });
-    for (const x of [-32, 32]) {
-      shape(ctx, ellipse(x, 36, 14), { fill: C.ink });
-      shape(ctx, ellipse(x, 36, 5), { fill: C.greyLight, stroke: null });
-    }
+    for (const x of [-38, 38]) ink(ctx, poly([[x, -26], [x, 10]], false), 7);
+    solid(ctx, poly([[-56, -24], [-40, -52], [40, -52], [56, -24]]), C.red);
+    solid(ctx, box(-50, 2, 100, 34, 4), C.gold);
+    solid(ctx, (c) => { c.ellipse(0, 2, 20, 15, 0, Math.PI, 0); c.closePath(); }, C.white, 6);
+    ink(ctx, spiral(0, 20, 9, 1, 0, 1.2), 5);
+    for (const x of [-28, 28]) { solid(ctx, ellipse(x, 42, 14), C.pale, 7); shape(ctx, ellipse(x, 42, 4), { fill: C.ink, stroke: null }); }
   },
 
-  first: medal(C.gold, C.goldLight, C.coral),
-  second: medal(C.greyLight, C.white, C.skyDark),
-  third: medal('#dd9560', '#f7cfa8', C.jadeDark),
+  first: medal(C.gold, C.red),
+  second: medal(C.stonePale, C.leaf),
+  third: medal(C.copper, C.paperDeep),
 } satisfies Record<string, Draw>;
 
 export type IconId = keyof typeof ICONS;
@@ -122,7 +161,8 @@ export function drawIcon(ctx: Ctx, id: IconId, x: number, y: number, size: numbe
 
 export function renderIcon(id: IconId, size = SIZE): Buffer {
   const canvas = createCanvas(size, size);
-  drawIcon(canvas.getContext('2d'), id, size / 2, size / 2, size);
+  // Slightly smaller than the canvas, to leave room for the rim.
+  withRim(canvas.getContext('2d'), size, size * 0.032, (ctx) => drawIcon(ctx, id, size / 2, size / 2, size * 0.9));
   return canvas.toBuffer('image/png');
 }
 
@@ -131,20 +171,10 @@ export function renderAvatar(size = 1024): Buffer {
   const canvas = createCanvas(size, size);
   const ctx = canvas.getContext('2d');
   at(ctx, size / 2, size / 2, size / 256, () => {
-    const sky = ctx.createLinearGradient(0, -128, 0, 128);
-    sky.addColorStop(0, '#ff8a6b');
-    sky.addColorStop(1, '#ffd27a');
-    ctx.fillStyle = sky;
-    ctx.fillRect(-128, -128, 256, 256);
-    shape(ctx, ellipse(0, -8, 84), { fill: 'rgba(255,246,229,.5)', stroke: null });
-    // Neighbourhood rooftops: the pet belongs to the whole block.
-    for (const [x, y, w, fill] of [[-96, 36, 68, C.coral], [96, 36, 68, C.coral]] as const) {
-      shape(ctx, box(x - w / 2 + 6, y, w - 12, 110, 0), { fill: C.cream, width: 5 });
-      shape(ctx, poly([[x - w / 2 - 4, y + 4], [x - w / 4, y - 26], [x + w / 4, y - 26], [x + w / 2 + 4, y + 4]]), { fill, width: 5 });
-      shape(ctx, box(x - 9, y + 18, 18, 20, 3), { fill: C.gold, width: 4 });
-    }
-    shape(ctx, (c) => c.rect(-140, 84, 280, 60), { fill: C.gold, width: 5 });
-    at(ctx, 0, 14, 1.5, () => drawCreature(ctx, 'teen', 'normal'));
+    shape(ctx, (c) => c.rect(-128, -128, 256, 256), { fill: C.red, stroke: null });
+    shape(ctx, ellipse(0, 0, 108), { fill: C.paperDeep, width: 5 });
+    at(ctx, -5, 8, 1.22, () => drawCreature(ctx, 'legend', 'normal'));
   });
+  grain(ctx, 0, 0, size, size);
   return canvas.toBuffer('image/png');
 }

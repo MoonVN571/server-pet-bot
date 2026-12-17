@@ -4,9 +4,9 @@ import { ICON_IDS, renderIcon, type IconId } from './art/icons.ts';
 
 /** Shown until the custom set is uploaded, or if uploading fails. */
 const FALLBACK: Record<IconId, string> = {
-  egg: '🥚', baby: '🐣', teen: '🌱', adult: '🌺', legend: '👑',
+  egg: '🪨', baby: '🐶', teen: '🐕', adult: '🦁', legend: '🐲',
   normal: '😊', hungry: '🤤', sulking: '😤', asleep: '😴', ranAway: '🧳',
-  bowl: '🍚', hand: '🤚', heart: '❤️', xp: '⭐',
+  bowl: '🍚', hand: '🤚', heart: '❤️', xp: '🔔',
   brokenVase: '🏺', lostCoin: '🪙', angryCat: '🐈', suddenRain: '🌧️', foodTruck: '🍜',
   first: '🥇', second: '🥈', third: '🥉',
 };

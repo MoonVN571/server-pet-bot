@@ -1,32 +1,38 @@
-import type { SKRSContext2D } from '@napi-rs/canvas';
+import { createCanvas, type SKRSContext2D } from '@napi-rs/canvas';
 
 export type Ctx = SKRSContext2D;
+export type Path = (ctx: Ctx) => void;
 
+/** Folk woodblock palette: one dark key block over a few flat colors on paper. */
 export const COLORS = {
-  ink: '#22304f',
-  jade: '#58c9a3', jadeDark: '#36a584', jadeLight: '#c9f2dc',
-  gold: '#ffc94d', goldDark: '#f0a02c', goldLight: '#fff0b8',
-  coral: '#ff7a66', coralDark: '#e2543f', blush: '#ff9d8f',
-  cream: '#fff6e5', sand: '#f2dcb8', wood: '#b9784a', woodDark: '#8f5733',
-  sky: '#8fd3f4', skyDark: '#4f9fd8', night: '#2d3a6b', nightDark: '#1f2850',
-  lilac: '#a99cf0', grey: '#8e99b3', greyLight: '#d5dbe8', white: '#ffffff',
+  paper: '#f2e2c0', paperDeep: '#e9c987', white: '#fffaf0',
+  ink: '#2a1b18', red: '#c63d2c', gold: '#e3a32c', leaf: '#4c7a5a',
+  stone: '#9aa39b', stonePale: '#c3c8bd', pale: '#dcdccb', dusk: '#87938f', copper: '#b9703f',
 } as const;
+
+const FULL = Math.PI * 2;
 
 export interface Style {
   fill?: string;
   stroke?: string | null;
   width?: number;
+  /** How far the color plate sits from the ink lines, like a print that was not aligned. */
+  shift?: number;
 }
 
-/** Draws a path with the house style: flat fill and a thick, rounded ink outline. */
-export function shape(ctx: Ctx, path: (ctx: Ctx) => void, { fill, stroke = COLORS.ink, width = 5 }: Style): void {
-  ctx.beginPath();
-  path(ctx);
+export function shape(ctx: Ctx, path: Path, { fill, stroke = COLORS.ink, width = 5, shift = 0 }: Style): void {
   if (fill) {
+    ctx.save();
+    ctx.translate(shift, shift * 0.8);
+    ctx.beginPath();
+    path(ctx);
     ctx.fillStyle = fill;
     ctx.fill();
+    ctx.restore();
   }
   if (stroke) {
+    ctx.beginPath();
+    path(ctx);
     ctx.strokeStyle = stroke;
     ctx.lineWidth = width;
     ctx.lineCap = 'round';
@@ -35,28 +41,34 @@ export function shape(ctx: Ctx, path: (ctx: Ctx) => void, { fill, stroke = COLOR
   }
 }
 
-export const ellipse = (x: number, y: number, rx: number, ry = rx, rotation = 0) => (ctx: Ctx) =>
-  ctx.ellipse(x, y, rx, ry, rotation, 0, Math.PI * 2);
+export const ellipse = (x: number, y: number, rx: number, ry = rx): Path => (ctx) => {
+  ctx.moveTo(x + rx, y);
+  ctx.ellipse(x, y, rx, ry, 0, 0, FULL);
+};
 
-/** An SVG-like polyline or closed polygon. */
-export const poly = (points: readonly (readonly [number, number])[], closed = true) => (ctx: Ctx) => {
+export const poly = (points: readonly (readonly [number, number])[], closed = true): Path => (ctx) => {
   points.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
   if (closed) ctx.closePath();
 };
 
-export const box = (x: number, y: number, w: number, h: number, r: number) => (ctx: Ctx) => ctx.roundRect(x, y, w, h, r);
+export const box = (x: number, y: number, w: number, h: number, r: number): Path => (ctx) => ctx.roundRect(x, y, w, h, r);
 
-export const star = (x: number, y: number, outer: number, inner = outer * 0.5, tips = 5) =>
-  poly(Array.from({ length: tips * 2 }, (_, i) => {
-    const radius = i % 2 === 0 ? outer : inner;
-    const angle = (i * Math.PI) / tips - Math.PI / 2;
-    return [x + radius * Math.cos(angle), y + radius * Math.sin(angle)] as const;
-  }));
+/** The carved spiral, the signature of the style. `direction` is 1 for clockwise, -1 for counterclockwise. */
+export const spiral = (x: number, y: number, radius: number, direction = 1, start = 0, turns = 1.5): Path => (ctx) => {
+  for (let i = 0; i <= 40; i++) {
+    const k = i / 40;
+    const angle = start + direction * k * turns * FULL;
+    const r = radius * (1 - k * 0.92);
+    const [px, py] = [x + r * Math.cos(angle), y + r * Math.sin(angle)];
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+};
 
-export const heart = (x: number, y: number, s: number) => (ctx: Ctx) => {
-  ctx.moveTo(x, y + s * 0.9);
-  ctx.bezierCurveTo(x - s * 1.6, y - s * 0.1, x - s * 0.9, y - s * 1.2, x, y - s * 0.4);
-  ctx.bezierCurveTo(x + s * 0.9, y - s * 1.2, x + s * 1.6, y - s * 0.1, x, y + s * 0.9);
+export const heart = (x: number, y: number, s: number): Path => (ctx) => {
+  ctx.moveTo(x, y + s);
+  ctx.bezierCurveTo(x - s * 1.9, y - s * 0.15, x - s * 1.05, y - s * 1.5, x, y - s * 0.5);
+  ctx.bezierCurveTo(x + s * 1.05, y - s * 1.5, x + s * 1.9, y - s * 0.15, x, y + s);
   ctx.closePath();
 };
 
@@ -68,4 +80,29 @@ export function at(ctx: Ctx, x: number, y: number, scale: number, draw: () => vo
   ctx.scale(scale, scale);
   draw();
   ctx.restore();
+}
+
+/** Speckled paper. Seeded, so the same picture always comes out identical. */
+export function grain(ctx: Ctx, x: number, y: number, w: number, h: number): void {
+  let seed = 7;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < (w * h) / 60; i++) {
+    ctx.fillStyle = random() < 0.65 ? 'rgba(242,226,192,.45)' : 'rgba(42,27,24,.10)';
+    const size = 0.6 + random() * 1.6;
+    ctx.fillRect(x + random() * w, y + random() * h, size, size);
+  }
+}
+
+/** Draws with a paper rim around the silhouette, so ink lines stay visible on Discord's dark theme. */
+export function withRim(ctx: Ctx, size: number, rim: number, draw: (ctx: Ctx) => void): void {
+  const art = createCanvas(size, size);
+  draw(art.getContext('2d'));
+  const silhouette = createCanvas(size, size);
+  const mask = silhouette.getContext('2d');
+  mask.drawImage(art, 0, 0);
+  mask.globalCompositeOperation = 'source-in';
+  mask.fillStyle = COLORS.paper;
+  mask.fillRect(0, 0, size, size);
+  for (let i = 0; i < 32; i++) ctx.drawImage(silhouette, rim * Math.cos((i * FULL) / 32), rim * Math.sin((i * FULL) / 32));
+  ctx.drawImage(art, 0, 0);
 }

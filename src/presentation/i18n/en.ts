@@ -1,6 +1,6 @@
 // English is the reference: every other language must provide the same keys.
 export const en = {
-  stages: { egg: 'Egg', baby: 'Baby', teen: 'Teen', adult: 'Adult', legend: 'Legend' },
+  stages: { egg: 'Pebble', baby: 'Stone Pup', teen: 'Stone Dog', adult: 'Young Guardian', legend: 'Village Guardian' },
   states: {
     normal: { label: 'Happy', line: 'Zooming around the server.', channel: 'playing' },
     hungry: { label: 'Hungry', line: 'Its tummy is rumbling. Got any food?', channel: 'starving' },
