@@ -2,7 +2,7 @@
 
 The place to see what exists, what was checked and what comes next. Update it with every change.
 
-Last updated: 2026-12-17, version 4.0.0
+Last updated: 2026-12-17, version 4.0.1
 
 ## Features
 
@@ -21,6 +21,7 @@ Last updated: 2026-12-17, version 4.0.0
 | Prefix per server, mentions, slash commands | Done | Yes |
 | Settings, profile and help panels | Done | Yes |
 | Developer tools | Done | Yes |
+| Animated pet panel | Done | Yes, and reviewed by eye |
 | English and Vietnamese | Done | Every panel in both |
 
 ## Checked
@@ -43,6 +44,8 @@ Do not start 4.1 before the unchecked items above are done.
 
 ## Known limits
 
+- Drawing an animated panel takes about 0.1 seconds of one CPU core and blocks other work meanwhile. Move it to a worker thread if the bot gets busy.
+- People who turned off GIF autoplay in Discord see the first frame.
 - One replica only. During a deploy the old and new process overlap for a moment, and a change made in that moment can be lost.
 - A missed event closes its message only when someone clicks it.
 - After a decline, the 7 day wait is kept per pair and never cleaned up.
@@ -52,6 +55,7 @@ Do not start 4.1 before the unchecked items above are done.
 
 | Version | Change |
 | --- | --- |
+| 4.0.1 | Animated pet panel |
 | 4.0 | Couples, species, prefix, developer tools. Removed the pet channel, channel renames and personal mode. New collections |
 | 3.0 | Panels, coins, village gate, wardrobe, quests |
 | 2.1 | Stone guardian in folk print style |

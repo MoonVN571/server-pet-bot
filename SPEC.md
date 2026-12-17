@@ -98,3 +98,5 @@ English and Vietnamese. Public messages use the language chosen in `/setup`, or 
 ## Look
 
 Folk woodblock print: thick ink lines, flat colors slightly off the lines, speckled paper, carved spirals. All pictures and emojis are drawn in code and hold no text.
+
+The pet panel shows a looping GIF: the pet breathes and blinks, shivers when hungry, sulks under a raincloud, snores, or leaves a trail when it ran away. Feeding and petting play their own scene. The gate and wardrobe pages show still pictures.

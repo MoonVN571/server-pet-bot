@@ -27,7 +27,7 @@ Dependencies only point towards `domain`. `test/architecture.test.ts` enforces i
 | What does a message look like? | `presentation/panels/` |
 | What opens privately? | `presentation/pages.ts` |
 | Who is asking, and how do I answer? | `presentation/context.ts` |
-| Where are the drawings? | `presentation/art/`, species in `species.ts`, items in `items.ts` |
+| Where are the drawings? | `presentation/art/`, species in `species.ts`, items in `items.ts`, animation in `pet-card.ts` and `gif.ts` |
 
 ## Main ideas
 

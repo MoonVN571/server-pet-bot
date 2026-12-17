@@ -12,7 +12,7 @@ Raise a pet with someone you like. Invite a person, choose an animal together, a
 - A pet for the whole server, if you want one
 - Buttons for almost everything, slash commands and a prefix of your choice, in English and Vietnamese
 
-![Pets at their gates](assets/cards-preview.png)
+![Feeding a carp that became a dragon](assets/pet-feed.gif)
 
 ## Run it
 

@@ -3,6 +3,7 @@ import { CoupleHousehold, type Household, type HomeRef } from '../../application
 import type { Couple } from '../../domain/couple.ts';
 import type { Pet, PetState } from '../../domain/pet.ts';
 import { stageAfter } from '../../domain/stage.ts';
+import type { Reaction } from '../art/pet-card.ts';
 import type { Messages } from '../i18n/index.ts';
 import { encodeRef } from '../refs.ts';
 import { ACCENT, petName, type PanelKit, type View } from './kit.ts';
@@ -26,13 +27,13 @@ export const onShow = (home: Household): PetOnShow =>
 const points = (value: number) => (value > 0 ? Math.max(1, Math.floor(value)) : 0);
 
 /** The main panel, public. The pet must already be up to date. */
-export function petPanel(kit: PanelKit, t: Messages, { pet, ref, coaxersNeeded, couple }: PetOnShow, now: number, note?: string): View {
+export function petPanel(kit: PanelKit, t: Messages, { pet, ref, coaxersNeeded, couple }: PetOnShow, now: number, note?: string, reaction?: Reaction): View {
   const { state, stage } = pet;
   const stages = t.stages[pet.species];
   const next = stageAfter(pet.xp);
   const mood = t.states[state];
   const id = encodeRef(ref);
-  const { file, gallery } = kit.picture(pet, now, `${pet.name}: ${mood.label}`);
+  const { file, gallery } = kit.animation(pet, now, `${pet.name}: ${mood.label}`, reaction);
 
   const keepers = couple
     ? `${kit.icon('heart')} ${couple.members.map(userMention).join(' & ')} · ${t.relations[couple.relation]}`

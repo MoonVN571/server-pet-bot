@@ -19,23 +19,23 @@ const SCALE: Record<Grown, number> = { baby: 0.8, teen: 0.92, adult: 1, legend: 
  * Draws a pet around (0, 0), about 120 units tall. All species share one body plan, with the head around
  * (0, -20) and the neck at y = 20, so every item fits every animal.
  */
-export function drawCreature(ctx: Ctx, species: Species, stage: StageId, mood: Mood, outfit: Readonly<Outfit> = {}): void {
-  if (stage === 'egg') return drawSeed(ctx, species, mood, outfit);
+export function drawCreature(ctx: Ctx, species: Species, stage: StageId, mood: Mood, outfit: Readonly<Outfit> = {}, blink = false): void {
+  if (stage === 'egg') return drawSeed(ctx, species, mood, outfit, blink);
   const scale = SCALE[stage];
-  at(ctx, 0, (1 - scale) * 60, scale, () => drawAnimal(ctx, species, stage, mood, outfit));
+  at(ctx, 0, (1 - scale) * 60, scale, () => drawAnimal(ctx, species, stage, mood, outfit, blink));
 }
 
 /** The first stage is a small thing with a face: a pebble, a ball of yarn, a drop of water... */
-function drawSeed(ctx: Ctx, species: Species, mood: Mood, outfit: Readonly<Outfit>): void {
+function drawSeed(ctx: Ctx, species: Species, mood: Mood, outfit: Readonly<Outfit>, blink: boolean): void {
   SPECIES_ART[species].seed(ctx, Boolean(outfit.head));
-  drawEyes(ctx, 24, 0.8, mood);
+  drawEyes(ctx, 24, 0.8, mood, blink);
   drawMouth(ctx, 39, 0.6, mood);
   // It has no neck or body yet, so those items wait until it grows.
   at(ctx, 0, 41.6, 0.8, () => drawWorn(ctx, outfit, 'eyes'));
   at(ctx, 0, 12, 0.8, () => drawWorn(ctx, outfit, 'head'));
 }
 
-function drawAnimal(ctx: Ctx, species: Species, stage: Grown, mood: Mood, outfit: Readonly<Outfit>): void {
+function drawAnimal(ctx: Ctx, species: Species, stage: Grown, mood: Mood, outfit: Readonly<Outfit>, blink: boolean): void {
   const art = SPECIES_ART[species];
   const color = art.color(stage);
   art.behind(ctx, stage, color);
@@ -45,7 +45,7 @@ function drawAnimal(ctx: Ctx, species: Species, stage: Grown, mood: Mood, outfit
   art.ears(ctx, stage, color);
   print(ctx, headPath, color, 6);
   art.face(ctx, stage);
-  drawEyes(ctx, -22, 1, mood);
+  drawEyes(ctx, -22, 1, mood, blink);
   art.nose(ctx, stage, (y, size = 1) => drawMouth(ctx, y, size, mood));
   if (mood === 'hungry') shape(ctx, (c) => { c.moveTo(17, 6); c.quadraticCurveTo(11, 17, 17, 19); c.quadraticCurveTo(23, 17, 17, 6); }, { fill: C.white, width: 3 });
   if (outfit.neck) drawWorn(ctx, outfit, 'neck');
@@ -100,10 +100,10 @@ function drawCollar(ctx: Ctx): void {
   carve(ctx, poly([[0, 31], [0, 36]], false), 3);
 }
 
-function drawEyes(ctx: Ctx, y: number, s: number, mood: Mood): void {
+function drawEyes(ctx: Ctx, y: number, s: number, mood: Mood, blink: boolean): void {
   for (const side of [-1, 1]) {
     const x = side * 20 * s;
-    if (mood === 'asleep') {
+    if (mood === 'asleep' || blink) {
       carve(ctx, (c) => { c.moveTo(x - 10 * s, y); c.quadraticCurveTo(x, y + 10 * s, x + 10 * s, y); }, 5);
       continue;
     }

@@ -64,6 +64,8 @@ function suite(label: string, skip: boolean, withStore: (run: (store: Store) => 
     const id = await raise(game);
     await Promise.all(Array.from({ length: 5 }, () => game.click('a', `care:feed:${id}`)));
     assert.equal(await coins(store, id), 5);
+    const [panel] = await game.slash('a', 'pet');
+    assert.equal(panel!.payload.files[0].name, 'pet.gif');
     assert.match(textOf(await game.click('b', `care:feed:${id}`)), /In sync/);
     assert.deepEqual([await coins(store, id), (await store.pets.find(id))!.xp], [5 + 8, 5 + 8]);
     const [refusal] = await game.click('c', `care:feed:${id}`);

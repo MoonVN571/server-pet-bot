@@ -67,7 +67,7 @@ export function createCommands({ kit, couples, households, care, news, inviter, 
     if (result.kind === 'cooldown') return context.whisper(context.t.care.cooldown(relative(result.readyAt)));
     const all = await context.publicMessages();
     const notes = [careNote(kit, all, context, action, result), result.evolvedTo ? evolutionText(kit, all, result.home.pet) : ''];
-    await context.show(petPanel(kit, all, onShow(result.home), now, notes.filter(Boolean).join('\n')));
+    await context.show(petPanel(kit, all, onShow(result.home), now, notes.filter(Boolean).join('\n'), action));
     await news.tell(context, ref);
   };
 

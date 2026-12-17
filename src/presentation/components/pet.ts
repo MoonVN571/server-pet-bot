@@ -28,7 +28,7 @@ export class CareHandler implements ComponentHandler {
     const all = await context.publicMessages();
     const note = result.kind === 'done' ? careNote(this.kit, all, context, action, result) : undefined;
     // Redrawn even when refused, so an old panel catches up with the pet.
-    await redraw(interaction, petPanel(this.kit, all, onShow(result.home), now, note));
+    await redraw(interaction, petPanel(this.kit, all, onShow(result.home), now, note, result.kind === 'done' ? action : undefined));
     if (result.kind === 'refused') await context.whisper(t.care[result.reason]);
     if (result.kind === 'cooldown') await context.whisper(t.care.cooldown(relative(result.readyAt)));
     if (result.kind === 'done' && result.evolvedTo) await context.say(evolutionText(this.kit, all, result.home.pet));

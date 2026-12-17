@@ -5,6 +5,7 @@ import { STAGES, type StageId } from '../../domain/stage.ts';
 import type { Outfit } from '../../domain/wardrobe.ts';
 import { at, box, COLORS as C, ellipse, grain, poly, shape, type Ctx } from './brush.ts';
 import { drawCollarAndPaws, drawCreature, drawPaw } from './creature.ts';
+import { encodeGif } from './gif.ts';
 import { drawBowl, drawHome, type HomeLevels } from './home.ts';
 import { drawIcon, type IconId } from './icons.ts';
 
@@ -24,35 +25,100 @@ export interface CardData {
   outfit: Readonly<Outfit>;
 }
 
+/** What someone just did, shown as a small scene. */
+export type Reaction = 'feed' | 'stroke';
+
+const FRAMES = 8;
+const FRAME_DELAY = 180;
+/** Animated cards are drawn smaller: Discord shows them at about this size, and every pixel counts eight times. */
+const GIF_SCALE = 0.8;
+
 /** A scene with the pet, its gate and three meters. It holds no text, so it needs no fonts and fits every language. */
 export function renderPetCard(card: CardData): Buffer {
   const canvas = createCanvas(WIDTH, HEIGHT);
   const ctx = canvas.getContext('2d');
-  ctx.fillStyle = card.night ? C.dusk : C.paper;
-  ctx.fillRect(0, 0, WIDTH, HEIGHT);
-  shape(ctx, ellipse(214, 172, 140), { fill: card.night ? C.paper : C.paperDeep, stroke: null }); // the sun or the moon
-  drawHome(ctx, card.home, card.night);
-  drawBowl(ctx, card.home.bowl, card.state !== 'hungry' && card.state !== 'ranAway');
-  if (card.state === 'ranAway') drawAbsence(ctx);
-  else drawPet(ctx, card, card.state);
+  drawScenery(ctx, card);
+  drawActor(ctx, card, 0);
   grain(ctx, 0, 0, WIDTH, HEIGHT);
   drawMeters(ctx, card); // after the grain, so it stays easy to read
   return canvas.toBuffer('image/png');
 }
 
-function drawPet(ctx: Ctx, card: CardData, state: Exclude<PetState, 'ranAway'>): void {
-  at(ctx, 211, 214, 1.74, () => drawCreature(ctx, card.species, card.stage, state, card.outfit));
-  if (state === 'sulking') drawIcon(ctx, 'suddenRain', 436, 46, 66);
+/** The same scene, alive: the pet breathes, blinks and reacts. Only what moves is drawn more than once. */
+export function renderPetGif(card: CardData, reaction?: Reaction): Buffer {
+  const [width, height] = [WIDTH * GIF_SCALE, HEIGHT * GIF_SCALE];
+  const layer = (draw: (ctx: Ctx) => void) => {
+    const canvas = createCanvas(width, height);
+    const ctx = canvas.getContext('2d');
+    ctx.scale(GIF_SCALE, GIF_SCALE);
+    draw(ctx);
+    return canvas;
+  };
+  const behind = layer((ctx) => drawScenery(ctx, card));
+  const front = layer((ctx) => { grain(ctx, 0, 0, WIDTH, HEIGHT); drawMeters(ctx, card); });
+  const frames = Array.from({ length: FRAMES }, (_, tick) => {
+    const canvas = createCanvas(width, height);
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(behind, 0, 0);
+    ctx.scale(GIF_SCALE, GIF_SCALE);
+    drawActor(ctx, card, tick, reaction);
+    ctx.resetTransform();
+    ctx.drawImage(front, 0, 0);
+    return { data: ctx.getImageData(0, 0, width, height).data, delay: FRAME_DELAY };
+  });
+  return encodeGif(width, height, frames);
+}
+
+function drawScenery(ctx: Ctx, card: CardData): void {
+  ctx.fillStyle = card.night ? C.dusk : C.paper;
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  shape(ctx, ellipse(214, 172, 140), { fill: card.night ? C.paper : C.paperDeep, stroke: null }); // the sun or the moon
+  drawHome(ctx, card.home, card.night);
+  drawBowl(ctx, card.home.bowl, card.state !== 'hungry' && card.state !== 'ranAway');
+}
+
+/** Everything that can move, at a moment from 0 to 7. Moment 0 is the still picture. */
+function drawActor(ctx: Ctx, card: CardData, tick: number, reaction?: Reaction): void {
+  const { state } = card;
+  const wave = Math.sin((tick / FRAMES) * Math.PI * 2);
+  if (state === 'ranAway') return drawAbsence(ctx, tick);
+
+  const hop = reaction ? Math.abs(Math.sin((tick / FRAMES) * Math.PI * 4)) * 9 : 0;
+  const shiver = state === 'hungry' && !reaction ? (tick % 2) * 2.5 : 0;
+  const breath = wave * (state === 'asleep' ? 0.028 : 0.016);
+  ctx.save();
+  // Breathing grows upwards from the ground.
+  ctx.translate(211 + shiver, 318 - hop);
+  ctx.scale(1 - breath / 2, 1 + breath);
+  at(ctx, 0, -104, 1.74, () => drawCreature(ctx, card.species, card.stage, state, card.outfit, reaction ? tick % 4 !== 3 : tick === 5));
+  ctx.restore();
+
+  if (reaction) return drawReaction(ctx, reaction, tick);
+  if (state === 'sulking') drawIcon(ctx, 'suddenRain', 436 + wave * 5, 46, 66);
   if (state === 'asleep') {
     for (const [x, y, s] of [[424, 232, 10], [446, 200, 14]] as const) {
-      shape(ctx, poly([[x - s, y - s], [x + s, y - s], [x - s, y + s], [x + s, y + s]], false), { width: 5.5 });
+      at(ctx, x + wave * 4, y - ((tick + 4) % FRAMES - 4) * 2.2, 1, () =>
+        shape(ctx, poly([[-s, -s], [s, -s], [-s, s], [s, s]], false), { width: 5.5 }));
     }
   }
 }
 
-function drawAbsence(ctx: Ctx): void {
+/** Hearts rise while a hand strokes the head or a bowl is served. */
+function drawReaction(ctx: Ctx, reaction: Reaction, tick: number): void {
+  const swing = Math.sin((tick / FRAMES) * Math.PI * 2);
+  if (reaction === 'stroke') drawIcon(ctx, 'hand', 214 + swing * 46, 108 - Math.abs(swing) * 6, 84);
+  else drawIcon(ctx, 'bowl', 304, 282 - Math.abs(swing) * 10, 84);
+  for (const [x, offset, size] of [[112, 0, 30], [318, 3, 36], [146, 5, 24]] as const) {
+    const age = (tick + offset) % FRAMES;
+    if (age < 6) drawIcon(ctx, 'heart', x + Math.sin(age) * 6, 206 - age * 17, size);
+  }
+}
+
+function drawAbsence(ctx: Ctx, tick: number): void {
   at(ctx, 200, 262, 1.35, () => drawCollarAndPaws(ctx));
-  for (const [x, y] of [[300, 326], [344, 340], [486, 340], [530, 326]] as const) drawPaw(ctx, x, y, 1.05);
+  const steps = [[300, 326], [344, 340], [486, 340], [530, 326]] as const;
+  // The still picture shows the whole trail, the animation walks it.
+  steps.slice(0, tick === 0 ? steps.length : Math.min(tick, steps.length)).forEach(([x, y]) => drawPaw(ctx, x, y, 1.05));
 }
 
 function drawMeters(ctx: Ctx, card: CardData): void {

@@ -5,7 +5,7 @@ import { SPECIES } from '../src/domain/species.ts';
 import { STAGES } from '../src/domain/stage.ts';
 import { ITEM_IDS } from '../src/domain/wardrobe.ts';
 import { ICON_IDS, renderIcon } from '../src/presentation/art/icons.ts';
-import { renderPetCard } from '../src/presentation/art/pet-card.ts';
+import { renderPetCard, renderPetGif } from '../src/presentation/art/pet-card.ts';
 import { SLASH_COMMANDS } from '../src/presentation/commands/slash.ts';
 import { commandWords } from '../src/presentation/message-router.ts';
 import { memoryStore, inspect, play, raise, textOf, type Click, type Sent } from './support.ts';
@@ -89,6 +89,17 @@ test('slash commands have English names and two languages of descriptions', () =
     entry.options?.forEach(check);
   };
   SLASH_COMMANDS.forEach(check);
+});
+
+test('the pet is animated in every state, and the files stay small', () => {
+  const home = { roof: 3, pillars: 3, yard: 3, lanterns: 3, bowl: 3 };
+  const card = { species: 'carp', stage: 'legend', night: true, fullness: 50, happiness: 50, progress: 0.5, home, outfit: {} } as const;
+  for (const state of ['normal', 'hungry', 'sulking', 'asleep', 'ranAway'] as const) {
+    const gif = renderPetGif({ ...card, state });
+    assert.equal(gif.subarray(0, 6).toString(), 'GIF89a');
+    assert.ok(gif.length < 400 * 1024, `${state}: ${gif.length} bytes`);
+  }
+  assert.notDeepEqual(renderPetGif({ ...card, state: 'normal' }, 'feed'), renderPetGif({ ...card, state: 'normal' }, 'stroke'));
 });
 
 test('every species can be drawn in every stage, dressed and undressed', () => {

@@ -9,7 +9,7 @@ import { stageAfter } from '../../domain/stage.ts';
 import type { Outfit } from '../../domain/wardrobe.ts';
 import type { HomeLevels } from '../art/home.ts';
 import type { IconId } from '../art/icons.ts';
-import { renderPetCard } from '../art/pet-card.ts';
+import { renderPetCard, renderPetGif, type CardData, type Reaction } from '../art/pet-card.ts';
 import type { EmojiBook } from '../emoji-book.ts';
 
 /** A Components V2 message body. */
@@ -19,7 +19,6 @@ export interface View {
 }
 
 export const ACCENT = { red: 0xc63d2c, gold: 0xe3a32c, leaf: 0x4c7a5a, stone: 0x9aa39b, copper: 0xb9703f } as const;
-const CARD_FILE = 'pet.png';
 
 export const petName = (pet: { name: string }) => escapeMarkdown(pet.name);
 export const relative = (at: number) => time(Math.ceil(at / 1000), TimestampStyles.RelativeTime);
@@ -70,17 +69,26 @@ export class PanelKit {
   }
 
   /** A picture that is not about one pet. */
-  image(data: Buffer, alt: string) {
+  image(data: Buffer, alt: string, name = 'picture.png') {
     return {
-      file: new AttachmentBuilder(data, { name: CARD_FILE, description: alt }),
-      gallery: new MediaGalleryBuilder().addItems(new MediaGalleryItemBuilder().setURL(`attachment://${CARD_FILE}`).setDescription(alt)),
+      file: new AttachmentBuilder(data, { name, description: alt }),
+      gallery: new MediaGalleryBuilder().addItems(new MediaGalleryItemBuilder().setURL(`attachment://${name}`).setDescription(alt)),
     };
   }
 
-  /** The picture of a pet, and the gallery that shows it. `outfit` allows trying on other items. */
+  /** The pet, alive. `reaction` shows what someone just did. */
+  animation(pet: Pet, now: number, alt: string, reaction?: Reaction) {
+    return this.image(renderPetGif(this.cardOf(pet, now, pet.outfit), reaction), alt, 'pet.gif');
+  }
+
+  /** A still picture, for pages where people compare things. `outfit` allows trying on other items. */
   picture(pet: Pet, now: number, alt: string, outfit: Readonly<Outfit> = pet.outfit) {
+    return this.image(renderPetCard(this.cardOf(pet, now, outfit)), alt);
+  }
+
+  private cardOf(pet: Pet, now: number, outfit: Readonly<Outfit>): CardData {
     const next = stageAfter(pet.xp);
-    const image = renderPetCard({
+    return {
       species: pet.species,
       stage: pet.stage.id,
       state: pet.state,
@@ -90,7 +98,6 @@ export class PanelKit {
       progress: next ? (pet.xp - pet.stage.xp) / (next.xp - pet.stage.xp) : 1,
       home: Object.fromEntries(HOME_PARTS.map((part) => [part, pet.home[part].level])) as HomeLevels,
       outfit,
-    });
-    return this.image(image, alt);
+    };
   }
 }
