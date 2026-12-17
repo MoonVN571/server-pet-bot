@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { MessageFlags } from 'discord.js';
 import { SPECIES } from '../src/domain/species.ts';
 import { STAGES } from '../src/domain/stage.ts';
-import { ITEM_IDS } from '../src/domain/wardrobe.ts';
+import { ITEM_IDS, ITEMS, itemsFor, SLOTS } from '../src/domain/wardrobe.ts';
 import { ICON_IDS, renderIcon } from '../src/presentation/art/icons.ts';
 import { renderPetCard, renderPetGif } from '../src/presentation/art/pet-card.ts';
 import { SLASH_COMMANDS } from '../src/presentation/commands/slash.ts';
@@ -21,7 +21,7 @@ for (const locale of ['en-US', 'vi']) {
 
     const seen = new Set<string>();
     const menus: Record<string, Click> = {
-      'home:pick': { values: ['bowl'] }, 'wardrobe:pick': { values: ['lotusCrown'] }, 'setup:coaxers': { values: ['2'] }, 'invite:pick': { pick: { id: 'x' } },
+      'home:pick': { values: ['bowl'] }, 'wardrobe:pick': { values: ['lotusCrown'] }, 'wardrobe:slot': { values: ['aura'] }, 'setup:coaxers': { values: ['2'] }, 'invite:pick': { pick: { id: 'x' } },
     };
     const explore = async (userId: string, sent: Sent[]): Promise<void> => {
       for (const { payload, how } of sent) {
@@ -89,6 +89,14 @@ test('slash commands have English names and two languages of descriptions', () =
     entry.options?.forEach(check);
   };
   SLASH_COMMANDS.forEach(check);
+});
+
+test('every item changes the picture, and every kind fits in a menu', () => {
+  const home = { roof: 0, pillars: 0, yard: 0, lanterns: 0, bowl: 0 };
+  const draw = (outfit: object) => renderPetCard({ species: 'cat', stage: 'teen', state: 'normal', night: false, fullness: 50, happiness: 50, progress: 0.5, home, outfit }).toString('base64');
+  const pictures = new Set([draw({}), ...ITEM_IDS.map((item) => draw({ [ITEMS[item].slot]: item }))]);
+  assert.equal(pictures.size, ITEM_IDS.length + 1);
+  for (const slot of SLOTS) assert.ok(itemsFor(slot).length >= 1 && itemsFor(slot).length <= 25, slot);
 });
 
 test('the pet is animated in every state, and the files stay small', () => {

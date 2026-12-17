@@ -64,7 +64,19 @@ Couples have one shared fund. For the server pet, each member has a purse per se
 
 Levels cost 100, 300 and 800 coins, three times that for a server pet.
 
-Items: conical hat 150, checkered scarf 150, bow tie 200, sunglasses 250, lotus crown 300, brocade vest 500. One per slot (head, eyes, neck, body).
+Thirty items of seven kinds. A pet wears one of each kind:
+
+| Kind | Items and prices |
+| --- | --- |
+| Head | Party hat 120, conical hat 150, beanie 160, scooter helmet 180, festive turban 220, lotus crown 300, royal crown 900 |
+| Eyes | Pirate eye patch 120, round glasses 150, sunglasses 250, heart glasses 280 |
+| Neck | Checkered scarf 150, bow tie 200, flower garland 220, pearl necklace 350 |
+| Body | Raincoat 260, overalls 280, red star shirt 290, brocade vest 500 |
+| Back | School backpack 250, paper kite 280, cape 400, wings 700 |
+| Held | Palm leaf fan 90, balloon 100, milk tea 120, star lantern 260 |
+| Effects | Floating hearts 400, falling blossoms 450, fireflies 600; they move in the pet panel |
+
+In its first form a pet has no neck or body, so those two kinds show once it grows.
 
 **Daily:** checking in brings 30 coins, plus 5 per day in a row up to 60. Three quests a day bring 20-30 each, and 30 more for all three. Coins go to the couple's fund, or to the purse of people without a couple.
 

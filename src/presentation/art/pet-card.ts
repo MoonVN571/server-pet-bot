@@ -2,11 +2,12 @@ import { createCanvas } from '@napi-rs/canvas';
 import type { PetState } from '../../domain/pet.ts';
 import { SPECIES, type Species } from '../../domain/species.ts';
 import { STAGES, type StageId } from '../../domain/stage.ts';
-import type { Outfit } from '../../domain/wardrobe.ts';
+import { ITEM_IDS, ITEMS, type Outfit } from '../../domain/wardrobe.ts';
 import { at, box, COLORS as C, ellipse, grain, poly, shape, type Ctx } from './brush.ts';
 import { drawCollarAndPaws, drawCreature, drawPaw } from './creature.ts';
 import { encodeGif } from './gif.ts';
 import { drawBowl, drawHome, type HomeLevels } from './home.ts';
+import { drawAura } from './items.ts';
 import { drawIcon, type IconId } from './icons.ts';
 
 const WIDTH = 800;
@@ -92,6 +93,7 @@ function drawActor(ctx: Ctx, card: CardData, tick: number, reaction?: Reaction):
   ctx.scale(1 - breath / 2, 1 + breath);
   at(ctx, 0, -104, 1.74, () => drawCreature(ctx, card.species, card.stage, state, card.outfit, reaction ? tick % 4 !== 3 : tick === 5));
   ctx.restore();
+  at(ctx, 211, 214, 1.5, () => drawAura(ctx, card.outfit, tick, FRAMES));
 
   if (reaction) return drawReaction(ctx, reaction, tick);
   if (state === 'sulking') drawIcon(ctx, 'suddenRain', 436 + wave * 5, 46, 66);
@@ -165,6 +167,24 @@ export function renderGrowthChart(): Buffer {
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   SPECIES.forEach((species, row) => STAGES.forEach(({ id }, column) =>
     at(ctx, (column + 0.5) * cell, (row + 0.55) * cell, 1.08, () => drawCreature(ctx, species, id, 'normal'))));
+  grain(ctx, 0, 0, canvas.width, canvas.height);
+  return canvas.toBuffer('image/png');
+}
+
+/** Every item on an animal, for reviewing the art. */
+export function renderWardrobeChart(): Buffer {
+  const [columns, cell] = [6, 210];
+  const canvas = createCanvas(cell * columns, cell * Math.ceil(ITEM_IDS.length / columns));
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = C.paper;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ITEM_IDS.forEach((item, i) => {
+    const outfit = { [ITEMS[item].slot]: item };
+    at(ctx, ((i % columns) + 0.5) * cell, (Math.floor(i / columns) + 0.58) * cell, 1.02, () => {
+      drawCreature(ctx, SPECIES[i % SPECIES.length]!, 'teen', 'normal', outfit);
+      drawAura(ctx, outfit, 0, FRAMES);
+    });
+  });
   grain(ctx, 0, 0, canvas.width, canvas.height);
   return canvas.toBuffer('image/png');
 }

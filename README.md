@@ -8,9 +8,11 @@ Raise a pet with someone you like. Invite a person, choose an animal together, a
 
 - Two people, one pet, equal rights: shared coins, own cooldowns, and a diary only the two of you see
 - Five animals that grow into legends, such as a carp that becomes a dragon
-- A village gate to build and clothes to try on
+- A village gate to build and 30 items to try on
 - A pet for the whole server, if you want one
 - Buttons for almost everything, slash commands and a prefix of your choice, in English and Vietnamese
+
+![A cat in a crown, with wings and milk tea](assets/pet-dressed.gif)
 
 ![Feeding a carp that became a dragon](assets/pet-feed.gif)
 

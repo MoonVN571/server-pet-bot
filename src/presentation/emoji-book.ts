@@ -9,6 +9,9 @@ const FALLBACK: Record<IconId, string> = {
   bowl: '🍚', hand: '🤚', heart: '❤️', xp: '🔔',
   gate: '⛩️', wardrobe: '👕', quests: '📜', rename: '🖌️',
   conicalHat: '👒', lotusCrown: '🪷', sunglasses: '🕶️', checkScarf: '🧣', bowTie: '🎀', brocadeVest: '🦺',
+  partyHat: '🥳', beanie: '🧢', helmet: '⛑️', turban: '👳', royalCrown: '👑', eyePatch: '🏴‍☠️', roundGlasses: '👓', heartGlasses: '😍',
+  flowerGarland: '🌺', pearlNecklace: '📿', raincoat: '🧥', overalls: '👖', starShirt: '👕', backpack: '🎒', kite: '🪁', cape: '🦸', wings: '🪽',
+  palmFan: '🪭', balloon: '🎈', milkTea: '🧋', starLantern: '🌟', hearts: '💞', blossoms: '🌼', fireflies: '✨',
   brokenVase: '🏺', lostCoin: '🪙', angryCat: '🐈', suddenRain: '🌧️', foodTruck: '🍜',
   first: '🥇', second: '🥈', third: '🥉',
 };

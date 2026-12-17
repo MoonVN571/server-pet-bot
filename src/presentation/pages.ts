@@ -46,7 +46,7 @@ export class Pages {
         const home = await this.households.load(ref, actor, now);
         if (!(home instanceof Household)) return t.unavailable[home.kind];
         if (page === 'dev') return devPanel(kit, t, home, await context.prefix(), note);
-        return page === 'home' ? homePanel(kit, t, home, now, undefined, note) : wardrobePanel(kit, t, home, now, undefined, note);
+        return page === 'home' ? homePanel(kit, t, home, now, undefined, note) : wardrobePanel(kit, t, home, now, { note });
       }
       case 'quests': return questsPanel(kit, t, await this.daily.view(actor, now), now, note);
       case 'top': return leaderboardPanel(kit, t, await this.store.members.top(actor.guildId, LEADERBOARD_SIZE));

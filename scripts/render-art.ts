@@ -2,7 +2,7 @@
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { ICON_IDS, renderAvatar, renderIcon } from '../src/presentation/art/icons.ts';
-import { renderGrowthChart, renderLineup, renderPetCard, renderPetGif, type CardData } from '../src/presentation/art/pet-card.ts';
+import { renderGrowthChart, renderLineup, renderPetCard, renderPetGif, renderWardrobeChart, type CardData } from '../src/presentation/art/pet-card.ts';
 
 rmSync('assets', { recursive: true, force: true });
 mkdirSync('assets/emojis', { recursive: true });
@@ -40,8 +40,13 @@ const boardCtx = board.getContext('2d');
 for (const [i, card] of cards.entries()) boardCtx.drawImage(await loadImage(renderPetCard(card)), (i % 2) * 800, Math.floor(i / 2) * 360);
 writeFileSync('assets/cards-preview.png', board.toBuffer('image/png'));
 
+writeFileSync('assets/wardrobe-preview.png', renderWardrobeChart());
+
 // Animated samples
 writeFileSync('assets/pet-calm.gif', renderPetGif(cards[0]!));
 writeFileSync('assets/pet-asleep.gif', renderPetGif(cards[3]!));
 writeFileSync('assets/pet-stroke.gif', renderPetGif({ ...cards[1]!, state: 'normal', fullness: 70 }, 'stroke'));
 writeFileSync('assets/pet-feed.gif', renderPetGif({ ...cards[6]!, night: false }, 'feed'));
+writeFileSync('assets/pet-dressed.gif', renderPetGif({
+  ...cards[4]!, species: 'cat', stage: 'adult', outfit: { head: 'royalCrown', eyes: 'heartGlasses', neck: 'pearlNecklace', back: 'wings', held: 'milkTea', aura: 'blossoms' },
+}));

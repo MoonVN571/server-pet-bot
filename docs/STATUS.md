@@ -2,7 +2,7 @@
 
 The place to see what exists, what was checked and what comes next. Update it with every change.
 
-Last updated: 2026-12-17, version 4.0.1
+Last updated: 2026-12-17, version 4.0.2
 
 ## Features
 
@@ -16,7 +16,7 @@ Last updated: 2026-12-17, version 4.0.1
 | Five species with five stages | Done | Drawn and reviewed by eye |
 | Server pet, next to couples | Done | Yes |
 | News and events where a pet is used | Done | Yes |
-| Village gate, wardrobe, partner consent from 300 coins | Done | Yes |
+| Village gate, 30 items of seven kinds, partner consent from 300 coins | Done | Yes |
 | Check-in and daily quests | Done | Yes |
 | Prefix per server, mentions, slash commands | Done | Yes |
 | Settings, profile and help panels | Done | Yes |
@@ -55,6 +55,7 @@ Do not start 4.1 before the unchecked items above are done.
 
 | Version | Change |
 | --- | --- |
+| 4.0.2 | 24 more items; new kinds: back, held and effects |
 | 4.0.1 | Animated pet panel |
 | 4.0 | Couples, species, prefix, developer tools. Removed the pet channel, channel renames and personal mode. New collections |
 | 3.0 | Panels, coins, village gate, wardrobe, quests |

@@ -27,18 +27,23 @@ export function drawCreature(ctx: Ctx, species: Species, stage: StageId, mood: M
 
 /** The first stage is a small thing with a face: a pebble, a ball of yarn, a drop of water... */
 function drawSeed(ctx: Ctx, species: Species, mood: Mood, outfit: Readonly<Outfit>, blink: boolean): void {
+  at(ctx, 0, 12, 0.8, () => drawWorn(ctx, outfit, 'back'));
   SPECIES_ART[species].seed(ctx, Boolean(outfit.head));
   drawEyes(ctx, 24, 0.8, mood, blink);
   drawMouth(ctx, 39, 0.6, mood);
   // It has no neck or body yet, so those items wait until it grows.
   at(ctx, 0, 41.6, 0.8, () => drawWorn(ctx, outfit, 'eyes'));
-  at(ctx, 0, 12, 0.8, () => drawWorn(ctx, outfit, 'head'));
+  at(ctx, 0, 12, 0.8, () => {
+    drawWorn(ctx, outfit, 'head');
+    drawWorn(ctx, outfit, 'held');
+  });
 }
 
 function drawAnimal(ctx: Ctx, species: Species, stage: Grown, mood: Mood, outfit: Readonly<Outfit>, blink: boolean): void {
   const art = SPECIES_ART[species];
   const color = art.color(stage);
   art.behind(ctx, stage, color);
+  drawWorn(ctx, outfit, 'back');
   print(ctx, bodyPath, color, 6);
   art.body(ctx, stage, color);
   drawWorn(ctx, outfit, 'body');
@@ -49,9 +54,10 @@ function drawAnimal(ctx: Ctx, species: Species, stage: Grown, mood: Mood, outfit
   art.nose(ctx, stage, (y, size = 1) => drawMouth(ctx, y, size, mood));
   if (mood === 'hungry') shape(ctx, (c) => { c.moveTo(17, 6); c.quadraticCurveTo(11, 17, 17, 19); c.quadraticCurveTo(23, 17, 17, 6); }, { fill: C.white, width: 3 });
   if (outfit.neck) drawWorn(ctx, outfit, 'neck');
-  else if (stage !== 'baby') drawCollar(ctx);
+  else if (stage !== 'baby' && !outfit.body) drawCollar(ctx); // clothes have their own front
   drawWorn(ctx, outfit, 'eyes');
   drawWorn(ctx, outfit, 'head');
+  drawWorn(ctx, outfit, 'held');
 }
 
 const headPath: Path = (c) => {

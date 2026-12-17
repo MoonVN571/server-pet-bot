@@ -3,7 +3,7 @@ import type { EarnDaily } from '../../application/use-cases/earn-daily.ts';
 import type { ImproveHome } from '../../application/use-cases/improve-home.ts';
 import { Household, type Households } from '../../application/households.ts';
 import { isHomePart } from '../../domain/home.ts';
-import { isItem } from '../../domain/wardrobe.ts';
+import { isItem, isSlot, ITEMS } from '../../domain/wardrobe.ts';
 import type { Context } from '../context.ts';
 import type { ComponentHandler, ComponentInteraction } from '../contracts.ts';
 import { isPage } from '../pages.ts';
@@ -66,12 +66,16 @@ export class WardrobeHandler implements ComponentHandler {
     if (action === 'agree' || action === 'refuse') {
       return this.answer(interaction, await this.dress.answerWish(ref, actor, action === 'agree', now), context, now);
     }
+    if (action === 'slot' && isSlot(item)) {
+      const home = await this.households.load(ref, actor, now);
+      return home instanceof Household ? redraw(interaction, wardrobePanel(this.kit, t, home, now, { slot: item })) : context.whisper(t.unavailable[home.kind]);
+    }
     if (!isItem(item)) return;
     if (action === 'buy') return this.answer(interaction, await this.dress.buy(ref, actor, item, now), context, now, item);
     if (action === 'wear') return this.answer(interaction, await this.dress.toggle(ref, actor, item, now), context, now, item);
     const home = await this.households.load(ref, actor, now);
     if (!(home instanceof Household)) return context.whisper(t.unavailable[home.kind]);
-    await redraw(interaction, wardrobePanel(this.kit, t, home, now, item));
+    await redraw(interaction, wardrobePanel(this.kit, t, home, now, { selected: item }));
   }
 
   private async answer(
@@ -83,7 +87,7 @@ export class WardrobeHandler implements ComponentHandler {
     // After taking an item off, the preview must not put it back on.
     const selected = item && (kind !== 'done' || home.pet.isWearing(item)) ? item : undefined;
     const notes = { done: undefined, asked: undefined, notOwned: undefined, noCoins: t.home.noCoins, noWish: t.wardrobe.noWish };
-    await redraw(interaction, wardrobePanel(this.kit, t, home, now, selected, notes[kind]));
+    await redraw(interaction, wardrobePanel(this.kit, t, home, now, { slot: item && ITEMS[item].slot, selected, note: notes[kind] }));
   }
 }
 

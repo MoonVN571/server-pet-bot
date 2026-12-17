@@ -171,8 +171,15 @@ const speciesIcon = (species: Species): Draw => (ctx) => at(ctx, 0, 26, 1, () =>
 });
 
 /** Moves and scales each item from its place on the pet to the middle of an icon. */
-const ITEM_FRAME: Record<ItemId, readonly [centerY: number, scale: number]> = {
-  conicalHat: [-58, 1.05], lotusCrown: [-58, 1.15], sunglasses: [-22, 1.15], checkScarf: [34, 1.35], bowTie: [25, 1.75], brocadeVest: [27, 1.2],
+const ITEM_FRAME: Record<ItemId, readonly [x: number, y: number, scale: number]> = {
+  partyHat: [0, -70, 1.75], conicalHat: [0, -58, 1.05], beanie: [0, -61, 1.2], helmet: [0, -54, 1.15], turban: [0, -60, 1.15],
+  lotusCrown: [0, -58, 1.15], royalCrown: [0, -65, 1.2],
+  eyePatch: [1, -24, 1.2], roundGlasses: [0, -22, 1.15], sunglasses: [0, -22, 1.15], heartGlasses: [0, -22, 1.15],
+  checkScarf: [0, 34, 1.35], bowTie: [0, 25, 1.75], flowerGarland: [0, 24, 1.25], pearlNecklace: [0, 28, 1.35],
+  raincoat: [0, 29, 1.05], overalls: [0, 28, 1.25], starShirt: [0, 27, 1.25], brocadeVest: [0, 27, 1.2],
+  backpack: [48, 12, 1.5], kite: [-72, -30, 1.02], cape: [0, 28, 0.78], wings: [0, 0, 0.64],
+  palmFan: [-68, 16, 1.4], balloon: [-72, -20, 0.92], milkTea: [-56, 18, 1.5], starLantern: [-70, 10, 1.45],
+  hearts: [0, 8, 1.25], blossoms: [2, 8, 1.35], fireflies: [0, 4, 1.4],
 };
 
 const SPECIES_ICONS = Object.fromEntries(SPECIES.map((species) => [species, speciesIcon(species)])) as Record<Species, Draw>;
@@ -184,8 +191,8 @@ function draw(ctx: Ctx, id: IconId): void {
   if (id in ICONS) return ICONS[id as keyof typeof ICONS](ctx);
   if (id in SPECIES_ICONS) return SPECIES_ICONS[id as Species](ctx);
   const item = id as ItemId;
-  const [centerY, scale] = ITEM_FRAME[item];
-  at(ctx, 0, -centerY * scale, scale, () => ITEM_ART[item](ctx));
+  const [x, y, scale] = ITEM_FRAME[item];
+  at(ctx, -x * scale, -y * scale, scale, () => ITEM_ART[item](ctx));
 }
 
 export function drawIcon(ctx: Ctx, id: IconId, x: number, y: number, size: number): void {

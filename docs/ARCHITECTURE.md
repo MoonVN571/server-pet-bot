@@ -66,7 +66,7 @@ MongoDB collections, all starting with `v4_`. Earlier test data is neither read 
 | --- | --- |
 | A command | One entry in `commands/index.ts`, and in `slash.ts` if it needs a slash |
 | A species | `domain/species.ts`, its drawing in `art/species.ts`, its names in every language |
-| An item | `domain/wardrobe.ts`, its drawing in `art/items.ts`, its name, a fallback in `emoji-book.ts` |
+| An item | `domain/wardrobe.ts`, its drawing in `art/items.ts`, its place in `ITEM_FRAME` of `art/icons.ts`, its name, a fallback in `emoji-book.ts` |
 | An event | `domain/pet-event.ts`, its icon and its texts |
 | A language | `LANGUAGES` in `domain/guild.ts` and a file in `i18n`; the compiler lists what is missing |
 | A stored field | The snapshot type, plus a default when old documents are restored |
