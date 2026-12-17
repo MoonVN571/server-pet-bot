@@ -7,6 +7,9 @@ export const ITEMS = {
   brocadeVest: { slot: 'body', price: 500 },
 } as const satisfies Record<string, { slot: string; price: number }>;
 
+/** In a couple, the other person has to agree to anything this expensive. */
+export const NEEDS_CONSENT_FROM = 300;
+
 export type ItemId = keyof typeof ITEMS;
 export type Slot = (typeof ITEMS)[ItemId]['slot'];
 export type Outfit = Partial<Record<Slot, ItemId>>;

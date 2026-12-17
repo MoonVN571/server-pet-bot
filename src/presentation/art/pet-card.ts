@@ -1,6 +1,7 @@
 import { createCanvas } from '@napi-rs/canvas';
 import type { PetState } from '../../domain/pet.ts';
-import type { StageId } from '../../domain/stage.ts';
+import { SPECIES, type Species } from '../../domain/species.ts';
+import { STAGES, type StageId } from '../../domain/stage.ts';
 import type { Outfit } from '../../domain/wardrobe.ts';
 import { at, box, COLORS as C, ellipse, grain, poly, shape, type Ctx } from './brush.ts';
 import { drawCollarAndPaws, drawCreature, drawPaw } from './creature.ts';
@@ -11,6 +12,7 @@ const WIDTH = 800;
 const HEIGHT = 360;
 
 export interface CardData {
+  species: Species;
   stage: StageId;
   state: PetState;
   night: boolean;
@@ -39,7 +41,7 @@ export function renderPetCard(card: CardData): Buffer {
 }
 
 function drawPet(ctx: Ctx, card: CardData, state: Exclude<PetState, 'ranAway'>): void {
-  at(ctx, 211, 214, 1.74, () => drawCreature(ctx, card.stage, state, card.outfit));
+  at(ctx, 211, 214, 1.74, () => drawCreature(ctx, card.species, card.stage, state, card.outfit));
   if (state === 'sulking') drawIcon(ctx, 'suddenRain', 436, 46, 66);
   if (state === 'asleep') {
     for (const [x, y, s] of [[424, 232, 10], [446, 200, 14]] as const) {
@@ -74,4 +76,29 @@ function drawMeters(ctx: Ctx, card: CardData): void {
     for (const mark of [0.25, 0.5, 0.75]) shape(ctx, poly([[x + w * mark, y + h - 9], [x + w * mark, y + h]], false), { width: 3 });
     shape(ctx, box(x, y, w, h, 5), {});
   });
+}
+
+/** All species side by side, for choosing one. */
+export function renderLineup(): Buffer {
+  const canvas = createCanvas(WIDTH, 220);
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = C.paper;
+  ctx.fillRect(0, 0, WIDTH, 220);
+  shape(ctx, (c) => c.rect(-10, 176, WIDTH + 20, 60), { fill: C.gold, width: 6 });
+  SPECIES.forEach((species, i) => at(ctx, 78 + i * 154, 114, 1.1, () => drawCreature(ctx, species, 'adult', 'normal')));
+  grain(ctx, 0, 0, WIDTH, 220);
+  return canvas.toBuffer('image/png');
+}
+
+/** Every stage of every species, for reviewing the art. */
+export function renderGrowthChart(): Buffer {
+  const cell = 190;
+  const canvas = createCanvas(cell * STAGES.length, cell * SPECIES.length);
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = C.paper;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  SPECIES.forEach((species, row) => STAGES.forEach(({ id }, column) =>
+    at(ctx, (column + 0.5) * cell, (row + 0.55) * cell, 1.08, () => drawCreature(ctx, species, id, 'normal'))));
+  grain(ctx, 0, 0, canvas.width, canvas.height);
+  return canvas.toBuffer('image/png');
 }

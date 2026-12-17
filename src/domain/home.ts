@@ -12,15 +12,15 @@ export type Home = Record<HomePart, PartProgress>;
 
 const COSTS = [100, 300, 800] as const;
 export const MAX_LEVEL = COSTS.length;
-/** A whole server earns more than one person. */
-const SHARED_FACTOR = 3;
+/** A whole server earns more than two people. */
+const SERVER_FACTOR = 3;
 
 export const newHome = (): Home =>
   Object.fromEntries(HOME_PARTS.map((part) => [part, { level: 0, paid: 0 }])) as Home;
 
 /** The price of the next level, or null at the highest one. */
-export const nextLevelCost = (level: number, shared: boolean): number | null =>
-  COSTS[level] === undefined ? null : COSTS[level] * (shared ? SHARED_FACTOR : 1);
+export const nextLevelCost = (level: number, forServer: boolean): number | null =>
+  COSTS[level] === undefined ? null : COSTS[level] * (forServer ? SERVER_FACTOR : 1);
 
 /** What one level of each part adds. */
 export const PERKS = {

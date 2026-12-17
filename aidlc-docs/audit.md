@@ -18,3 +18,11 @@
 | 2026-12-17 | Private panels for browsing, public ones for results | Members should not change what others are looking at |
 | 2026-12-17 | Cooldowns move from a conditional upsert into `Member` | Coins, quests and cooldowns change together, and the per-server lock already protects them |
 | 2026-12-17 | Pictures without text | No fonts to install and nothing to translate |
+| 2026-12-17 | v4: couples at the center, across servers | The owner asked for pets two people raise together; a relationship does not stop at one server |
+| 2026-12-17 | Personal mode removed, server pet kept | Two ways to raise a pet are enough to explain |
+| 2026-12-17 | Leaving needs one person, returning needs both | Nobody should be kept in a couple; nobody should be pulled back into one |
+| 2026-12-17 | The diary hides times and channels of chats | Following the pet together is fun, watching each other is not |
+| 2026-12-17 | No pet channel, no renames, no scheduler | The owner wants news where the pet is used; computing time on demand makes the rest unnecessary |
+| 2026-12-17 | Message Content Intent is optional | The bot asks Discord first, so a missing setting costs prefix commands and not the whole bot |
+| 2026-12-17 | Developer tools only touch pets the developer raises | Enough for testing, and no way to meddle with the pets of others |
+| 2026-12-17 | New collections instead of a migration | Only test data existed |

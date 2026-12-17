@@ -1,39 +1,27 @@
 import type { HomePart } from '../../domain/home.ts';
-import type { KeyedMutex } from '../keyed-mutex.ts';
-import type { NotFound } from '../pet-finder.ts';
-import type { MemberRepository, PetRepository } from '../ports.ts';
-import type { GetOverview, Overview } from './get-overview.ts';
+import type { Actor, Household, Households, HomeRef, Unavailable } from '../households.ts';
 
 export type ImproveResult =
-  | NotFound
-  | (Overview & { outcome: 'maxLevel' | 'noCoins' })
-  | (Overview & { outcome: 'paid' | 'leveledUp'; paid: number });
+  | Unavailable
+  | { kind: 'maxLevel' | 'noCoins'; home: Household }
+  | { kind: 'paid' | 'leveledUp'; home: Household; paid: number };
 
 export class ImproveHome {
-  constructor(
-    private readonly overview: GetOverview,
-    private readonly pets: PetRepository,
-    private readonly members: MemberRepository,
-    private readonly mutex: KeyedMutex,
-  ) {}
+  constructor(private readonly households: Households) {}
 
   /** Pays up to `offer` coins, limited by the purse and by what the next level still needs. */
-  execute(guildId: string, userId: string, part: HomePart, offer: number, now: number): Promise<ImproveResult> {
-    return this.mutex.run(guildId, async () => {
-      const found = await this.overview.execute(guildId, userId, now);
-      if (found.kind !== 'found') return found;
-      const { pet, member } = found;
+  execute(ref: HomeRef, actor: Actor, part: HomePart, offer: number, now: number): Promise<ImproveResult> {
+    return this.households.open<ImproveResult>(ref, actor, now, async (home) => {
+      const missing = home.pet.missingFor(part);
+      if (missing === null) return { kind: 'maxLevel', home };
+      const paid = Math.min(offer, missing, home.coins);
+      if (!(paid > 0) || !home.spend(paid)) return { kind: 'noCoins', home };
 
-      const missing = pet.missingFor(part);
-      if (missing === null) return { ...found, outcome: 'maxLevel' };
-      const paid = Math.min(offer, missing, member.coins);
-      if (paid <= 0 || !member.spend(paid)) return { ...found, outcome: 'noCoins' };
-
-      member.record('contribute', now, paid);
-      const leveledUp = pet.improveHome(part, paid);
-      await this.members.save(member);
-      await this.pets.save(pet);
-      return { ...found, outcome: leveledUp ? 'leveledUp' : 'paid', paid };
+      home.user.record('contribute', now, paid);
+      const leveledUp = home.pet.improveHome(part, paid);
+      if (leveledUp) home.note('gate', now, 0, part);
+      await home.save();
+      return { kind: leveledUp ? 'leveledUp' : 'paid', home, paid };
     });
   }
 }

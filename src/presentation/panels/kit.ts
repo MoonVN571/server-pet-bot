@@ -69,10 +69,19 @@ export class PanelKit {
     return new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(menu);
   }
 
+  /** A picture that is not about one pet. */
+  image(data: Buffer, alt: string) {
+    return {
+      file: new AttachmentBuilder(data, { name: CARD_FILE, description: alt }),
+      gallery: new MediaGalleryBuilder().addItems(new MediaGalleryItemBuilder().setURL(`attachment://${CARD_FILE}`).setDescription(alt)),
+    };
+  }
+
   /** The picture of a pet, and the gallery that shows it. `outfit` allows trying on other items. */
   picture(pet: Pet, now: number, alt: string, outfit: Readonly<Outfit> = pet.outfit) {
     const next = stageAfter(pet.xp);
     const image = renderPetCard({
+      species: pet.species,
       stage: pet.stage.id,
       state: pet.state,
       night: isAsleepAt(now),
@@ -82,9 +91,6 @@ export class PanelKit {
       home: Object.fromEntries(HOME_PARTS.map((part) => [part, pet.home[part].level])) as HomeLevels,
       outfit,
     });
-    return {
-      file: new AttachmentBuilder(image, { name: CARD_FILE, description: alt }),
-      gallery: new MediaGalleryBuilder().addItems(new MediaGalleryItemBuilder().setURL(`attachment://${CARD_FILE}`).setDescription(alt)),
-    };
+    return this.image(image, alt);
   }
 }

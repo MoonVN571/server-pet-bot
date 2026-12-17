@@ -1,5 +1,5 @@
 import { createCanvas } from '@napi-rs/canvas';
-import type { StageId } from '../../domain/stage.ts';
+import { SPECIES, type Species } from '../../domain/species.ts';
 import { ITEM_IDS, type ItemId } from '../../domain/wardrobe.ts';
 import { at, box, COLORS as C, ellipse, grain, heart, poly, shape, spiral, withRim, type Ctx, type Path } from './brush.ts';
 import { drawCollarAndPaws, drawCreature, type Mood } from './creature.ts';
@@ -21,22 +21,14 @@ const facePath: Path = (c) => {
   c.closePath();
 };
 
-const CURLS: Record<Exclude<StageId, 'egg'>, [number, number][]> = {
-  baby: [],
-  teen: [[0, -43]],
-  adult: [[-22, -42], [22, -42], [0, -48]],
-  legend: [[-40, -22], [40, -22], [-22, -42], [22, -42], [0, -50]],
-};
-
 /** A simplified head: the full creature would turn to mush at emoji size. */
-const head = (stage: Exclude<StageId, 'egg'>, mood: Mood = 'normal'): Draw => (ctx) => at(ctx, 0, 4, 0.98, () => {
-  for (const [x, y] of CURLS[stage]) solid(ctx, ellipse(x, y, 15), C.gold);
+const head = (mood: Mood = 'normal'): Draw => (ctx) => at(ctx, 0, 4, 0.98, () => {
   for (const side of [-1, 1]) {
     solid(ctx, (c) => {
       c.moveTo(side * 34, -30);
       c.bezierCurveTo(side * 60, -34, side * 62, 6, side * 49, 22);
       c.closePath();
-    }, stage === 'legend' ? C.red : C.stone);
+    }, C.stone);
   }
   solid(ctx, facePath, mood === 'hungry' ? C.stonePale : C.stone);
   shape(ctx, ellipse(0, 26, 25, 15), { fill: C.pale, stroke: null });
@@ -64,20 +56,14 @@ const medal = (metal: string, ribbon: string): Draw => (ctx) => {
 
 /** Each icon is drawn around (0, 0) inside a 128 px square. */
 const ICONS = {
-  egg: (ctx) => at(ctx, 0, -14, 0.98, () => drawCreature(ctx, 'egg', 'normal')),
-  baby: head('baby'),
-  teen: head('teen'),
-  adult: head('adult'),
-  legend: head('legend'),
-
   normal: (ctx) => {
-    head('baby')(ctx);
+    head()(ctx);
     solid(ctx, (c) => { c.moveTo(-9, 39); c.lineTo(9, 39); c.lineTo(9, 48); c.quadraticCurveTo(0, 62, -9, 48); c.closePath(); }, C.red, 6);
   },
-  hungry: head('baby', 'hungry'),
-  sulking: head('baby', 'sulking'),
+  hungry: head('hungry'),
+  sulking: head('sulking'),
   asleep: (ctx) => {
-    at(ctx, -5, 7, 0.9, () => head('baby', 'asleep')(ctx));
+    at(ctx, -5, 7, 0.9, () => head('asleep')(ctx));
     ink(ctx, poly([[28, -54], [50, -54], [28, -30], [50, -30]], false), 8);
   },
   ranAway: drawCollarAndPaws,
@@ -175,16 +161,28 @@ const ICONS = {
   third: medal(C.copper, C.paperDeep),
 } satisfies Record<string, Draw>;
 
+/** A close-up of a young animal, clipped below the chin. */
+const speciesIcon = (species: Species): Draw => (ctx) => at(ctx, 0, 26, 1, () => {
+  ctx.beginPath();
+  ctx.rect(-70, -100, 140, 90);
+  ctx.rect(-49, -11, 98, 29); // narrower below the ears, so no tail peeks in
+  ctx.clip();
+  drawCreature(ctx, species, 'teen', 'normal');
+});
+
 /** Moves and scales each item from its place on the pet to the middle of an icon. */
 const ITEM_FRAME: Record<ItemId, readonly [centerY: number, scale: number]> = {
   conicalHat: [-58, 1.05], lotusCrown: [-58, 1.15], sunglasses: [-22, 1.15], checkScarf: [34, 1.35], bowTie: [25, 1.75], brocadeVest: [27, 1.2],
 };
 
-export type IconId = keyof typeof ICONS | ItemId;
-export const ICON_IDS: IconId[] = [...(Object.keys(ICONS) as (keyof typeof ICONS)[]), ...ITEM_IDS];
+const SPECIES_ICONS = Object.fromEntries(SPECIES.map((species) => [species, speciesIcon(species)])) as Record<Species, Draw>;
+
+export type IconId = keyof typeof ICONS | ItemId | Species;
+export const ICON_IDS: IconId[] = [...(Object.keys(ICONS) as (keyof typeof ICONS)[]), ...ITEM_IDS, ...SPECIES];
 
 function draw(ctx: Ctx, id: IconId): void {
   if (id in ICONS) return ICONS[id as keyof typeof ICONS](ctx);
+  if (id in SPECIES_ICONS) return SPECIES_ICONS[id as Species](ctx);
   const item = id as ItemId;
   const [centerY, scale] = ITEM_FRAME[item];
   at(ctx, 0, -centerY * scale, scale, () => ITEM_ART[item](ctx));
@@ -208,7 +206,7 @@ export function renderAvatar(size = 1024): Buffer {
   at(ctx, size / 2, size / 2, size / 256, () => {
     shape(ctx, (c) => c.rect(-128, -128, 256, 256), { fill: C.red, stroke: null });
     shape(ctx, ellipse(0, 0, 108), { fill: C.paperDeep, width: 5 });
-    at(ctx, -5, 8, 1.22, () => drawCreature(ctx, 'legend', 'normal'));
+    at(ctx, -5, 8, 1.22, () => drawCreature(ctx, 'dog', 'legend', 'normal'));
   });
   grain(ctx, 0, 0, size, size);
   return canvas.toBuffer('image/png');

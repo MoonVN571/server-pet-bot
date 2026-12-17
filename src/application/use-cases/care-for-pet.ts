@@ -1,50 +1,41 @@
-import type { Guild } from '../../domain/guild.ts';
-import { CARE_ACTIONS, type CareAction, type Pet, type Refusal } from '../../domain/pet.ts';
+import { CARE_ACTIONS, type CareAction, type Refusal } from '../../domain/pet.ts';
 import type { Stage } from '../../domain/stage.ts';
-import type { KeyedMutex } from '../keyed-mutex.ts';
-import type { NotFound, PetFinder, Target } from '../pet-finder.ts';
-import type { MemberRepository, PetRepository } from '../ports.ts';
+import type { Actor, Household, Households, HomeRef, Unavailable } from '../households.ts';
 
 export type CareResult =
-  | NotFound
-  | { kind: 'refused'; guild: Guild; pet: Pet; reason: Refusal }
-  | { kind: 'cooldown'; guild: Guild; pet: Pet; readyAt: number }
-  | { kind: 'done'; guild: Guild; pet: Pet; coins: number; evolvedTo: Stage | null };
+  | Unavailable
+  | { kind: 'refused'; home: Household; reason: Refusal }
+  | { kind: 'cooldown'; home: Household; readyAt: number }
+  | { kind: 'done'; home: Household; coins: number; together: boolean; evolvedTo: Stage | null };
 
 export class CareForPet {
-  constructor(
-    private readonly finder: PetFinder,
-    private readonly pets: PetRepository,
-    private readonly members: MemberRepository,
-    private readonly mutex: KeyedMutex,
-  ) {}
+  constructor(private readonly households: Households) {}
 
-  execute(guildId: string, userId: string, target: Target, action: CareAction, now: number): Promise<CareResult> {
-    return this.mutex.run(guildId, async () => {
-      const found = await this.finder.find(guildId, target, now);
-      if (found.kind !== 'found') return found;
-      const { guild, pet } = found;
-
+  /** A chat can feed two pets at once; `countsForQuests` keeps it from counting twice. */
+  execute(ref: HomeRef, actor: Actor, action: CareAction, now: number, countsForQuests = true): Promise<CareResult> {
+    return this.households.open<CareResult>(ref, actor, now, async (home) => {
+      const { pet, user } = home;
       const reason = pet.refusalFor(action);
-      if (reason) return { kind: 'refused', guild, pet, reason };
+      if (reason) return { kind: 'refused', home, reason };
 
-      const { cooldown, coins } = CARE_ACTIONS[action];
-      const member = await this.members.find(guildId, userId);
-      const readyAt = member.readyAt(action, cooldown, now);
-      if (readyAt !== null) return { kind: 'cooldown', guild, pet, readyAt };
+      const rules = CARE_ACTIONS[action];
+      const readyAt = home.cooldowns.readyAt(action, rules.cooldown, now);
+      if (readyAt !== null) return { kind: 'cooldown', home, readyAt };
+      home.cooldowns.start(action, now);
 
+      const bonus = action === 'chat' ? 0 : home.togetherBonus(now);
       const effect = pet.effectOf(action);
-      member.startCooldown(action, now);
-      member.earn(coins);
-      member.record(action, now);
-      if (pet.ownerId !== null && pet.ownerId !== userId) member.record('visit', now);
-      // Care XP ranks members in shared mode only; personal mode ranks the pets themselves.
-      if (guild.mode === 'shared') member.gainXp(effect.xp);
-      await this.members.save(member);
+      effect.xp = Math.round(effect.xp * (1 + bonus));
+      const coins = Math.round(rules.coins * (1 + bonus));
 
+      home.earn(coins);
+      home.gainXp(effect);
+      if (countsForQuests) user.record(action, now);
+      home.note(action, now, effect.xp);
       const evolvedTo = pet.apply(effect);
-      await this.pets.save(pet);
-      return { kind: 'done', guild, pet, coins, evolvedTo };
+      if (evolvedTo) home.note('evolved', now, 0, evolvedTo.id);
+      await home.save();
+      return { kind: 'done', home, coins, together: bonus > 0, evolvedTo };
     });
   }
 }

@@ -1,7 +1,7 @@
 import { MINUTE } from './calendar.ts';
 import type { Effect } from './pet.ts';
 
-/** Adding an event means adding a row here and its texts in every language file. */
+/** Adding an event means adding a row here, its icon and its texts in every language file. */
 export const PET_EVENTS = {
   brokenVase: { helpers: 2, reward: { fullness: 0, happiness: 15, xp: 15 } },
   lostCoin: { helpers: 1, reward: { fullness: 20, happiness: 5, xp: 10 } },
@@ -20,13 +20,12 @@ export const EVENT_HELPER_COINS = 15;
 export const EVENT_DROP_CHANCE = 0.15;
 export const EVENT_PENALTY: Effect = { fullness: 0, happiness: -10, xp: 0 };
 
+/** Something that happened to a pet and needs help. */
 export interface ActiveEvent {
   id: PetEventId;
   startedAt: number;
-  /** The pet in the story, named when the event started. */
-  starName: string;
-  /** Null when helpers are unlimited: in personal mode everyone helps their own pet. */
-  goal: number | null;
+  goal: number;
   helpers: string[];
-  messageId: string | null;
 }
+
+export const isEventOver = (event: ActiveEvent, now: number) => now >= event.startedAt + EVENT_DURATION;

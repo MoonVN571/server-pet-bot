@@ -1,12 +1,21 @@
 # Working on this repository
 
-- Read `SPEC.md` first. Change the spec and the code together.
-- Dependencies point inwards: `presentation` and `infrastructure` -> `application` -> `domain`. `main.ts` is the only place that creates concrete classes.
-- Game rules belong in `domain`. Pass the current time and randomness in; never call `Date.now()` or `Math.random()` there or in `application`.
-- Every change to stored data runs inside `KeyedMutex`, keyed by guild id.
+Start here:
+
+1. [docs/STATUS.md](docs/STATUS.md): what exists, what was checked, what is next
+2. [SPEC.md](SPEC.md): how the game works
+3. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): where things are, and the rules that keep data safe
+
+## Rules
+
+- Change the spec, the status page and the code together.
+- Game rules belong in `domain`. Pass time and randomness in; `Date.now()` and `Math.random()` are not allowed in `domain` or `application`.
+- Change stored data only inside `KeyedMutex`, with keys in the documented order.
+- Panels build messages and change nothing. Handlers validate button ids, call one use case and show the result.
+- Messages are Components V2. Never mix them with embeds or plain content.
 - No user-facing text outside `presentation/i18n`. Add it to every language.
+- Nothing about someone's activity beyond what they do with the pet is stored or shown.
 - Code, comments, commits and docs are in English (Conventional Commits), except `*.vi.md`.
-- Interface is Components V2: panels build messages and never change data, handlers answer clicks. A message uses either embeds or Components V2, never both.
-- Coins are always taken before something is given, so a crash can never duplicate value.
 - Keep it small: add an abstraction only when a second implementation or a test needs it.
-- Before committing, run `npm run typecheck` and `npm test`. Every push to `main` is deployed.
+- Run `npm run typecheck` and `npm test` before committing. Every push to `main` is deployed.
+- Look at the result of `npm run art` after changing a drawing.

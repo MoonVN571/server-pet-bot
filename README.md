@@ -2,24 +2,24 @@
 
 <img src="assets/avatar.png" width="128" align="right" alt="Bot avatar: a stone guardian dog with a golden mane">
 
-Virtual stone guardians for Discord servers. Raise one pet together, or give every member their own. Chatting feeds them; silence makes them pack their bags.
+Raise a pet with someone you like. Invite a person, choose an animal together, and take care of it in every Discord server you share with the bot.
 
-![Pet cards in every mood](assets/cards-preview.png)
+![Five species, from their first form to legend](assets/species-preview.png)
 
-- Shared and personal modes, switchable at any time without losing pets
-- Pet and settings panels with buttons, menus and forms: only three commands to know
-- Coins, daily quests, a village gate to build together and a wardrobe
-- Random events and pets that talk
-- English and Vietnamese
-- Custom emojis and pet pictures drawn in code
+- Two people, one pet, equal rights: shared coins, own cooldowns, and a diary only the two of you see
+- Five animals that grow into legends, such as a carp that becomes a dragon
+- A village gate to build and clothes to try on
+- A pet for the whole server, if you want one
+- Buttons for almost everything, slash commands and a prefix of your choice, in English and Vietnamese
 
-Full rules: [SPEC.md](SPEC.md). How it was planned: [aidlc-docs](aidlc-docs/aidlc-state.md). Học kiến trúc qua dự án này: [docs/LEARNING.vi.md](docs/LEARNING.vi.md).
+![Pets at their gates](assets/cards-preview.png)
 
 ## Run it
 
-1. Create an app in the [Discord Developer Portal](https://discord.com/developers/applications) and copy the token from **Bot**. No privileged intents are needed. Use `assets/avatar.png` as its picture.
-2. Under **OAuth2 > URL Generator**, pick the scopes `bot` and `applications.commands`, and the permissions **View Channels**, **Send Messages**, **Embed Links**, **Attach Files** and **Manage Channels**. Open the URL to invite the bot.
-3. Start it with Node.js 22.13+ and a MongoDB server:
+1. Create an app in the [Discord Developer Portal](https://discord.com/developers/applications) and copy the token from **Bot**. Use `assets/avatar.png` as its picture.
+2. For prefix commands such as `.pet`, turn on **Message Content Intent** on the same page. Without it, slash commands and mentions still work.
+3. Under **OAuth2 > URL Generator**, pick the scopes `bot` and `applications.commands`, and the permissions **View Channels**, **Send Messages**, **Read Message History**, **Embed Links** and **Attach Files**. Open the URL to invite the bot.
+4. Start it with Node.js 22.13+ and a MongoDB server:
 
 ```sh
 npm install
@@ -27,37 +27,24 @@ cp .env.example .env   # then fill it in
 npm start
 ```
 
-4. In Discord, run `/setup`, pick a **dedicated** channel (the bot renames it) and press **Adopt a pet**. Everyone can then use `/pet`.
-
 | Variable | Required | Description |
 | --- | --- | --- |
 | `DISCORD_TOKEN` | Yes | Bot token |
 | `MONGODB_URI` | Yes | MongoDB connection string |
 | `MONGODB_DB` | No | Database name, defaults to `server_pet_bot` |
+| `DEV_IDS` | No | More user ids that may use the developer tools, separated by commas |
 
 Never commit `.env`. On Railway, set these under **Variables** and keep a single replica.
 
-## Architecture
+## Documents
 
-```text
-src/
-  domain/          Game rules. No Discord, no database, no clock
-  application/     Use cases, and the interfaces they need (ports.ts)
-  infrastructure/  MongoDB implementations of those interfaces
-  presentation/    Discord: commands, panels, component handlers, languages, pictures
-  main.ts          Wires everything together
-```
-
-Dependencies only point towards `domain`. `test/architecture.test.ts` fails when an import breaks that rule.
-
-| To add | Change |
+| For | Read |
 | --- | --- |
-| A command | One class in `presentation/commands`, one line in `main.ts` |
-| A panel | One function in `presentation/panels`, one handler in `presentation/components`, one line in `main.ts` |
-| An item | One row in `domain/wardrobe.ts`, its drawing in `art/items.ts` and its name |
-| A language | `LANGUAGES` in `domain/guild.ts`, one file in `presentation/i18n`; the compiler lists what is missing |
-| An event | One row in `domain/pet-event.ts`, its texts and its icon |
-| Another database | New repositories in `infrastructure`, wired in `main.ts` |
+| What is done and what is next | [docs/STATUS.md](docs/STATUS.md) |
+| The rules of the game | [SPEC.md](SPEC.md) |
+| How the code is built | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| Học kiến trúc qua dự án này | [docs/LEARNING.vi.md](docs/LEARNING.vi.md) |
+| Why things are the way they are | [aidlc-docs](aidlc-docs/aidlc-state.md) |
 
 ## Development
 
@@ -68,4 +55,4 @@ npm test
 npm run art        # redraw assets/
 ```
 
-Set `TEST_MONGODB_URI` to also run the use case tests against MongoDB. They create and drop their own `pet_test_*` databases; use a test server, not production.
+Set `TEST_MONGODB_URI` to also play the test games against MongoDB. They create and drop their own `pet_test_*` databases; use a test server, not production.

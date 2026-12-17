@@ -1,45 +1,55 @@
-import { ITEMS, type ItemId } from '../../domain/wardrobe.ts';
-import type { KeyedMutex } from '../keyed-mutex.ts';
-import type { NotFound } from '../pet-finder.ts';
-import type { MemberRepository, PetRepository } from '../ports.ts';
-import type { GetOverview, Overview } from './get-overview.ts';
+import { ITEMS, NEEDS_CONSENT_FROM, type ItemId } from '../../domain/wardrobe.ts';
+import { CoupleHousehold, type Actor, type Household, type Households, type HomeRef, type Unavailable } from '../households.ts';
 
-export type DressResult = NotFound | (Overview & { outcome: 'done' | 'noCoins' | 'notOwned' });
+export type DressResult = Unavailable | { kind: 'done' | 'asked' | 'noCoins' | 'notOwned' | 'noWish'; home: Household };
 
-/** Items belong to the pet, so in shared mode a purchase is a gift to everyone. */
+/** Items belong to the pet, so on a server a purchase is a gift to everyone. */
 export class DressPet {
-  constructor(
-    private readonly overview: GetOverview,
-    private readonly pets: PetRepository,
-    private readonly members: MemberRepository,
-    private readonly mutex: KeyedMutex,
-  ) {}
+  constructor(private readonly households: Households) {}
 
-  /** Buys an item and puts it on. An item the pet already has costs nothing. */
-  buy(guildId: string, userId: string, item: ItemId, now: number): Promise<DressResult> {
-    return this.mutex.run(guildId, async () => {
-      const found = await this.overview.execute(guildId, userId, now);
-      if (found.kind !== 'found') return found;
-      const { pet, member } = found;
-      if (pet.owns(item)) return { ...found, outcome: 'done' };
-      if (!member.spend(ITEMS[item].price)) return { ...found, outcome: 'noCoins' };
-
-      pet.receive(item);
-      pet.toggleItem(item);
-      await this.members.save(member);
-      await this.pets.save(pet);
-      return { ...found, outcome: 'done' };
+  /** Buys an item and puts it on. In a couple, expensive items wait for the other person. */
+  buy(ref: HomeRef, actor: Actor, item: ItemId, now: number): Promise<DressResult> {
+    return this.households.open<DressResult>(ref, actor, now, async (home) => {
+      if (home.pet.owns(item)) return { kind: 'done', home };
+      const { price } = ITEMS[item];
+      if (home.coins < price) return { kind: 'noCoins', home };
+      if (home instanceof CoupleHousehold && price >= NEEDS_CONSENT_FROM) {
+        home.couple.askFor(actor.userId, item);
+        await home.save();
+        return { kind: 'asked', home };
+      }
+      return this.purchase(home, item, now);
     });
   }
 
-  toggle(guildId: string, userId: string, item: ItemId, now: number): Promise<DressResult> {
-    return this.mutex.run(guildId, async () => {
-      const found = await this.overview.execute(guildId, userId, now);
-      if (found.kind !== 'found') return found;
-      if (!found.pet.owns(item)) return { ...found, outcome: 'notOwned' };
-      found.pet.toggleItem(item);
-      await this.pets.save(found.pet);
-      return { ...found, outcome: 'done' };
+  /** The partner agrees or refuses. The person who asked may only take the wish back. */
+  answerWish(ref: HomeRef, actor: Actor, agree: boolean, now: number): Promise<DressResult> {
+    return this.households.open<DressResult>(ref, actor, now, async (home) => {
+      const wish = home instanceof CoupleHousehold ? home.couple.wish : null;
+      if (!(home instanceof CoupleHousehold) || !wish || (agree && wish.by === actor.userId)) return { kind: 'noWish', home };
+      if (agree && !home.pet.owns(wish.item) && home.coins < ITEMS[wish.item].price) return { kind: 'noCoins', home };
+      home.couple.clearWish();
+      if (agree && !home.pet.owns(wish.item)) return this.purchase(home, wish.item, now);
+      await home.save();
+      return { kind: 'done', home };
     });
+  }
+
+  toggle(ref: HomeRef, actor: Actor, item: ItemId, now: number): Promise<DressResult> {
+    return this.households.open<DressResult>(ref, actor, now, async (home) => {
+      if (!home.pet.owns(item)) return { kind: 'notOwned', home };
+      home.pet.toggleItem(item);
+      await home.save();
+      return { kind: 'done', home };
+    });
+  }
+
+  private async purchase(home: Household, item: ItemId, now: number): Promise<DressResult> {
+    if (!home.spend(ITEMS[item].price)) return { kind: 'noCoins', home };
+    home.pet.receive(item);
+    home.pet.toggleItem(item);
+    home.note('item', now, 0, item);
+    await home.save();
+    return { kind: 'done', home };
   }
 }

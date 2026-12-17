@@ -1,25 +1,41 @@
 import { MongoClient } from 'mongodb';
-import type { GuildDocument, MemberDocument, PetDocument } from './documents.ts';
-import { migrateV1 } from './migrate-v1.ts';
-import { MongoGuildRepository, MongoMemberRepository, MongoPetRepository } from './repositories.ts';
+import type { CoupleSnapshot } from '../../domain/couple.ts';
+import type { GuildSnapshot } from '../../domain/guild.ts';
+import type { MemberSnapshot } from '../../domain/member.ts';
+import type { PetSnapshot } from '../../domain/pet.ts';
+import type { UserSnapshot } from '../../domain/user.ts';
+import type { Document } from './documents.ts';
+import {
+  MongoActivityRepository, MongoCoupleRepository, MongoGuildRepository, MongoInviteRepository, MongoMemberRepository,
+  MongoPetRepository, MongoUserRepository, type ActivityDocument, type InviteDocument,
+} from './repositories.ts';
 
-/** Connects, upgrades old data and prepares the indexes. */
+/** v4 starts over next to the test data of earlier versions, which is neither read nor deleted. */
+const COLLECTION_PREFIX = 'v4_';
+
+/** Connects and prepares the indexes. */
 export async function openDatabase(uri: string, name: string) {
   const client = new MongoClient(uri, { serverSelectionTimeoutMS: 10_000 });
   try {
     await client.connect();
     const db = client.db(name);
-    const migrated = await migrateV1(db);
-    if (migrated > 0) console.log(`Migrated ${migrated} pet(s) from v1`);
-
-    const pets = db.collection<PetDocument>('pets');
-    const members = db.collection<MemberDocument>('caretakers');
-    await pets.createIndex({ guildId: 1, 'stats.xp': -1 });
+    const couples = db.collection<Document<CoupleSnapshot>>(`${COLLECTION_PREFIX}couples`);
+    const members = db.collection<Document<MemberSnapshot>>(`${COLLECTION_PREFIX}members`);
+    const invites = db.collection<InviteDocument>(`${COLLECTION_PREFIX}invites`);
+    const activities = db.collection<ActivityDocument>(`${COLLECTION_PREFIX}activities`);
+    // One open couple per person, even if two invitations are accepted at the same moment.
+    await couples.createIndex({ members: 1 }, { unique: true, partialFilterExpression: { open: true } });
     await members.createIndex({ guildId: 1, xp: -1 });
+    await activities.createIndex({ coupleId: 1, at: -1 });
+    for (const collection of [invites, activities]) await collection.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
     return {
-      pets: new MongoPetRepository(pets),
-      guilds: new MongoGuildRepository(db.collection<GuildDocument>('guilds')),
+      pets: new MongoPetRepository(db.collection<Document<PetSnapshot>>(`${COLLECTION_PREFIX}pets`)),
+      users: new MongoUserRepository(db.collection<Document<UserSnapshot>>(`${COLLECTION_PREFIX}users`)),
+      guilds: new MongoGuildRepository(db.collection<Document<GuildSnapshot>>(`${COLLECTION_PREFIX}guilds`)),
       members: new MongoMemberRepository(members),
+      couples: new MongoCoupleRepository(couples),
+      invites: new MongoInviteRepository(invites),
+      activities: new MongoActivityRepository(activities),
       close: () => client.close(),
     };
   } catch (error) {

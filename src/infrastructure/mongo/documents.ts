@@ -1,14 +1,5 @@
-import type { GuildSnapshot } from '../../domain/guild.ts';
-import type { MemberSnapshot } from '../../domain/member.ts';
-import type { PetSnapshot } from '../../domain/pet.ts';
-
-type Document<T extends { id: string }> = Omit<T, 'id'> & { _id: string };
-
-export type PetDocument = Document<PetSnapshot>;
-export type GuildDocument = Document<GuildSnapshot>;
-
-/** Stored in the collection that v2 called `caretakers`; older documents lack the newer fields. */
-export type MemberDocument = Document<MemberSnapshot>;
+/** Entities are stored under their own id, as `_id`. */
+export type Document<T extends { id: string }> = Omit<T, 'id'> & { _id: string };
 
 export function toDocument<T extends { id: string }>({ id, ...rest }: T): Document<T> {
   return { _id: id, ...rest };

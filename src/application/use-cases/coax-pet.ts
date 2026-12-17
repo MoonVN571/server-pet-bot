@@ -1,22 +1,19 @@
-import type { Guild } from '../../domain/guild.ts';
 import type { Pet } from '../../domain/pet.ts';
-import type { KeyedMutex } from '../keyed-mutex.ts';
-import type { NotFound, PetFinder, Target } from '../pet-finder.ts';
-import type { PetRepository } from '../ports.ts';
+import type { Actor, Household, Households, HomeRef, Unavailable } from '../households.ts';
 
-export type CoaxResult = NotFound | { kind: ReturnType<Pet['coax']>; guild: Guild; pet: Pet };
+export type CoaxResult = Unavailable | { kind: ReturnType<Pet['coax']>; home: Household };
 
 export class CoaxPet {
-  constructor(private readonly finder: PetFinder, private readonly pets: PetRepository, private readonly mutex: KeyedMutex) {}
+  constructor(private readonly households: Households) {}
 
-  execute(guildId: string, userId: string, target: Target, now: number): Promise<CoaxResult> {
-    return this.mutex.run(guildId, async () => {
-      const found = await this.finder.find(guildId, target, now);
-      if (found.kind !== 'found') return found;
-      const { guild, pet } = found;
-      const kind = pet.coax(userId, guild.coaxersNeeded);
-      if (kind === 'waiting' || kind === 'returned') await this.pets.save(pet);
-      return { kind, guild, pet };
+  execute(ref: HomeRef, actor: Actor, now: number): Promise<CoaxResult> {
+    return this.households.open<CoaxResult>(ref, actor, now, async (home) => {
+      const kind = home.pet.coax(actor.userId, home.coaxersNeeded);
+      if (kind === 'waiting' || kind === 'returned') {
+        home.note('coax', now);
+        await home.save();
+      }
+      return { kind, home };
     });
   }
 }

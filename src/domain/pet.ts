@@ -1,5 +1,7 @@
 import { HOUR, isAsleepAt, MINUTE, nextSleepBoundary } from './calendar.ts';
 import { newHome, nextLevelCost, PERKS, type Home, type HomePart } from './home.ts';
+import { EVENT_PENALTY, isEventOver, PET_EVENTS, type ActiveEvent, type PetEventId } from './pet-event.ts';
+import type { Species } from './species.ts';
 import { stageAt, type Stage } from './stage.ts';
 import { ITEMS, type ItemId, type Outfit, type Wardrobe } from './wardrobe.ts';
 
@@ -34,44 +36,51 @@ export interface PetStats {
   updatedAt: number;
 }
 
+export type PetKind = 'couple' | 'server';
+
 /** Plain data for storage. */
 export interface PetSnapshot {
+  /** The id of the couple or the server it belongs to. */
   id: string;
-  guildId: string;
-  /** Null for the pet shared by the whole server. */
-  ownerId: string | null;
+  kind: PetKind;
+  species: Species;
   name: string;
   stats: PetStats;
   home: Home;
   wardrobe: Wardrobe;
+  event: ActiveEvent | null;
+  /** When something new may happen the next time someone uses the pet. */
+  nextMomentAt: number;
 }
 
 const LOW = 25;
 const START = 80;
 const AFTER_RETURN = 40;
 const MAX_NAME_LENGTH = 20;
+const FIRST_MOMENT_DELAY = 10 * MINUTE;
 const FULLNESS_PER_HOUR = 4;
 const HAPPINESS_PER_HOUR = 3;
-/** One person cannot keep up with a whole server, so personal pets decay at half speed. */
-const PERSONAL_DECAY = 0.5;
+/** Two people cannot keep up with a whole server, so their pet decays at half speed. */
+const COUPLE_DECAY = 0.5;
 
 const clamp = (value: number) => Math.min(100, Math.max(0, value));
 
 export class Pet {
   private constructor(private data: PetSnapshot) {}
 
-  static adopt(identity: Pick<PetSnapshot, 'id' | 'guildId' | 'ownerId' | 'name'>, now: number): Pet {
+  static adopt(identity: Pick<PetSnapshot, 'id' | 'kind' | 'species' | 'name'>, now: number): Pet {
     return new Pet({
       ...identity,
       stats: { fullness: START, happiness: START, xp: 0, ranAway: false, coaxers: [], updatedAt: now },
       home: newHome(),
       wardrobe: { owned: [], worn: {} },
+      event: null,
+      nextMomentAt: now + FIRST_MOMENT_DELAY,
     });
   }
 
-  /** Pets stored before v3 have no home or wardrobe yet. */
-  static restore(snapshot: Omit<PetSnapshot, 'home' | 'wardrobe'> & Partial<PetSnapshot>): Pet {
-    return new Pet(structuredClone({ ...snapshot, home: snapshot.home ?? newHome(), wardrobe: snapshot.wardrobe ?? { owned: [], worn: {} } }));
+  static restore(snapshot: PetSnapshot): Pet {
+    return new Pet(structuredClone(snapshot));
   }
 
   /** Returns the cleaned name, or null when it is not 1-20 characters long. */
@@ -82,7 +91,8 @@ export class Pet {
   }
 
   get id() { return this.data.id; }
-  get ownerId() { return this.data.ownerId; }
+  get kind() { return this.data.kind; }
+  get species() { return this.data.species; }
   get name() { return this.data.name; }
   get fullness() { return this.data.stats.fullness; }
   get happiness() { return this.data.stats.happiness; }
@@ -92,6 +102,8 @@ export class Pet {
   get stage(): Stage { return stageAt(this.xp); }
   get home(): Readonly<Home> { return this.data.home; }
   get outfit(): Readonly<Outfit> { return this.data.wardrobe.worn; }
+
+  get event(): Readonly<ActiveEvent> | null { return this.data.event; }
 
   get state(): PetState {
     if (this.ranAway) return 'ranAway';
@@ -118,6 +130,38 @@ export class Pet {
       stats.updatedAt = to;
     }
     this.decayUntil(now);
+    this.closeMissedEvent(now);
+  }
+
+  isMomentDue(now: number): boolean {
+    return now >= this.data.nextMomentAt && !this.data.event;
+  }
+
+  /** Waits 2 to 4 hours until the next one; `random` is in [0, 1). */
+  momentHappened(now: number, random: number): void {
+    this.data.nextMomentAt = now + (2 + 2 * random) * HOUR;
+  }
+
+  startEvent(id: PetEventId, availableHelpers: number, now: number): ActiveEvent {
+    this.data.event = { id, startedAt: now, goal: Math.min(PET_EVENTS[id].helpers, availableHelpers), helpers: [] };
+    return structuredClone(this.data.event);
+  }
+
+  /** Adds a helper. The last one needed ends the event and brings its reward. */
+  helpEvent(userId: string): { kind: 'alreadyJoined' } | { kind: 'joined' | 'completed'; event: ActiveEvent; evolvedTo: Stage | null } {
+    const { event } = this.data;
+    if (!event) throw new Error('There is no event');
+    if (event.helpers.includes(userId)) return { kind: 'alreadyJoined' };
+    event.helpers.push(userId);
+    if (event.helpers.length < event.goal) return { kind: 'joined', event: structuredClone(event), evolvedTo: null };
+    this.data.event = null;
+    return { kind: 'completed', event, evolvedTo: this.apply(PET_EVENTS[event.id].reward) };
+  }
+
+  private closeMissedEvent(now: number): void {
+    if (!this.data.event || !isEventOver(this.data.event, now)) return;
+    this.data.event = null;
+    if (!this.ranAway) this.apply(EVENT_PENALTY);
   }
 
   /** Why the pet would reject an action, or null when it would accept. */
@@ -137,7 +181,7 @@ export class Pet {
   /** Coins still needed for the next level of a part, or null at the highest level. */
   missingFor(part: HomePart): number | null {
     const { level, paid } = this.data.home[part];
-    const cost = nextLevelCost(level, this.ownerId === null);
+    const cost = nextLevelCost(level, this.kind === 'server');
     return cost === null ? null : cost - paid;
   }
 
@@ -184,6 +228,11 @@ export class Pet {
     return this.stage === before ? null : this.stage;
   }
 
+  /** For testing: the pet leaves at once, as if it had starved. */
+  starve(): void {
+    Object.assign(this.data.stats, { fullness: 0, ranAway: true, coaxers: [] });
+  }
+
   /** The pet returns once `needed` distinct members have asked. */
   coax(userId: string, needed: number): 'notAway' | 'alreadyAsked' | 'waiting' | 'returned' {
     const { stats } = this.data;
@@ -198,7 +247,7 @@ export class Pet {
   /** Decays segment by segment, because rates differ between day and night. */
   private decayUntil(now: number): void {
     const { stats } = this.data;
-    const pace = this.ownerId === null ? 1 : PERSONAL_DECAY;
+    const pace = this.kind === 'server' ? 1 : COUPLE_DECAY;
     const fullnessPace = pace * (1 + this.home.pillars.level * PERKS.pillars.fullnessDecay);
     const happinessPace = pace * (1 + this.home.roof.level * PERKS.roof.happinessDecay);
     while (stats.updatedAt < now && !stats.ranAway) {

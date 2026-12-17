@@ -1,33 +1,62 @@
-import type { KeyedMutex } from '../keyed-mutex.ts';
-import type { NotFound } from '../pet-finder.ts';
-import type { MemberRepository } from '../ports.ts';
-import type { GetOverview, Overview } from './get-overview.ts';
+import type { Purse } from '../../domain/purse.ts';
+import type { User } from '../../domain/user.ts';
+import type { Couples } from '../couples.ts';
+import type { Actor } from '../households.ts';
+import { coupleKey, guildKey, userKeys, type KeyedMutex } from '../keyed-mutex.ts';
+import type { ActivityRepository, CoupleRepository, MemberRepository, UserRepository } from '../ports.ts';
 
-/** `coins` is 0 when there was nothing to collect. */
-export type DailyResult = NotFound | (Overview & { coins: number });
+export interface Daily {
+  user: User;
+  /** Where the coins go: the couple's fund, or the member's own purse for the server pet. */
+  purse: Purse;
+  kind: 'couple' | 'server';
+  /** 0 when there was nothing to collect. */
+  earned: number;
+}
 
 export class EarnDaily {
   constructor(
-    private readonly overview: GetOverview,
+    private readonly users: UserRepository,
     private readonly members: MemberRepository,
+    private readonly couples: CoupleRepository,
+    private readonly finder: Couples,
+    private readonly activities: ActivityRepository,
     private readonly mutex: KeyedMutex,
   ) {}
 
-  checkIn(guildId: string, userId: string, now: number): Promise<DailyResult> {
-    return this.collect(guildId, userId, now, ({ member }) => member.checkIn(now) ?? 0);
+  view(actor: Actor, now: number): Promise<Daily> {
+    return this.collect(actor, now, () => 0);
   }
 
-  claimQuests(guildId: string, userId: string, now: number): Promise<DailyResult> {
-    return this.collect(guildId, userId, now, ({ member, guild }) => member.claimQuests(now, guild));
+  checkIn(actor: Actor, now: number): Promise<Daily> {
+    return this.collect(actor, now, (user) => user.checkIn(now));
   }
 
-  private collect(guildId: string, userId: string, now: number, earn: (o: Overview) => number): Promise<DailyResult> {
-    return this.mutex.run(guildId, async () => {
-      const found = await this.overview.execute(guildId, userId, now);
-      if (found.kind !== 'found') return found;
-      const coins = earn(found);
-      if (coins > 0) await this.members.save(found.member);
-      return { ...found, coins };
+  claimQuests(actor: Actor, now: number): Promise<Daily> {
+    return this.collect(actor, now, (user) => user.claimQuests(now));
+  }
+
+  private async collect({ userId, guildId }: Actor, now: number, earn: (user: User) => number): Promise<Daily> {
+    const couple = await this.finder.of(userId, now);
+    const raising = couple?.phase === 'raising' ? couple.id : null;
+    return this.mutex.run([...userKeys(userId), raising ? coupleKey(raising) : guildKey(guildId)], async () => {
+      const user = await this.users.find(userId);
+      const fund = raising ? await this.couples.find(raising) : null;
+      const member = await this.members.find(guildId, userId);
+      const purse: Purse = fund ?? member;
+      const earned = earn(user);
+      if (earned > 0) {
+        purse.earn(earned);
+        // The person is saved first: a crash can lose a reward, but never pay it twice.
+        await this.users.save(user);
+        if (fund) {
+          await this.couples.save(fund);
+          await this.activities.add({ coupleId: fund.id, userId, type: 'daily', at: now, count: 1, xp: 0 });
+        } else {
+          await this.members.save(member);
+        }
+      }
+      return { user, purse, kind: fund ? 'couple' : 'server', earned };
     });
   }
 }

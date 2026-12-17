@@ -1,0 +1,75 @@
+import type { Couples } from '../application/couples.ts';
+import { Household, type HomeRef, type Households } from '../application/households.ts';
+import type { GuildRepository, MemberRepository, PetRepository, UserRepository } from '../application/ports.ts';
+import type { EarnDaily } from '../application/use-cases/earn-daily.ts';
+import type { ManageCouple } from '../application/use-cases/manage-couple.ts';
+import type { Context } from './context.ts';
+import { activityPanel, choosePanel, couplePanel, profilePanel, soloPanel } from './panels/couple-panels.ts';
+import { homePanel } from './panels/home-panel.ts';
+import { devPanel, leaderboardPanel } from './panels/info-panels.ts';
+import type { PanelKit, View } from './panels/kit.ts';
+import { questsPanel } from './panels/quests-panel.ts';
+import { settingsPanel } from './panels/settings-panel.ts';
+import { wardrobePanel } from './panels/wardrobe-panel.ts';
+
+export const PAGE_IDS = ['home', 'wardrobe', 'quests', 'activity', 'top', 'couple', 'profile', 'setup', 'dev'] as const;
+export type PageId = (typeof PAGE_IDS)[number];
+export const isPage = (value: string | undefined): value is PageId => PAGE_IDS.includes(value as PageId);
+
+const LEADERBOARD_SIZE = 10;
+
+/** What the bot may do, decided once at startup. */
+export interface Abilities {
+  readsMessages: boolean;
+  isDeveloper(userId: string): boolean;
+}
+
+/** Builds the pages that only one person sees. */
+export class Pages {
+  constructor(
+    private readonly kit: PanelKit,
+    private readonly households: Households,
+    private readonly couples: Couples,
+    private readonly manage: ManageCouple,
+    private readonly daily: EarnDaily,
+    private readonly store: { guilds: GuildRepository; members: MemberRepository; pets: PetRepository; users: UserRepository },
+    private readonly abilities: Abilities,
+  ) {}
+
+  /** Returns text instead of a page when there is nothing to show. */
+  async render(page: PageId, ref: HomeRef, context: Context, now: number, note?: string): Promise<View | string> {
+    const { kit } = this;
+    const { t, actor } = context;
+    switch (page) {
+      case 'home': case 'wardrobe': case 'dev': {
+        if (page === 'dev' && !this.abilities.isDeveloper(actor.userId)) return t.setup.forbidden;
+        const home = await this.households.load(ref, actor, now);
+        if (!(home instanceof Household)) return t.unavailable[home.kind];
+        if (page === 'dev') return devPanel(kit, t, home, await context.prefix(), note);
+        return page === 'home' ? homePanel(kit, t, home, now, undefined, note) : wardrobePanel(kit, t, home, now, undefined, note);
+      }
+      case 'quests': return questsPanel(kit, t, await this.daily.view(actor, now), now, note);
+      case 'top': return leaderboardPanel(kit, t, await this.store.members.top(actor.guildId, LEADERBOARD_SIZE));
+      case 'profile': return profilePanel(kit, t, await this.store.users.find(actor.userId));
+      case 'activity': {
+        const diary = await this.manage.diaryOf(actor.userId, now);
+        if (!diary) return soloPanel(kit, t, note);
+        // The button may sit under the pet of two other people; their diary is none of our business.
+        if (ref !== 'server' && ref.coupleId !== diary.couple.id) return t.unavailable.notYours;
+        const pet = await this.store.pets.find(diary.couple.id);
+        return activityPanel(kit, t, diary, pet?.species ?? 'dog', note);
+      }
+      case 'couple': {
+        const couple = await this.couples.of(actor.userId, now);
+        if (!couple) return soloPanel(kit, t, note);
+        return couple.phase === 'choosing' ? choosePanel(kit, t, couple) : couplePanel(kit, t, couple, note);
+      }
+      case 'setup': {
+        if (!context.canManage) return t.setup.forbidden;
+        const guild = await this.store.guilds.find(actor.guildId);
+        const hasPet = (await this.store.pets.find(actor.guildId)) !== null;
+        return settingsPanel(kit, t, guild, { hasPet, readsMessages: this.abilities.readsMessages }, note);
+      }
+    }
+  }
+}
