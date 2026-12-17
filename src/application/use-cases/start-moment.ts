@@ -8,7 +8,7 @@ const EVENT_CHANCE = 0.4;
 
 export type Moment =
   | { kind: 'talk'; guild: Guild; pets: Pet[] }
-  | { kind: 'event'; guild: Guild; event: ActiveEvent; pet: Pet };
+  | { kind: 'event'; guild: Guild; event: ActiveEvent };
 
 export type ManualEventResult =
   | Extract<Moment, { kind: 'event' }>
@@ -35,7 +35,7 @@ export class StartMoment {
 
       guild.momentHappened(now, this.random());
       const moment: Moment = !star.ranAway && this.random() < EVENT_CHANCE
-        ? { kind: 'event', guild, event: this.startEvent(guild, now), pet: star }
+        ? { kind: 'event', guild, event: this.startEvent(guild, star, now) }
         : { kind: 'talk', guild, pets };
       await this.guilds.save(guild);
       return moment;
@@ -51,9 +51,9 @@ export class StartMoment {
       if (now < guild.manualEventAt) return { kind: 'tooSoon', readyAt: guild.manualEventAt };
       const star = (await this.castOf(guild, now)).find((pet) => !pet.ranAway);
       if (!star) return { kind: 'noPet' };
-      const event = this.startEvent(guild, now);
+      const event = this.startEvent(guild, star, now);
       await this.guilds.save(guild);
-      return { kind: 'event', guild, event, pet: star };
+      return { kind: 'event', guild, event };
     });
   }
 
@@ -66,8 +66,8 @@ export class StartMoment {
     });
   }
 
-  private startEvent(guild: Guild, now: number): ActiveEvent {
+  private startEvent(guild: Guild, star: Pet, now: number): ActiveEvent {
     const id = PET_EVENT_IDS[Math.floor(this.random() * PET_EVENT_IDS.length)]!;
-    return guild.startEvent(id, now);
+    return guild.startEvent(id, star.name, now);
   }
 }

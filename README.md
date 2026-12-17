@@ -7,6 +7,8 @@ Virtual stone guardians for Discord servers. Raise one pet together, or give eve
 ![Pet cards in every mood](assets/cards-preview.png)
 
 - Shared and personal modes, switchable at any time without losing pets
+- Pet and settings panels with buttons, menus and forms: only three commands to know
+- Coins, daily quests, a village gate to build together and a wardrobe
 - Random events and pets that talk
 - English and Vietnamese
 - Custom emojis and pet pictures drawn in code
@@ -25,7 +27,7 @@ cp .env.example .env   # then fill it in
 npm start
 ```
 
-4. In Discord, run `/setup` with a **dedicated** channel (the bot renames it), then `/adopt`.
+4. In Discord, run `/setup`, pick a **dedicated** channel (the bot renames it) and press **Adopt a pet**. Everyone can then use `/pet`.
 
 | Variable | Required | Description |
 | --- | --- | --- |
@@ -42,7 +44,7 @@ src/
   domain/          Game rules. No Discord, no database, no clock
   application/     Use cases, and the interfaces they need (ports.ts)
   infrastructure/  MongoDB implementations of those interfaces
-  presentation/    Discord: commands, buttons, languages, pictures
+  presentation/    Discord: commands, panels, component handlers, languages, pictures
   main.ts          Wires everything together
 ```
 
@@ -51,6 +53,8 @@ Dependencies only point towards `domain`. `test/architecture.test.ts` fails when
 | To add | Change |
 | --- | --- |
 | A command | One class in `presentation/commands`, one line in `main.ts` |
+| A panel | One function in `presentation/panels`, one handler in `presentation/components`, one line in `main.ts` |
+| An item | One row in `domain/wardrobe.ts`, its drawing in `art/items.ts` and its name |
 | A language | `LANGUAGES` in `domain/guild.ts`, one file in `presentation/i18n`; the compiler lists what is missing |
 | An event | One row in `domain/pet-event.ts`, its texts and its icon |
 | Another database | New repositories in `infrastructure`, wired in `main.ts` |

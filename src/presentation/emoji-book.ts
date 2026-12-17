@@ -7,6 +7,8 @@ const FALLBACK: Record<IconId, string> = {
   egg: '🪨', baby: '🐶', teen: '🐕', adult: '🦁', legend: '🐲',
   normal: '😊', hungry: '🤤', sulking: '😤', asleep: '😴', ranAway: '🧳',
   bowl: '🍚', hand: '🤚', heart: '❤️', xp: '🔔',
+  gate: '⛩️', wardrobe: '👕', quests: '📜', rename: '🖌️',
+  conicalHat: '👒', lotusCrown: '🪷', sunglasses: '🕶️', checkScarf: '🧣', bowTie: '🎀', brocadeVest: '🦺',
   brokenVase: '🏺', lostCoin: '🪙', angryCat: '🐈', suddenRain: '🌧️', foodTruck: '🍜',
   first: '🥇', second: '🥈', third: '🥉',
 };

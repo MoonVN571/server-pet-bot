@@ -12,4 +12,9 @@
 | 2026-12-17 | Public text in the server language, private text in the member's | A shared message can only have one language |
 | 2026-12-17 | Application emojis | They work in every server without using its emoji slots |
 | 2026-12-17 | Stone guardian in folk print style instead of the first green mascot | The owner found the first one too familiar; village guardians fit a pet the whole neighborhood shares |
+| 2026-12-17 | v3: one currency, one gate, one wardrobe, daily quests | Coins need something to spend on and a reason to return; a single currency is easy to balance |
+| 2026-12-17 | The server builds the shared gate together | Keeps the bot about raising a pet as a community |
+| 2026-12-17 | Three commands, everything else in panels | Buttons are easier to find than command options |
+| 2026-12-17 | Private panels for browsing, public ones for results | Members should not change what others are looking at |
+| 2026-12-17 | Cooldowns move from a conditional upsert into `Member` | Coins, quests and cooldowns change together, and the per-server lock already protects them |
 | 2026-12-17 | Pictures without text | No fonts to install and nothing to translate |

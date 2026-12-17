@@ -1,5 +1,7 @@
 import { HOUR, isAsleepAt, MINUTE, nextSleepBoundary } from './calendar.ts';
+import { newHome, nextLevelCost, PERKS, type Home, type HomePart } from './home.ts';
 import { stageAt, type Stage } from './stage.ts';
+import { ITEMS, type ItemId, type Outfit, type Wardrobe } from './wardrobe.ts';
 
 export interface Effect {
   fullness: number;
@@ -8,10 +10,10 @@ export interface Effect {
 }
 
 export const CARE_ACTIONS = {
-  chat: { effect: { fullness: 1, happiness: 0, xp: 1 }, cooldown: MINUTE },
-  feed: { effect: { fullness: 15, happiness: 0, xp: 5 }, cooldown: HOUR },
-  stroke: { effect: { fullness: 0, happiness: 10, xp: 3 }, cooldown: 30 * MINUTE },
-} as const satisfies Record<string, { effect: Effect; cooldown: number }>;
+  chat: { effect: { fullness: 1, happiness: 0, xp: 1 }, cooldown: MINUTE, coins: 1 },
+  feed: { effect: { fullness: 15, happiness: 0, xp: 5 }, cooldown: HOUR, coins: 5 },
+  stroke: { effect: { fullness: 0, happiness: 10, xp: 3 }, cooldown: 30 * MINUTE, coins: 3 },
+} as const satisfies Record<string, { effect: Effect; cooldown: number; coins: number }>;
 export type CareAction = keyof typeof CARE_ACTIONS;
 
 export type PetState = 'ranAway' | 'hungry' | 'sulking' | 'asleep' | 'normal';
@@ -40,6 +42,8 @@ export interface PetSnapshot {
   ownerId: string | null;
   name: string;
   stats: PetStats;
+  home: Home;
+  wardrobe: Wardrobe;
 }
 
 const LOW = 25;
@@ -60,11 +64,14 @@ export class Pet {
     return new Pet({
       ...identity,
       stats: { fullness: START, happiness: START, xp: 0, ranAway: false, coaxers: [], updatedAt: now },
+      home: newHome(),
+      wardrobe: { owned: [], worn: {} },
     });
   }
 
-  static restore(snapshot: PetSnapshot): Pet {
-    return new Pet(structuredClone(snapshot));
+  /** Pets stored before v3 have no home or wardrobe yet. */
+  static restore(snapshot: Omit<PetSnapshot, 'home' | 'wardrobe'> & Partial<PetSnapshot>): Pet {
+    return new Pet(structuredClone({ ...snapshot, home: snapshot.home ?? newHome(), wardrobe: snapshot.wardrobe ?? { owned: [], worn: {} } }));
   }
 
   /** Returns the cleaned name, or null when it is not 1-20 characters long. */
@@ -83,6 +90,8 @@ export class Pet {
   get ranAway() { return this.data.stats.ranAway; }
   get coaxers(): readonly string[] { return this.data.stats.coaxers; }
   get stage(): Stage { return stageAt(this.xp); }
+  get home(): Readonly<Home> { return this.data.home; }
+  get outfit(): Readonly<Outfit> { return this.data.wardrobe.worn; }
 
   get state(): PetState {
     if (this.ranAway) return 'ranAway';
@@ -117,6 +126,54 @@ export class Pet {
     return action === 'feed' && this.happiness < LOW ? 'sulking' : null;
   }
 
+  /** What an action does, including what the home adds. */
+  effectOf(action: CareAction): Effect {
+    const effect: Effect = { ...CARE_ACTIONS[action].effect };
+    if (action === 'feed') effect.fullness += this.home.bowl.level * PERKS.bowl.feedFullness;
+    if (action === 'stroke') effect.happiness += this.home.yard.level * PERKS.yard.strokeHappiness;
+    return effect;
+  }
+
+  /** Coins still needed for the next level of a part, or null at the highest level. */
+  missingFor(part: HomePart): number | null {
+    const { level, paid } = this.data.home[part];
+    const cost = nextLevelCost(level, this.ownerId === null);
+    return cost === null ? null : cost - paid;
+  }
+
+  /** Pays towards a part, never more than `missingFor`. Returns true when it levels up. */
+  improveHome(part: HomePart, coins: number): boolean {
+    const missing = this.missingFor(part);
+    if (missing === null || coins > missing) throw new RangeError(`Cannot pay ${coins} for ${part}`);
+    const progress = this.data.home[part];
+    if (coins < missing) {
+      progress.paid += coins;
+      return false;
+    }
+    this.data.home[part] = { level: progress.level + 1, paid: 0 };
+    return true;
+  }
+
+  owns(item: ItemId): boolean {
+    return this.data.wardrobe.owned.includes(item);
+  }
+
+  isWearing(item: ItemId): boolean {
+    return this.outfit[ITEMS[item].slot] === item;
+  }
+
+  receive(item: ItemId): void {
+    if (!this.owns(item)) this.data.wardrobe.owned.push(item);
+  }
+
+  /** Puts an owned item on, or takes it off. One item fits in each slot. */
+  toggleItem(item: ItemId): void {
+    if (!this.owns(item)) throw new Error(`The pet does not own ${item}`);
+    const { worn } = this.data.wardrobe;
+    if (this.isWearing(item)) delete worn[ITEMS[item].slot];
+    else worn[ITEMS[item].slot] = item;
+  }
+
   /** Returns the new stage when the pet evolves. */
   apply(effect: Effect): Stage | null {
     const { stats } = this.data;
@@ -142,10 +199,12 @@ export class Pet {
   private decayUntil(now: number): void {
     const { stats } = this.data;
     const pace = this.ownerId === null ? 1 : PERSONAL_DECAY;
+    const fullnessPace = pace * (1 + this.home.pillars.level * PERKS.pillars.fullnessDecay);
+    const happinessPace = pace * (1 + this.home.roof.level * PERKS.roof.happinessDecay);
     while (stats.updatedAt < now && !stats.ranAway) {
       const asleep = isAsleepAt(stats.updatedAt);
-      const fullnessRate = asleep ? 0 : (pace * FULLNESS_PER_HOUR) / HOUR;
-      const happinessRate = (pace * HAPPINESS_PER_HOUR * (asleep ? 0.5 : 1)) / HOUR;
+      const fullnessRate = asleep ? 0 : (fullnessPace * FULLNESS_PER_HOUR) / HOUR;
+      const happinessRate = (happinessPace * HAPPINESS_PER_HOUR * (asleep ? 0.5 : 1)) / HOUR;
 
       let end = Math.min(now, nextSleepBoundary(stats.updatedAt));
       const starvesAt = fullnessRate > 0 ? stats.updatedAt + stats.fullness / fullnessRate : Infinity;

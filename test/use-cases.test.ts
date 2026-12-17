@@ -8,7 +8,11 @@ import { AdoptPet } from '../src/application/use-cases/adopt-pet.ts';
 import { CareForPet } from '../src/application/use-cases/care-for-pet.ts';
 import { CoaxPet } from '../src/application/use-cases/coax-pet.ts';
 import { ConfigureGuild } from '../src/application/use-cases/configure-guild.ts';
+import { DressPet } from '../src/application/use-cases/dress-pet.ts';
+import { EarnDaily } from '../src/application/use-cases/earn-daily.ts';
 import { GetLeaderboard } from '../src/application/use-cases/get-leaderboard.ts';
+import { GetOverview } from '../src/application/use-cases/get-overview.ts';
+import { ImproveHome } from '../src/application/use-cases/improve-home.ts';
 import { PlayEvent } from '../src/application/use-cases/play-event.ts';
 import { RenameChannel } from '../src/application/use-cases/rename-channel.ts';
 import { RenamePet } from '../src/application/use-cases/rename-pet.ts';
@@ -24,20 +28,30 @@ const SHARED = { kind: 'shared' } as const;
 const mine = (userId: string) => ({ kind: 'mine', userId }) as const;
 
 async function world(repositories: Repositories) {
-  const { guilds, pets, caretakers } = repositories;
+  const { guilds, pets, members } = repositories;
   const mutex = new KeyedMutex();
   const finder = new PetFinder(guilds, pets);
+  const overview = new GetOverview(finder, members);
   const w = {
     ...repositories, finder,
     configure: new ConfigureGuild(guilds, mutex),
     adopt: new AdoptPet(guilds, pets, mutex),
     rename: new RenamePet(finder, pets, mutex),
-    care: new CareForPet(finder, pets, caretakers, mutex),
+    care: new CareForPet(finder, pets, members, mutex),
     coax: new CoaxPet(finder, pets, mutex),
-    top: new GetLeaderboard(guilds, pets, caretakers),
+    top: new GetLeaderboard(guilds, pets, members),
     moments: new StartMoment(guilds, pets, mutex, () => 0), // always an event, always the first one (2 helpers)
-    play: new PlayEvent(guilds, finder, pets, caretakers, mutex),
+    play: new PlayEvent(guilds, finder, pets, members, mutex, () => 0.99), // never drops
+    lucky: new PlayEvent(guilds, finder, pets, members, mutex, () => 0),
+    improve: new ImproveHome(overview, pets, members, mutex),
+    dress: new DressPet(overview, pets, members, mutex),
+    daily: new EarnDaily(overview, members, mutex),
     channel: new RenameChannel(guilds, finder, mutex, nameChannel),
+    async give(userId: string, coins: number) {
+      const member = await members.find('g', userId);
+      member.earn(coins);
+      await members.save(member);
+    },
     /** Overwrites the stats of a stored pet. */
     async tweak(id: string, stats: Partial<PetStats>) {
       const snapshot = (await pets.find(id))!.toSnapshot();
@@ -75,7 +89,7 @@ function suite(label: string, skip: boolean, withRepositories: (run: (r: Reposit
     assert.equal((await care('b', 'feed', NOON + MIN)).kind, 'done');
     assert.equal((await care('a', 'feed', NOON + HOUR)).kind, 'done');
     const board = await w.top.execute('g');
-    assert.deepEqual(board.kind === 'caretakers' && board.scores, [{ userId: 'a', xp: 13 }, { userId: 'b', xp: 5 }]);
+    assert.deepEqual(board.kind === 'caretakers' && board.members.map(({ userId, xp }) => ({ userId, xp })), [{ userId: 'a', xp: 13 }, { userId: 'b', xp: 5 }]);
   });
 
   scenario('a sulking pet refuses food without using the cooldown', async (w) => {
@@ -131,7 +145,7 @@ function suite(label: string, skip: boolean, withRepositories: (run: (r: Reposit
     assert.equal((await join('c')).kind, 'closed');
     assert.equal((await w.pets.find('g'))?.xp, 15);
     const board = await w.top.execute('g');
-    assert.deepEqual(board.kind === 'caretakers' && board.scores.map((s) => s.xp), [5, 5]);
+    assert.deepEqual(board.kind === 'caretakers' && board.members.map((m) => [m.xp, m.coins]), [[5, 15], [5, 15]]);
     assert.equal((await w.moments.eventNow('g', NOON + 2 * MIN)).kind, 'tooSoon');
   });
 
@@ -173,6 +187,59 @@ function suite(label: string, skip: boolean, withRepositories: (run: (r: Reposit
     assert.equal(await w.channel.begin('g', NOON + HOUR), 'mochi-đang-chơi');
     await w.configure.execute('g', { mode: 'personal' }, 'en', NOON);
     assert.equal(await w.channel.begin('g', NOON + 2 * HOUR), 'xóm-pet');
+  });
+
+  scenario('care earns coins, and visiting counts', async (w) => {
+    await w.configure.execute('g', { mode: 'personal' }, 'en', NOON);
+    await w.adopt.execute('g', user('a'), 'Bi', NOON);
+    await w.care.execute('g', 'b', { kind: 'owned', ownerId: 'a' }, 'feed', NOON);
+    const visitor = await w.members.find('g', 'b');
+    assert.deepEqual([visitor.coins, visitor.xp, visitor.toSnapshot().counts], [5, 0, { feed: 1, visit: 1 }]);
+  });
+
+  scenario('members build the gate together', async (w) => {
+    assert.equal((await w.improve.execute('g', 'a', 'roof', 50, NOON) as { outcome: string }).outcome, 'noCoins');
+    await w.give('a', 200);
+    await w.give('b', 500);
+    const first = await w.improve.execute('g', 'a', 'roof', 999, NOON);
+    assert.deepEqual('paid' in first && [first.outcome, first.paid, first.member.coins], ['paid', 200, 0]);
+    const second = await w.improve.execute('g', 'b', 'roof', 999, NOON);
+    assert.deepEqual('paid' in second && [second.outcome, second.paid, second.member.coins], ['leveledUp', 100, 400]);
+    assert.equal((await w.pets.find('g'))?.home.roof.level, 1);
+    for (const offer of [-50, 0, Number.NaN]) {
+      const result = await w.improve.execute('g', 'b', 'yard', offer || 0, NOON);
+      assert.equal('outcome' in result && result.outcome, 'noCoins');
+    }
+    assert.equal((await w.members.find('g', 'b')).coins, 400);
+  });
+
+  scenario('items are bought once and worn by the pet', async (w) => {
+    await w.give('a', 310);
+    const buy = async () => { const r = await w.dress.buy('g', 'a', 'conicalHat', NOON); return r.kind === 'found' && [r.outcome, r.member.coins]; };
+    assert.deepEqual([await buy(), await buy()], [['done', 160], ['done', 160]]);
+    const broke = await w.dress.buy('g', 'a', 'brocadeVest', NOON);
+    assert.equal('outcome' in broke && broke.outcome, 'noCoins');
+    const missing = await w.dress.toggle('g', 'a', 'brocadeVest', NOON);
+    assert.equal('outcome' in missing && missing.outcome, 'notOwned');
+    assert.deepEqual((await w.pets.find('g'))?.outfit, { head: 'conicalHat' });
+    await w.dress.toggle('g', 'a', 'conicalHat', NOON);
+    assert.deepEqual((await w.pets.find('g'))?.outfit, {});
+  });
+
+  scenario('daily rewards are stored and paid once', async (w) => {
+    const coins = async (run: 'checkIn' | 'claimQuests') => { const r = await w.daily[run]('g', 'a', NOON); return r.kind === 'found' && r.coins; };
+    assert.deepEqual([await coins('checkIn'), await coins('checkIn'), await coins('claimQuests')], [30, 0, 0]);
+    assert.equal((await w.members.find('g', 'a')).coins, 30);
+  });
+
+  scenario('a lucky event leaves an item behind', async (w) => {
+    const started = await w.moments.eventNow('g', NOON);
+    assert.ok(started.kind === 'event');
+    assert.equal(started.event.starName, 'Mochi');
+    await w.lucky.join('g', 'a', started.event.startedAt, NOON);
+    const done = await w.lucky.join('g', 'b', started.event.startedAt, NOON);
+    assert.equal(done.kind === 'completed' && done.drop, 'conicalHat');
+    assert.equal((await w.pets.find('g'))?.owns('conicalHat'), true);
   });
 }
 

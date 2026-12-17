@@ -1,22 +1,24 @@
-import type { Client, GuildTextBasedChannel, MessageCreateOptions, MessageEditOptions } from 'discord.js';
+import { MessageFlags, type Client, type GuildTextBasedChannel } from 'discord.js';
 import type { Guild } from '../domain/guild.ts';
+import type { View } from './panels/kit.ts';
 
 /** Posts to the pet channel. Problems are logged, never thrown: a missing channel must not break the game. */
 export class PetChannel {
   constructor(private readonly client: Client) {}
 
-  async send(guild: Guild, message: string | MessageCreateOptions): Promise<string | null> {
+  async send(guild: Guild, message: string | View): Promise<string | null> {
     try {
-      return (await this.channelOf(guild)?.send(message))?.id ?? null;
+      const body = typeof message === 'string' ? message : { ...message, flags: MessageFlags.IsComponentsV2 } as const;
+      return (await this.channelOf(guild)?.send(body))?.id ?? null;
     } catch (error) {
       console.error(`Could not post in guild ${guild.id}`, error);
       return null;
     }
   }
 
-  async edit(guild: Guild, messageId: string, message: MessageEditOptions): Promise<void> {
+  async edit(guild: Guild, messageId: string, view: View): Promise<void> {
     try {
-      await this.channelOf(guild)?.messages.edit(messageId, message);
+      await this.channelOf(guild)?.messages.edit(messageId, { ...view, flags: MessageFlags.IsComponentsV2 });
     } catch (error) {
       console.error(`Could not edit a message in guild ${guild.id}`, error);
     }

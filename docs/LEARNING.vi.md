@@ -6,12 +6,12 @@ Mỗi ý dưới đây trỏ tới code thật trong repo. Nên mở file song s
 
 Người dùng bấm **Cho ăn**:
 
-1. `presentation/bot.ts` nhận interaction, tách `care:feed:shared` rồi chuyển cho `CareButton`.
-2. `presentation/buttons/care.ts` đổi sự kiện Discord thành lời gọi `CareForPet.execute(...)`.
+1. `presentation/bot.ts` nhận interaction, tách `care:feed:shared` rồi chuyển cho `CareHandler`.
+2. `presentation/components/care.ts` đổi sự kiện Discord thành lời gọi `CareForPet.execute(...)`.
 3. `application/use-cases/care-for-pet.ts` điều phối: tìm pet, hỏi pet có chịu không, giữ cooldown, lưu lại.
 4. `domain/pet.ts` quyết định luật: đang dỗi thì không ăn, tăng bao nhiêu điểm, có tiến hóa không.
 5. `infrastructure/mongo/repositories.ts` ghi xuống MongoDB.
-6. Kết quả quay về nút bấm, `views.ts` vẽ thẻ mới.
+6. Kết quả quay về nút bấm, `panels/pet-panel.ts` dựng panel mới.
 
 Đọc theo thứ tự này một lần là nắm được cả dự án.
 
@@ -36,10 +36,10 @@ Use case vẫn cần lưu dữ liệu, vậy nó gọi MongoDB kiểu gì? Nó k
 
 | Nguyên tắc | Trong dự án | Nếu làm ngược lại |
 | --- | --- | --- |
-| **S**ingle Responsibility | `Pet` giữ luật, `Views` dựng tin nhắn, repository lưu dữ liệu | Đổi màu embed mà phải sửa file chứa luật chơi |
+| **S**ingle Responsibility | `Pet` giữ luật, các file trong `panels/` dựng tin nhắn, repository lưu dữ liệu | Đổi màu panel mà phải sửa file chứa luật chơi |
 | **O**pen/Closed | Thêm lệnh là thêm một class và một dòng trong `main.ts` | `bot.ts` thành một chuỗi `if` dài mãi |
 | **L**iskov Substitution | Repository trong RAM và repository MongoDB chạy chung một bộ test ở `use-cases.test.ts` | Test qua với bản giả nhưng hỏng với bản thật |
-| **I**nterface Segregation | Ba repository nhỏ. `RenamePet` không hề thấy `CaretakerRepository` | Một `Database` 20 hàm, test nào cũng phải giả hết |
+| **I**nterface Segregation | Ba repository nhỏ. `RenamePet` không hề thấy `MemberRepository` | Một `Database` 20 hàm, test nào cũng phải giả hết |
 | **D**ependency Inversion | Interface nằm ở `application`, MongoDB phải theo nó | Đổi database là phải sửa luật chơi |
 
 ## Những chỗ cố ý làm đơn giản
@@ -47,7 +47,7 @@ Use case vẫn cần lưu dữ liệu, vậy nó gọi MongoDB kiểu gì? Nó k
 Kiến trúc nên vừa với dự án. Mấy thứ này không có vì chưa cần:
 
 - **DI container:** `main.ts` ghép tay, nhìn là hiểu.
-- **Interface cho `Views`, `PetChannel`:** mới có một bản cài đặt, chưa cần interface.
+- **Interface cho `PanelKit`, `PetChannel`:** mới có một bản cài đặt, chưa cần interface.
 - **`GetLeaderboard` không qua mutex:** nó chỉ đọc.
 - **`PetCommand` gọi thẳng `PetFinder`:** bọc thêm use case thì cũng chỉ chuyển tiếp lời gọi.
 
@@ -59,12 +59,15 @@ Kiến trúc nên vừa với dự án. Mấy thứ này không có vì chưa c�
 2. Thêm sự kiện mới. Để ý TypeScript báo thiếu ở đâu.
 3. Thêm hành động **Tắm** (+5 vui, +5 XP, cooldown 2 giờ). Lớp nào phải đổi, lớp nào không?
 4. Viết test trước rồi mới code: pet no trên 95 thì từ chối ăn thêm.
-5. Thêm lệnh `/stats` đếm số pet của server. Bạn cần thêm hàm nào vào `ports.ts`?
-6. Viết một `PetRepository` lưu ra file JSON và cho nó chạy qua `use-cases.test.ts`.
+5. Thêm một món đồ mới vào tủ: khai báo ở `domain/wardrobe.ts`, vẽ ở `art/items.ts`. Test nào tự bắt lỗi nếu bạn quên?
+6. Thêm lệnh `/stats` đếm số pet của server. Bạn cần thêm hàm nào vào `ports.ts`?
+7. Viết một `PetRepository` lưu ra file JSON và cho nó chạy qua `use-cases.test.ts`.
 
 ## Câu hỏi tự kiểm tra
 
 - Vì sao `now` được truyền vào thay vì gọi `Date.now()` trong `Pet`?
 - Hai người bấm **Cho ăn** cùng lúc thì chuyện gì xảy ra? Bỏ `KeyedMutex` thì sao?
+- `ImproveHome` trừ xu trước rồi mới nâng cấp. Làm ngược lại thì lúc bot sập giữa chừng sẽ ra sao?
+- Vì sao panel nằm ở `presentation` nhưng giá tiền lại nằm ở `domain`?
 - Vì sao emoji nằm ở `presentation` mà không nằm ở `domain/stage.ts`?
 - Vì sao `PlayEvent.join` lưu guild trước rồi mới lưu pet?

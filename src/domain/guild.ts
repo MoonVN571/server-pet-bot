@@ -111,9 +111,9 @@ export class Guild {
     return this.data.lastEventAt + MANUAL_EVENT_INTERVAL;
   }
 
-  startEvent(id: PetEventId, now: number): ActiveEvent {
+  startEvent(id: PetEventId, starName: string, now: number): ActiveEvent {
     const goal = this.mode === 'shared' ? Math.min(PET_EVENTS[id].helpers, this.data.coaxersNeeded) : null;
-    this.data.event = { id, startedAt: now, goal, helpers: [], messageId: null };
+    this.data.event = { id, startedAt: now, starName, goal, helpers: [], messageId: null };
     this.data.lastEventAt = now;
     return this.data.event;
   }

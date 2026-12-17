@@ -3,7 +3,7 @@ import { Pet } from '../../domain/pet.ts';
 import type { KeyedMutex } from '../keyed-mutex.ts';
 import type { NotFound, PetFinder } from '../pet-finder.ts';
 import type { PetRepository } from '../ports.ts';
-import type { Member } from './adopt-pet.ts';
+import type { Actor } from './adopt-pet.ts';
 
 export type RenameResult =
   | NotFound
@@ -13,7 +13,7 @@ export type RenameResult =
 export class RenamePet {
   constructor(private readonly finder: PetFinder, private readonly pets: PetRepository, private readonly mutex: KeyedMutex) {}
 
-  execute(guildId: string, member: Member, rawName: string, now: number): Promise<RenameResult> {
+  execute(guildId: string, member: Actor, rawName: string, now: number): Promise<RenameResult> {
     return this.mutex.run(guildId, async () => {
       const name = Pet.parseName(rawName);
       if (!name) return { kind: 'invalidName' };

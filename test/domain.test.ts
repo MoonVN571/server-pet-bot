@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { Member } from '../src/domain/member.ts';
 import { Pet } from '../src/domain/pet.ts';
 import { stageAfter, stageAt } from '../src/domain/stage.ts';
 import { guildWith, HOUR, MIN, NOON, petWith, vn } from './support.ts';
@@ -96,4 +97,73 @@ test('channel renames are spaced by 10 minutes', () => {
   assert.equal(guild.needsRename('new', NOON + 9 * MIN), false);
   assert.equal(guild.needsRename('new', NOON + 10 * MIN), true);
   assert.equal(guild.needsRename('old', NOON + 10 * MIN), false);
+});
+
+test('the home improves in levels and slows decay', () => {
+  const pet = petWith({}, 'a');
+  assert.equal(pet.missingFor('pillars'), 100);
+  assert.equal(petWith().missingFor('pillars'), 300); // a whole server pays for the shared one
+  assert.equal(pet.improveHome('pillars', 40), false);
+  assert.equal(pet.missingFor('pillars'), 60);
+  assert.throws(() => pet.improveHome('pillars', 61), RangeError);
+  assert.equal(pet.improveHome('pillars', 60), true);
+  pet.advanceTo(NOON + 5 * HOUR);
+  near(pet.fullness, 80 - 5 * 2 * 0.95);
+  for (const cost of [300, 800]) assert.equal(pet.improveHome('pillars', cost), true);
+  assert.equal(pet.missingFor('pillars'), null);
+});
+
+test('the yard and the bowl make care stronger', () => {
+  const pet = petWith({}, 'a');
+  pet.improveHome('bowl', 100);
+  pet.improveHome('yard', 100);
+  assert.equal(pet.effectOf('feed').fullness, 17);
+  assert.equal(pet.effectOf('stroke').happiness, 11);
+  assert.equal(petWith().effectOf('feed').fullness, 15);
+});
+
+test('one item per slot', () => {
+  const pet = petWith();
+  assert.throws(() => pet.toggleItem('bowTie'));
+  for (const item of ['bowTie', 'checkScarf', 'conicalHat'] as const) { pet.receive(item); pet.toggleItem(item); }
+  assert.deepEqual(pet.outfit, { neck: 'checkScarf', head: 'conicalHat' });
+  pet.toggleItem('checkScarf');
+  assert.deepEqual(pet.outfit, { head: 'conicalHat' });
+});
+
+test('pets and members stored by older versions still load', () => {
+  const { home, wardrobe, ...old } = petWith().toSnapshot();
+  assert.equal(Pet.restore(old).home.roof.level, 0);
+  const member = Member.restore({ guildId: 'g', userId: 'a', xp: 9 });
+  assert.deepEqual([member.id, member.xp, member.coins, member.readyAt('feed', HOUR, NOON)], ['g:a', 9, 0, null]);
+});
+
+test('check-in pays once a day and rewards streaks', () => {
+  const member = Member.create('g', 'a');
+  const day = 24 * HOUR;
+  assert.deepEqual([member.checkIn(NOON), member.checkIn(vn('23:59')), member.checkIn(vn('00:00', 18))], [30, null, 35]);
+  for (let i = 2; i < 10; i++) member.checkIn(NOON + i * day);
+  assert.equal(member.checkIn(NOON + 10 * day), 60);
+  assert.equal(member.streakAt(NOON + 12 * day), 0);
+  assert.equal(member.checkIn(NOON + 12 * day), 30);
+});
+
+test('quests are stable for a day, pay once and reset at midnight', () => {
+  const rules = { mode: 'shared', momentsEnabled: false } as const;
+  const member = Member.create('g', 'a');
+  const ids = member.questsOf(NOON, rules).map((q) => q.id);
+  assert.equal(new Set(ids).size, 3);
+  assert.ok(!ids.includes('visit') && !ids.includes('event'));
+  assert.deepEqual(member.questsOf(vn('23:00'), rules).map((q) => q.id), ids);
+  assert.equal(member.claimQuests(NOON, rules), 0);
+  for (const id of ids) member.record(id, NOON, 50);
+  assert.equal(member.claimQuests(NOON, rules), 3 * 20 + 30);
+  assert.equal(member.claimQuests(NOON, rules), 0);
+  assert.ok(member.questsOf(vn('00:00', 18), rules).every((q) => q.progress === 0 && !q.claimed));
+});
+
+test('coins cannot go below zero', () => {
+  const member = Member.create('g', 'a');
+  member.earn(10);
+  assert.deepEqual([member.spend(11), member.coins, member.spend(10), member.coins], [false, 10, true, 0]);
 });

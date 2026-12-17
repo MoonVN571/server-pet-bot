@@ -12,24 +12,31 @@ import { PlayEvent } from './application/use-cases/play-event.ts';
 import { RenameChannel } from './application/use-cases/rename-channel.ts';
 import { RenamePet } from './application/use-cases/rename-pet.ts';
 import { StartMoment } from './application/use-cases/start-moment.ts';
+import { DressPet } from './application/use-cases/dress-pet.ts';
+import { EarnDaily } from './application/use-cases/earn-daily.ts';
+import { GetOverview } from './application/use-cases/get-overview.ts';
+import { ImproveHome } from './application/use-cases/improve-home.ts';
 import { openDatabase } from './infrastructure/mongo/database.ts';
 import { Bot } from './presentation/bot.ts';
-import { CareButton } from './presentation/buttons/care.ts';
-import { CoaxButton } from './presentation/buttons/coax.ts';
-import { EventButton } from './presentation/buttons/event.ts';
 import { nameChannel } from './presentation/channel-name.ts';
 import { ChatListener } from './presentation/chat-listener.ts';
-import { AdoptCommand } from './presentation/commands/adopt.ts';
-import { EventCommand } from './presentation/commands/event.ts';
 import { LeaderboardCommand } from './presentation/commands/leaderboard.ts';
 import { PetCommand } from './presentation/commands/pet.ts';
-import { RenameCommand } from './presentation/commands/rename.ts';
 import { SetupCommand } from './presentation/commands/setup.ts';
+import { CareHandler } from './presentation/components/care.ts';
+import { CoaxHandler } from './presentation/components/coax.ts';
+import { EventHandler } from './presentation/components/event.ts';
+import { HomeHandler } from './presentation/components/home.ts';
+import { NameHandler } from './presentation/components/name.ts';
+import { OpenHandler } from './presentation/components/open.ts';
+import { QuestsHandler } from './presentation/components/quests.ts';
+import { SettingsHandler } from './presentation/components/settings.ts';
+import { WardrobeHandler } from './presentation/components/wardrobe.ts';
 import { EmojiBook } from './presentation/emoji-book.ts';
 import { MomentPoster } from './presentation/moment-poster.ts';
+import { PanelKit } from './presentation/panels/kit.ts';
 import { PetChannel } from './presentation/pet-channel.ts';
 import { Scheduler } from './presentation/scheduler.ts';
-import { Views } from './presentation/views.ts';
 
 function fail(message: string): never {
   console.error(message);
@@ -48,13 +55,15 @@ if (!token || !uri) {
 const database = await openDatabase(uri, databaseName || 'server_pet_bot').catch((error: Error) =>
   fail(`Could not connect to MongoDB (${error.name}). Check MONGODB_URI and network access.`),
 );
-const { guilds, pets, caretakers } = database;
+const { guilds, pets, members } = database;
 
 // Application
 const mutex = new KeyedMutex();
 const finder = new PetFinder(guilds, pets);
-const care = new CareForPet(finder, pets, caretakers, mutex);
-const play = new PlayEvent(guilds, finder, pets, caretakers, mutex);
+const overview = new GetOverview(finder, members);
+const leaderboard = new GetLeaderboard(guilds, pets, members);
+const care = new CareForPet(finder, pets, members, mutex);
+const play = new PlayEvent(guilds, finder, pets, members, mutex, Math.random);
 const startMoment = new StartMoment(guilds, pets, mutex, Math.random);
 
 // Presentation
@@ -63,28 +72,30 @@ const client = new Client({
   allowedMentions: { parse: [] },
 });
 const emojis = new EmojiBook();
-const views = new Views(emojis);
+const kit = new PanelKit(emojis);
 const channel = new PetChannel(client);
-const chat = new ChatListener(care, views, channel);
-const poster = new MomentPoster(channel, views, play, Math.random);
+const chat = new ChatListener(care, kit, channel);
+const poster = new MomentPoster(channel, kit, play, Math.random);
+const settings = new SettingsHandler(guilds, finder, new ConfigureGuild(guilds, mutex), startMoment, poster, kit);
+const name = new NameHandler(finder, new AdoptPet(guilds, pets, mutex), new RenamePet(finder, pets, mutex), kit);
 const bot = new Bot(
   client,
+  [new PetCommand(finder, kit), new SetupCommand(settings), new LeaderboardCommand(leaderboard, kit)],
   [
-    new SetupCommand(new ConfigureGuild(guilds, mutex), guilds, views),
-    new AdoptCommand(new AdoptPet(guilds, pets, mutex), views),
-    new PetCommand(finder, views),
-    new LeaderboardCommand(new GetLeaderboard(guilds, pets, caretakers), views),
-    new RenameCommand(new RenamePet(finder, pets, mutex)),
-    new EventCommand(startMoment, poster),
+    new CareHandler(care, kit, channel),
+    new CoaxHandler(new CoaxPet(finder, pets, mutex), kit),
+    new EventHandler(play, kit, channel),
+    new OpenHandler(overview, leaderboard, kit),
+    new HomeHandler(overview, new ImproveHome(overview, pets, members, mutex), kit, channel),
+    new WardrobeHandler(overview, new DressPet(overview, pets, members, mutex), kit),
+    new QuestsHandler(new EarnDaily(overview, members, mutex), kit),
+    settings,
+    name,
   ],
-  [
-    new CareButton(care, views, channel),
-    new CoaxButton(new CoaxPet(finder, pets, mutex), views),
-    new EventButton(play, views, channel),
-  ],
+  [name],
   emojis,
   chat,
-  new Scheduler(guilds, chat, channel, views, poster, play, startMoment, new RenameChannel(guilds, finder, mutex, nameChannel)),
+  new Scheduler(guilds, chat, channel, kit, poster, play, startMoment, new RenameChannel(guilds, finder, mutex, nameChannel)),
 );
 
 let stopping = false;

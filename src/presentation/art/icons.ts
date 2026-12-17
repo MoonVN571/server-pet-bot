@@ -1,7 +1,9 @@
 import { createCanvas } from '@napi-rs/canvas';
 import type { StageId } from '../../domain/stage.ts';
+import { ITEM_IDS, type ItemId } from '../../domain/wardrobe.ts';
 import { at, box, COLORS as C, ellipse, grain, heart, poly, shape, spiral, withRim, type Ctx, type Path } from './brush.ts';
 import { drawCollarAndPaws, drawCreature, type Mood } from './creature.ts';
+import { ITEM_ART } from './items.ts';
 
 const SIZE = 128;
 /** Emojis are shown at about 22 px, so lines are thicker than on the big drawings and nothing is carved. */
@@ -106,6 +108,27 @@ const ICONS = {
     ink(ctx, poly([[0, 24], [0, 50]], false));
   },
 
+  gate: (ctx) => {
+    for (const x of [-36, 18]) solid(ctx, box(x, -10, 18, 58, 2), C.pale);
+    solid(ctx, (c) => { c.moveTo(-58, -8); c.quadraticCurveTo(-38, -18, -32, -46); c.lineTo(32, -46); c.quadraticCurveTo(38, -18, 58, -8); c.closePath(); }, C.red);
+    ink(ctx, poly([[-54, 50], [54, 50]], false), 9);
+  },
+  wardrobe: (ctx) => {
+    solid(ctx, poly([[-22, -46], [22, -46], [54, -24], [42, 2], [30, -4], [30, 48], [-30, 48], [-30, -4], [-42, 2], [-54, -24]]), C.red);
+    ink(ctx, (c) => { c.moveTo(-18, -44); c.quadraticCurveTo(0, -24, 18, -44); }, 6);
+    ink(ctx, spiral(0, 14, 14, 1, 0, 1.3), 6);
+  },
+  quests: (ctx) => {
+    solid(ctx, box(-36, -46, 72, 92, 4), C.paperDeep);
+    for (const y of [-48, 46]) solid(ctx, box(-48, y - 8, 96, 18, 8), C.red);
+    for (const y of [-18, 2, 22]) ink(ctx, poly([[-20, y], [20, y]], false), 6);
+  },
+  rename: (ctx) => at(ctx, 0, 0, 1, () => {
+    solid(ctx, box(-11, -58, 22, 62, 6), C.gold);
+    solid(ctx, box(-13, 2, 26, 14, 2), C.red);
+    solid(ctx, (c) => { c.moveTo(-13, 16); c.quadraticCurveTo(-14, 36, 0, 58); c.quadraticCurveTo(14, 36, 13, 16); c.closePath(); }, C.ink);
+  }, 0.7),
+
   brokenVase: (ctx) => {
     solid(ctx, poly([[-38, -6], [-20, 8], [-6, -8], [8, 8], [22, -6], [40, 4], [40, 30], [22, 52], [-22, 52], [-40, 30]]), C.leaf);
     ink(ctx, spiral(0, 30, 12, 1, 0, 1.2), 5.5);
@@ -152,11 +175,23 @@ const ICONS = {
   third: medal(C.copper, C.paperDeep),
 } satisfies Record<string, Draw>;
 
-export type IconId = keyof typeof ICONS;
-export const ICON_IDS = Object.keys(ICONS) as IconId[];
+/** Moves and scales each item from its place on the pet to the middle of an icon. */
+const ITEM_FRAME: Record<ItemId, readonly [centerY: number, scale: number]> = {
+  conicalHat: [-58, 1.05], lotusCrown: [-58, 1.15], sunglasses: [-22, 1.15], checkScarf: [34, 1.35], bowTie: [25, 1.75], brocadeVest: [27, 1.2],
+};
+
+export type IconId = keyof typeof ICONS | ItemId;
+export const ICON_IDS: IconId[] = [...(Object.keys(ICONS) as (keyof typeof ICONS)[]), ...ITEM_IDS];
+
+function draw(ctx: Ctx, id: IconId): void {
+  if (id in ICONS) return ICONS[id as keyof typeof ICONS](ctx);
+  const item = id as ItemId;
+  const [centerY, scale] = ITEM_FRAME[item];
+  at(ctx, 0, -centerY * scale, scale, () => ITEM_ART[item](ctx));
+}
 
 export function drawIcon(ctx: Ctx, id: IconId, x: number, y: number, size: number): void {
-  at(ctx, x, y, size / SIZE, () => ICONS[id](ctx));
+  at(ctx, x, y, size / SIZE, () => draw(ctx, id));
 }
 
 export function renderIcon(id: IconId, size = SIZE): Buffer {

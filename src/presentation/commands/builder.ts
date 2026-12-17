@@ -5,10 +5,6 @@ interface Text {
   vi: string;
 }
 
-/** English is the default everywhere; Discord shows Vietnamese to members whose client uses it. */
-export const command = (name: Text, description: Text) =>
-  localize(new SlashCommandBuilder(), name, description).setContexts(InteractionContextType.Guild);
-
 interface Localizable {
   setName(name: string): this;
   setDescription(description: string): this;
@@ -16,6 +12,10 @@ interface Localizable {
   setDescriptionLocalizations(descriptions: { vi: string }): this;
 }
 
+/** English is the default everywhere; Discord shows Vietnamese to members whose client uses it. */
 export const localize = <T extends Localizable>(target: T, name: Text, description: Text): T =>
   target.setName(name.en).setNameLocalizations({ vi: name.vi })
     .setDescription(description.en).setDescriptionLocalizations({ vi: description.vi });
+
+export const command = (name: Text, description: Text) =>
+  localize(new SlashCommandBuilder(), name, description).setContexts(InteractionContextType.Guild);

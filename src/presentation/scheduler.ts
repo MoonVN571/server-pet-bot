@@ -7,8 +7,9 @@ import type { Guild } from '../domain/guild.ts';
 import type { ChatListener } from './chat-listener.ts';
 import { messagesIn } from './i18n/index.ts';
 import type { MomentPoster } from './moment-poster.ts';
+import { eventPanel } from './panels/event-panel.ts';
+import type { PanelKit } from './panels/kit.ts';
 import type { PetChannel } from './pet-channel.ts';
-import type { Views } from './views.ts';
 
 /** Once a minute: closes finished events, starts new moments and updates channel names. */
 export class Scheduler {
@@ -19,7 +20,7 @@ export class Scheduler {
     private readonly guilds: GuildRepository,
     private readonly chat: ChatListener,
     private readonly channel: PetChannel,
-    private readonly views: Views,
+    private readonly kit: PanelKit,
     private readonly poster: MomentPoster,
     private readonly play: PlayEvent,
     private readonly startMoment: StartMoment,
@@ -58,7 +59,7 @@ export class Scheduler {
       if (ended?.event.messageId) {
         const t = messagesIn(ended.guild.language).event;
         const outcome = ended.event.goal === null ? t.ended : t.lost;
-        await this.channel.edit(ended.guild, ended.event.messageId, this.views.event(ended.guild, ended.event, null, outcome));
+        await this.channel.edit(ended.guild, ended.event.messageId, eventPanel(this.kit, ended.guild, ended.event, outcome));
       }
     }
 

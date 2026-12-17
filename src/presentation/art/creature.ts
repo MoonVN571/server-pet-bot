@@ -1,6 +1,8 @@
 import type { PetState } from '../../domain/pet.ts';
 import type { StageId } from '../../domain/stage.ts';
+import type { Outfit } from '../../domain/wardrobe.ts';
 import { at, box, COLORS as C, ellipse, poly, shape, spiral, type Ctx, type Path } from './brush.ts';
+import { drawWorn } from './items.ts';
 
 export type Mood = Exclude<PetState, 'ranAway'>;
 
@@ -13,14 +15,14 @@ const stoneFor = (mood: Mood) => (mood === 'hungry' ? C.stonePale : C.stone);
  * The mascot: a village stone dog that is carved further at every stage, from a pebble to a guardian.
  * Drawn around (0, 0), about 120 units tall.
  */
-export function drawCreature(ctx: Ctx, stage: StageId, mood: Mood): void {
-  if (stage === 'egg') return drawPebble(ctx, mood);
-  if (stage === 'baby') return at(ctx, 0, 12, 0.8, () => drawDog(ctx, stage, mood));
-  if (stage === 'teen') return at(ctx, 0, 5, 0.92, () => drawDog(ctx, stage, mood));
-  drawDog(ctx, stage, mood);
+export function drawCreature(ctx: Ctx, stage: StageId, mood: Mood, outfit: Readonly<Outfit> = {}): void {
+  if (stage === 'egg') return drawPebble(ctx, mood, outfit);
+  if (stage === 'baby') return at(ctx, 0, 12, 0.8, () => drawDog(ctx, stage, mood, outfit));
+  if (stage === 'teen') return at(ctx, 0, 5, 0.92, () => drawDog(ctx, stage, mood, outfit));
+  drawDog(ctx, stage, mood, outfit);
 }
 
-function drawPebble(ctx: Ctx, mood: Mood): void {
+function drawPebble(ctx: Ctx, mood: Mood, outfit: Readonly<Outfit>): void {
   print(ctx, (c) => {
     c.moveTo(-50, 50);
     c.bezierCurveTo(-64, 12, -38, -26, 2, -26);
@@ -30,12 +32,15 @@ function drawPebble(ctx: Ctx, mood: Mood): void {
   }, stoneFor(mood), 6);
   carve(ctx, spiral(29, 1, 12, 1, 2));
   carve(ctx, poly([[-38, 6], [-29, -5], [-25, 2]], false));
-  print(ctx, (c) => { c.moveTo(-6, -26); c.quadraticCurveTo(-30, -48, -36, -33); c.quadraticCurveTo(-24, -21, -6, -26); }, C.leaf, 4);
+  if (!outfit.head) print(ctx, (c) => { c.moveTo(-6, -26); c.quadraticCurveTo(-30, -48, -36, -33); c.quadraticCurveTo(-24, -21, -6, -26); }, C.leaf, 4);
   drawEyes(ctx, 24, 0.8, mood);
   drawMouth(ctx, 39, 0.6, mood, false);
+  // A pebble has no neck or body yet, so those items wait until it grows.
+  at(ctx, 0, 41.6, 0.8, () => drawWorn(ctx, outfit, 'eyes'));
+  at(ctx, 0, 12, 0.8, () => drawWorn(ctx, outfit, 'head'));
 }
 
-function drawDog(ctx: Ctx, stage: Exclude<StageId, 'egg'>, mood: Mood): void {
+function drawDog(ctx: Ctx, stage: Exclude<StageId, 'egg'>, mood: Mood, outfit: Readonly<Outfit>): void {
   const stone = stoneFor(mood);
   const guardian = stage === 'legend';
   const curls = guardian ? [-2.75, -2.25, -1.57, -0.9, -0.4] : stage === 'adult' ? [-2.1, -1.57, -1.04] : [];
@@ -43,6 +48,7 @@ function drawDog(ctx: Ctx, stage: Exclude<StageId, 'egg'>, mood: Mood): void {
   if (guardian) drawFlameTail(ctx);
   else drawTail(ctx, stone, stage === 'adult');
   drawBody(ctx, stone, stage !== 'baby');
+  drawWorn(ctx, outfit, 'body');
   drawEars(ctx, guardian ? C.red : stone);
   for (const angle of curls) {
     const [x, y] = [40 * Math.cos(angle), -20 + 38 * Math.sin(angle)];
@@ -56,7 +62,10 @@ function drawDog(ctx: Ctx, stage: Exclude<StageId, 'egg'>, mood: Mood): void {
   drawEyes(ctx, -22, 1, mood);
   shape(ctx, nosePath, { fill: C.ink, stroke: null });
   drawMouth(ctx, 6, 1, mood, stage !== 'baby');
-  if (stage !== 'baby') drawCollar(ctx);
+  if (outfit.neck) drawWorn(ctx, outfit, 'neck');
+  else if (stage !== 'baby') drawCollar(ctx);
+  drawWorn(ctx, outfit, 'eyes');
+  drawWorn(ctx, outfit, 'head');
 }
 
 const headPath: Path = (c) => {

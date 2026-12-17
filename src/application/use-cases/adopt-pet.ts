@@ -4,7 +4,7 @@ import type { KeyedMutex } from '../keyed-mutex.ts';
 import type { GuildRepository, PetRepository } from '../ports.ts';
 
 /** The shared pet belongs to everyone, so only managers may adopt or rename it. */
-export interface Member {
+export interface Actor {
   userId: string;
   canManage: boolean;
 }
@@ -20,7 +20,7 @@ export class AdoptPet {
     private readonly mutex: KeyedMutex,
   ) {}
 
-  execute(guildId: string, member: Member, rawName: string, now: number): Promise<AdoptResult> {
+  execute(guildId: string, member: Actor, rawName: string, now: number): Promise<AdoptResult> {
     return this.mutex.run(guildId, async () => {
       const name = Pet.parseName(rawName);
       if (!name) return { kind: 'invalidName' };
