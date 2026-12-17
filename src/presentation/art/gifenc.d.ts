@@ -7,9 +7,11 @@ declare module 'gifenc' {
     transparentIndex?: number;
     dispose?: number;
   }
-  export function GIFEncoder(): {
+  function GIFEncoder(): {
     writeFrame(index: Uint8Array, width: number, height: number, options?: FrameOptions): void;
     finish(): void;
     bytes(): Uint8Array;
   };
+  const gifenc: { GIFEncoder: typeof GIFEncoder };
+  export default gifenc;
 }

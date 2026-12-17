@@ -1,4 +1,4 @@
-import { GIFEncoder } from 'gifenc';
+import gifenc from 'gifenc'; // CommonJS, so it only has a default export
 
 const TRANSPARENT = 0;
 const MAX_COLORS = 255;
@@ -17,7 +17,7 @@ const bucketOf = (data: Uint8ClampedArray, i: number) => ((data[i]! >> 3) << 10)
  */
 export function encodeGif(width: number, height: number, frames: readonly Frame[]): Buffer {
   const { palette, indexOf } = buildPalette(frames);
-  const gif = GIFEncoder();
+  const gif = gifenc.GIFEncoder();
   let shown: Uint8Array | null = null;
   for (const { data, delay } of frames) {
     const pixels = new Uint8Array(width * height);
