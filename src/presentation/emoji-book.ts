@@ -1,0 +1,36 @@
+import { createHash } from 'node:crypto';
+import type { ClientApplication } from 'discord.js';
+import { ICON_IDS, renderIcon, type IconId } from './art/icons.ts';
+
+/** Shown until the custom set is uploaded, or if uploading fails. */
+const FALLBACK: Record<IconId, string> = {
+  egg: '🥚', baby: '🐣', teen: '🌱', adult: '🌺', legend: '👑',
+  normal: '😊', hungry: '🤤', sulking: '😤', asleep: '😴', ranAway: '🧳',
+  bowl: '🍚', hand: '🤚', heart: '❤️', xp: '⭐',
+  brokenVase: '🏺', lostCoin: '🪙', angryCat: '🐈', suddenRain: '🌧️', foodTruck: '🍜',
+  first: '🥇', second: '🥈', third: '🥉',
+};
+
+export class EmojiBook {
+  private readonly uploaded = new Map<IconId, string>();
+
+  get(id: IconId): string {
+    return this.uploaded.get(id) ?? FALLBACK[id];
+  }
+
+  /**
+   * Uploads the set to the bot's own application emojis, so it works in every server.
+   * The name carries a hash of the picture: unchanged icons are reused and redrawn ones replaced.
+   */
+  async sync(application: ClientApplication): Promise<void> {
+    const existing = [...(await application.emojis.fetch()).values()];
+    for (const id of ICON_IDS) {
+      const image = renderIcon(id);
+      const prefix = `pet_${id}_`;
+      const name = prefix + createHash('sha256').update(image).digest('hex').slice(0, 8);
+      const emoji = existing.find((e) => e.name === name) ?? (await application.emojis.create({ attachment: image, name }));
+      this.uploaded.set(id, `<:${name}:${emoji.id}>`);
+      for (const old of existing) if (old.name?.startsWith(prefix) && old.name !== name) await old.delete();
+    }
+  }
+}

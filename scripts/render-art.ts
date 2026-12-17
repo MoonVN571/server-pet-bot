@@ -1,0 +1,36 @@
+// Regenerates everything in assets/ from the drawing code. Run with `npm run art`.
+import { createCanvas, loadImage } from '@napi-rs/canvas';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { ICON_IDS, renderAvatar, renderIcon } from '../src/presentation/art/icons.ts';
+import { renderPetCard, type CardData } from '../src/presentation/art/pet-card.ts';
+
+rmSync('assets', { recursive: true, force: true });
+mkdirSync('assets/emojis', { recursive: true });
+for (const id of ICON_IDS) writeFileSync(`assets/emojis/${id}.png`, renderIcon(id));
+writeFileSync('assets/avatar.png', renderAvatar());
+
+// Contact sheets to review the whole set at once.
+const cell = 150;
+const sheet = createCanvas(cell * 8, cell * Math.ceil(ICON_IDS.length / 8) + 60);
+const ctx = sheet.getContext('2d');
+ctx.fillStyle = '#313338';
+ctx.fillRect(0, 0, sheet.width, sheet.height);
+for (const [i, id] of ICON_IDS.entries()) {
+  const image = await loadImage(renderIcon(id));
+  ctx.drawImage(image, (i % 8) * cell + 11, Math.floor(i / 8) * cell + 11);
+  ctx.drawImage(await loadImage(renderIcon(id, 24)), 14 + i * 34, sheet.height - 44);
+}
+writeFileSync('assets/emojis-preview.png', sheet.toBuffer('image/png'));
+
+const cards: CardData[] = [
+  { stage: 'egg', state: 'normal', night: false, fullness: 80, happiness: 80, progress: 0.1 },
+  { stage: 'baby', state: 'hungry', night: false, fullness: 18, happiness: 60, progress: 0.4 },
+  { stage: 'teen', state: 'sulking', night: false, fullness: 70, happiness: 15, progress: 0.7 },
+  { stage: 'adult', state: 'asleep', night: true, fullness: 64, happiness: 72, progress: 0.3 },
+  { stage: 'legend', state: 'normal', night: false, fullness: 95, happiness: 100, progress: 1 },
+  { stage: 'teen', state: 'ranAway', night: false, fullness: 0, happiness: 35, progress: 0.5 },
+];
+const board = createCanvas(1600, 1080);
+const boardCtx = board.getContext('2d');
+for (const [i, card] of cards.entries()) boardCtx.drawImage(await loadImage(renderPetCard(card)), (i % 2) * 800, Math.floor(i / 2) * 360);
+writeFileSync('assets/cards-preview.png', board.toBuffer('image/png'));

@@ -1,0 +1,14 @@
+# Decision log
+
+| Date | Decision | Why |
+| --- | --- | --- |
+| 2026-12-17 | Two modes per server, shared by default | Small servers need one common goal; in big ones a single pet is overfed and nobody feels responsible |
+| 2026-12-17 | Suggest personal mode at 50 members, never switch automatically | Switching changes the game for everyone, so a person decides |
+| 2026-12-17 | Idle pets freeze instead of being deleted | Makes trying the other mode safe |
+| 2026-12-17 | Personal pets decay at half speed | One person sleeps and works; a server does not |
+| 2026-12-17 | Personal pets are per server, not global | Keeps the data and the mental model simple |
+| 2026-12-17 | Moments need recent chat and daylight | The bot should join conversations, not spam quiet servers |
+| 2026-12-17 | Clean Architecture with four layers, no framework or DI container | The project is also for learning; wiring by hand shows how it works |
+| 2026-12-17 | Public text in the server language, private text in the member's | A shared message can only have one language |
+| 2026-12-17 | Application emojis | They work in every server without using its emoji slots |
+| 2026-12-17 | Pictures without text | No fonts to install and nothing to translate |

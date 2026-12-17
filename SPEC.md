@@ -1,102 +1,88 @@
-# Pét Phường: spec bot nuôi pet Discord v1
+# Server Pet Bot: specification (v2)
 
-Mỗi server Discord nuôi chung một con pet: chat thì nó no và lớn, im lặng thì nó đói, dỗi rồi bỏ nhà đi. Pet không bao giờ chết.
+A Discord bot that brings virtual pets to a server. Chatting feeds them, silence makes them hungry, then sulky, until they run away. Pets never die.
 
-## Chỉ số
+## Modes
 
-| Chỉ số | Khoảng | Lúc mới nhận | Khi thức | Khi ngủ (0h-6h) |
-| --- | --- | --- | --- | --- |
-| No | 0-100 | 80 | Giảm 4/giờ | Không giảm |
-| Vui | 0-100 | 80 | Giảm 3/giờ | Giảm 1,5/giờ |
-| XP | Từ 0 | 0 | Chỉ tăng | Chỉ tăng |
+An admin picks the mode with `/setup`.
 
-Giờ ngủ tính theo múi giờ Việt Nam (`Asia/Ho_Chi_Minh`). Chỉ số tính theo thời gian đã trôi qua, nên bot tắt rồi bật lại vẫn đúng.
-
-## Tiến hóa
-
-| Giai đoạn | XP cần đạt |
-| --- | --- |
-| Trứng | 0 |
-| Bé | 100 |
-| Choai | 500 |
-| Trưởng thành | 2.000 |
-| Huyền thoại | 10.000 |
-
-Mỗi lần lên giai đoạn, bot báo trong kênh của pet. Bản này dùng emoji, chưa có ảnh.
-
-## Cách chăm
-
-| Hành động | No | Vui | XP | Cooldown mỗi người |
-| --- | --- | --- | --- | --- |
-| Chat ở bất kỳ kênh nào bot thấy | +1 | 0 | +1 | 60 giây |
-| Nút Cho ăn | +15 | 0 | +5 | 1 giờ |
-| Nút Vuốt ve | 0 | +10 | +3 | 30 phút |
-
-Tin nhắn của bot không được tính. Cooldown được lưu lại, không mất khi khởi động lại.
-
-## Trạng thái
-
-Nếu nhiều điều kiện cùng đúng, pet hiện trạng thái đứng trước trong danh sách:
-
-1. **Bỏ nhà đi** (no về 0): chỉ số đứng yên, chat và các nút chăm không có tác dụng. Đủ số người khác nhau bấm nút Dỗ về thì pet quay lại với 40 no, 40 vui.
-2. **Đói** (no dưới 25): cần cho ăn.
-3. **Dỗi** (vui dưới 25): từ chối ăn tới khi được vuốt ve lên 25. Lần bị từ chối không tính cooldown.
-4. **Ngủ** (0h-6h): vẫn cho ăn và vuốt ve được.
-5. **Bình thường**.
-
-Vừa đói vừa dỗi thì pet hiện là đói nhưng vẫn không chịu ăn, và bot nói rõ là phải vuốt ve trước.
-
-## Lệnh
-
-| Lệnh | Việc làm | Quyền cần có |
+| | Shared (default) | Personal |
 | --- | --- | --- |
-| `/nhanpet ten kenh [songuoidove]` | Tạo pet, mỗi server một con. Kênh cũ bị xóa thì chạy lại để dời pet sang kênh mới, chỉ số giữ nguyên. Số người dỗ về từ 1 đến 5, mặc định 3 | Manage Server |
-| `/pet` | Xem trạng thái, giai đoạn, chỉ số và các nút chăm | Ai cũng dùng được |
-| `/toppet` | Top 10 người góp nhiều XP nhất | Ai cũng dùng được |
-| `/doiten ten` | Đổi tên pet | Manage Server |
+| Pets | One for the whole server | One per member, per server |
+| Who adopts and renames | Manage Server | Each member, their own pet |
+| Who can care | Everyone | Everyone, for any pet. Cooldowns belong to the caretaker |
+| Chat feeds | The server pet | The author's own pet |
+| Decay | Full speed | Half speed |
+| Coaxing back | 1-5 distinct members, default 3 | One member |
+| Leaderboard | Caretakers by XP | Pets by XP |
+| Channel name | `<pet>-<mood>` | `pet-village` / `xóm-pet` |
 
-Tên pet dài 1-20 ký tự. Bot không ping ai, kể cả khi tên chứa mention.
+Switching modes deletes nothing. Pets of the idle mode freeze and continue when the server switches back. In shared servers with 50 or more members, `/setup` suggests personal mode.
 
-## Tên kênh của pet
+## Stats
 
-Tên kênh đổi theo trạng thái, ví dụ `mochi-đói-quá`. Bot chỉ đổi khi trạng thái thay đổi và lần đổi trước đã cách ít nhất 10 phút, vì Discord giới hạn đổi tên kênh rất gắt. Đổi lỗi hoặc kênh bị xóa thì bot vẫn chạy tiếp.
+Fullness and happiness go from 0 to 100 and start at 80. XP only grows.
 
-## Kỹ thuật
+| | Awake | Asleep (00:00-06:00, Asia/Ho_Chi_Minh) |
+| --- | --- | --- |
+| Fullness | -4 per hour | No change |
+| Happiness | -3 per hour | -1.5 per hour |
 
-- **Nền tảng:** TypeScript, discord.js v14, Node 22.13 trở lên
-- **Lưu trữ:** MongoDB, dùng driver chính thức, database riêng tên `server_pet_bot`
-- **Intent:** Guilds và GuildMessages, không đọc nội dung tin nhắn
-- **Quyền của bot:** View Channel, Send Messages, Embed Links, Manage Channels
-- **Biến môi trường:** `DISCORD_TOKEN`, `MONGODB_URI`
+Stats are computed from elapsed time, so downtime is handled correctly.
 
-## Deploy trên Railway
+Stages: Egg 0, Baby 100, Teen 500, Adult 2,000, Legend 10,000 XP.
 
-Railway tự deploy mỗi khi có push lên nhánh mặc định của repo.
+| Action | Fullness | Happiness | XP | Cooldown per member |
+| --- | --- | --- | --- | --- |
+| Chat | +1 | 0 | +1 | 60 seconds |
+| Feed | +15 | 0 | +5 | 1 hour |
+| Pet | 0 | +10 | +3 | 30 minutes |
 
-- **Cấu hình deploy:** có `railway.json` với lệnh chạy `npm start`, tự chạy lại khi lỗi, đúng 1 replica
-- **Phiên bản Node:** khai báo trong `engines` của `package.json`
-- **Gói chạy production:** mọi gói mà `npm start` cần, kể cả `tsx`, nằm trong `dependencies`
-- **Kiểu chạy:** worker, không mở cổng HTTP và không đặt healthcheck HTTP
-- **Biến môi trường:** đặt trong Railway. File `.env` chỉ dùng ở máy local, không bắt buộc phải có và không được commit
-- **Khởi động:** tự đăng ký slash command, thiếu biến thì báo rõ tên biến rồi thoát
-- **Tắt:** nhận SIGTERM thì ngắt Discord, đóng MongoDB rồi thoát
-- **Dữ liệu:** không ghi gì xuống ổ đĩa, tất cả nằm trong MongoDB
+## Moods, highest priority first
 
-## Điều kiện nghiệm thu
+1. **Ran away** when fullness reaches 0. Stats freeze and care has no effect until enough members coax it back. It returns with 40 fullness and 40 happiness.
+2. **Hungry** below 25 fullness.
+3. **Sulking** below 25 happiness. It refuses food until happiness is back to 25; a refusal uses no cooldown. A pet that is both hungry and sulking shows as hungry but still refuses food.
+4. **Asleep** at night. Care still works.
+5. **Happy**.
 
-Kiểm tra trước khi giao:
+## Moments
 
-- [ ] Typecheck không lỗi
-- [ ] Test giảm chỉ số qua mốc ngủ và thức
-- [ ] Test cooldown và từ chối ăn khi dỗi
-- [ ] Test bỏ nhà đi và dỗ về với đủ số người khác nhau
-- [ ] Test tiến hóa và dữ liệu còn nguyên sau khi kết nối lại MongoDB
+Every 2 to 4 hours, between 08:00 and 22:00 Vietnam time and only if someone chatted since the last one, something happens in the pet channel: 60% chatter, 40% an event. Admins can turn moments off, or start an event with `/event` at most every 30 minutes.
 
-Kiểm tra với token thật:
+An event lasts 5 minutes.
 
-- [ ] Bốn lệnh và các nút chạy trên Discord
-- [ ] Tên kênh đổi theo trạng thái
+- **Shared:** 1-3 distinct helpers, never more than the coaxing number. Success rewards the pet and gives each helper 5 XP. Failure costs 10 happiness.
+- **Personal:** everyone who helps earns the reward for their own pet. Nothing is lost otherwise.
 
-## Chưa làm trong v1
+## Commands
 
-Shop, đồ trang trí, nhiều pet trong một server, pet đánh nhau và ảnh riêng để lại cho bản sau.
+| English | Vietnamese | Purpose | Permission |
+| --- | --- | --- | --- |
+| `/setup` | `/caidat` | Channel, mode, language, coaxers, events | Manage Server |
+| `/adopt name` | `/nhanpet ten` | Adopt a pet | See modes |
+| `/pet [member]` | `/pet [nguoi]` | See a pet and its care buttons | Everyone |
+| `/leaderboard` | `/toppet` | Top 10 | Everyone |
+| `/rename name` | `/doiten ten` | Rename a pet | See modes |
+| `/event` | `/sukien` | Start an event now | Manage Server |
+
+## Languages
+
+English and Vietnamese. Command names follow each member's Discord language. Public messages use the server language chosen in `/setup`; it starts as the language of the admin who runs the first setup. Private replies use the member's own language, with English as the fallback.
+
+## Visual identity
+
+The mascot is a jade dumpling whose sprout grows with each stage. The avatar, 22 custom emojis and the `/pet` picture come from the same canvas code. Pictures contain no text, so they need no fonts and fit every language. Emojis are uploaded to the bot's own application on startup; standard emojis are the fallback.
+
+## Technical constraints
+
+- TypeScript, Node.js 22.13+, discord.js v14, MongoDB with the official driver, `@napi-rs/canvas`
+- Intents: Guilds and GuildMessages. Message content is never read
+- Permissions: View Channel, Send Messages, Embed Links, Attach Files, Manage Channels
+- Channel renames at least 10 minutes apart
+- One process: changes are serialized per server in memory
+- v1 data is migrated on startup
+
+## Out of scope
+
+Shop, accessories, pet battles, several pets per member, global pets shared across servers.

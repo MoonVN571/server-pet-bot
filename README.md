@@ -1,15 +1,23 @@
-# Pét Phường
+# Server Pet Bot
 
-A Discord bot that gives every server one shared virtual pet. Chatting feeds it and helps it grow; silence makes it hungry, then sulky, until it runs away. It never dies.
+<img src="assets/avatar.png" width="128" align="right" alt="Bot avatar: a green dumpling creature with a sprout">
 
-The full rules are in [SPEC.md](SPEC.md) (Vietnamese).
+Virtual pets for Discord servers. Raise one pet together, or give every member their own. Chatting feeds them; silence makes them pack their bags.
 
-## Setup
+![Pet cards in every mood](assets/cards-preview.png)
 
-1. Create an app in the [Discord Developer Portal](https://discord.com/developers/applications) and copy the token from **Bot**. No privileged intents are needed.
-2. Under **OAuth2 > URL Generator**, pick the scopes `bot` and `applications.commands`, and the permissions **View Channels**, **Send Messages**, **Embed Links** and **Manage Channels**. Open the URL to invite the bot.
-3. Have a MongoDB server ready. Standalone and replica set both work.
-4. Run the bot (Node.js 22.13 or newer):
+- Shared and personal modes, switchable at any time without losing pets
+- Random events and pets that talk
+- English and Vietnamese
+- Custom emojis and pet pictures drawn in code
+
+Full rules: [SPEC.md](SPEC.md). How it was planned: [aidlc-docs](aidlc-docs/aidlc-state.md). Học kiến trúc qua dự án này: [docs/LEARNING.vi.md](docs/LEARNING.vi.md).
+
+## Run it
+
+1. Create an app in the [Discord Developer Portal](https://discord.com/developers/applications) and copy the token from **Bot**. No privileged intents are needed. Use `assets/avatar.png` as its picture.
+2. Under **OAuth2 > URL Generator**, pick the scopes `bot` and `applications.commands`, and the permissions **View Channels**, **Send Messages**, **Embed Links**, **Attach Files** and **Manage Channels**. Open the URL to invite the bot.
+3. Start it with Node.js 22.13+ and a MongoDB server:
 
 ```sh
 npm install
@@ -17,38 +25,35 @@ cp .env.example .env   # then fill it in
 npm start
 ```
 
-Slash commands are registered on startup.
+4. In Discord, run `/setup` with a **dedicated** channel (the bot renames it), then `/adopt`.
 
-In Discord, run `/nhanpet` and pick a **dedicated** text channel: the bot renames it to match the pet's mood.
-
-## Environment variables
-
-| Name | Required | Description |
+| Variable | Required | Description |
 | --- | --- | --- |
 | `DISCORD_TOKEN` | Yes | Bot token |
 | `MONGODB_URI` | Yes | MongoDB connection string |
 | `MONGODB_DB` | No | Database name, defaults to `server_pet_bot` |
 
-Never commit `.env`. On Railway, set these under the service's **Variables**. Keep a single replica: pet changes are serialized inside one process.
+Never commit `.env`. On Railway, set these under **Variables** and keep a single replica.
 
-## Commands
+## Architecture
 
-| Command | Description | Permission |
-| --- | --- | --- |
-| `/nhanpet ten kenh [songuoidove]` | Adopt the server's pet. If its channel was deleted, moves the existing pet instead | Manage Server |
-| `/pet` | Show the pet and its care buttons | Everyone |
-| `/toppet` | Top 10 caretakers | Everyone |
-| `/doiten ten` | Rename the pet | Manage Server |
+```text
+src/
+  domain/          Game rules. No Discord, no database, no clock
+  application/     Use cases, and the interfaces they need (ports.ts)
+  infrastructure/  MongoDB implementations of those interfaces
+  presentation/    Discord: commands, buttons, languages, pictures
+  main.ts          Wires everything together
+```
 
-## Rules
+Dependencies only point towards `domain`. `test/architecture.test.ts` fails when an import breaks that rule.
 
-| Action | Fullness | Happiness | XP | Cooldown per member |
-| --- | --- | --- | --- | --- |
-| Chat | +1 | 0 | +1 | 60 seconds |
-| Feed | +15 | 0 | +5 | 1 hour |
-| Pet | 0 | +10 | +3 | 30 minutes |
-
-Fullness drops 4 per hour and happiness 3 per hour. Between 00:00 and 06:00 Vietnam time the pet sleeps: fullness holds and happiness drops at half speed.
+| To add | Change |
+| --- | --- |
+| A command | One class in `presentation/commands`, one line in `main.ts` |
+| A language | `LANGUAGES` in `domain/guild.ts`, one file in `presentation/i18n`; the compiler lists what is missing |
+| An event | One row in `domain/pet-event.ts`, its texts and its icon |
+| Another database | New repositories in `infrastructure`, wired in `main.ts` |
 
 ## Development
 
@@ -56,8 +61,7 @@ Fullness drops 4 per hour and happiness 3 per hour. Between 00:00 and 06:00 Viet
 npm run dev
 npm run typecheck
 npm test
+npm run art        # redraw assets/
 ```
 
-Storage tests are skipped unless `TEST_MONGODB_URI` points to a MongoDB server. They create and drop their own `pet_test_*` databases; use a test server, not production.
-
-Code map: `game.ts` (pure rules), `service.ts` (use cases), `store.ts` (MongoDB), `views.ts` (embeds), `bot.ts` (Discord), `index.ts` (startup).
+Set `TEST_MONGODB_URI` to also run the use case tests against MongoDB. They create and drop their own `pet_test_*` databases; use a test server, not production.
