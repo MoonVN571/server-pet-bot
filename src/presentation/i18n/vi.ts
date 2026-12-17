@@ -16,7 +16,7 @@ export const vi: Messages = {
     asleep: { label: 'Ngủ', line: 'Suỵt... nói nhỏ thôi.' },
     ranAway: { label: 'Bỏ nhà đi', line: 'Đói quá nên xách gói đi rồi. Dỗ nó về đi!' },
   },
-  relations: { lovers: 'Người yêu', friends: 'Bạn thân', siblings: 'Anh chị em' },
+  relations: { lovers: 'Người yêu', friends: 'Bạn siêu thân', siblings: 'Anh chị em' },
   card: {
     fullness: 'No',
     happiness: 'Vui',
