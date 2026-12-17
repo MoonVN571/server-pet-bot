@@ -1,0 +1,23 @@
+{
+  "name": "server-pet-bot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A shared virtual pet for Discord servers",
+  "type": "module",
+  "engines": { "node": ">=22.13.0" },
+  "scripts": {
+    "start": "node --import tsx src/index.ts",
+    "dev": "node --watch --import tsx src/index.ts",
+    "typecheck": "tsc",
+    "test": "node --import tsx --test test/*.test.ts"
+  },
+  "dependencies": {
+    "discord.js": "^14.28.1",
+    "mongodb": "^7.10.1",
+    "tsx": "^4.23.16"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^7.0.2"
+  }
+}

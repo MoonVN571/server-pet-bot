@@ -50,7 +50,7 @@ Vừa đói vừa dỗi thì pet hiện là đói nhưng vẫn không chịu ăn
 
 | Lệnh | Việc làm | Quyền cần có |
 | --- | --- | --- |
-| `/nhanpet ten kenh [songuoidove]` | Tạo pet, mỗi server một con. Số người dỗ về từ 1 đến 5, mặc định 3 | Manage Server |
+| `/nhanpet ten kenh [songuoidove]` | Tạo pet, mỗi server một con. Kênh cũ bị xóa thì chạy lại để dời pet sang kênh mới, chỉ số giữ nguyên. Số người dỗ về từ 1 đến 5, mặc định 3 | Manage Server |
 | `/pet` | Xem trạng thái, giai đoạn, chỉ số và các nút chăm | Ai cũng dùng được |
 | `/toppet` | Top 10 người góp nhiều XP nhất | Ai cũng dùng được |
 | `/doiten ten` | Đổi tên pet | Manage Server |
