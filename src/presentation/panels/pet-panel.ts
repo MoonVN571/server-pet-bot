@@ -42,6 +42,7 @@ export function petPanel(kit: PanelKit, t: Messages, { pet, ref, coaxersNeeded, 
     `${kit.icon(state)} **${mood.label}** · ${stages[stage.id]}`,
     `${kit.icon('bowl')} ${t.card.fullness} ${points(pet.fullness)}/100 · ${kit.icon('heart')} ${t.card.happiness} ${points(pet.happiness)}/100`,
     `${kit.icon('xp')} ${next ? t.card.xpToNext(pet.xp, next.xp - pet.xp, stages[next.id]) : t.card.xpMax(pet.xp)}`,
+    couple ? `${kit.icon('streak')} ${t.bond.short(couple.bond.streakAt(now), t.bond.levels[couple.bond.level]!)}` : '',
     pet.ranAway ? `${kit.icon('heart')} ${t.card.coaxers(pet.coaxers.length, coaxersNeeded)}` : '',
   ];
   const care = pet.ranAway
@@ -49,6 +50,7 @@ export function petPanel(kit: PanelKit, t: Messages, { pet, ref, coaxersNeeded, 
     : [
         kit.button(`care:feed:${id}`, t.buttons.feed, 'bowl', ButtonStyle.Success),
         kit.button(`care:stroke:${id}`, t.buttons.stroke, 'hand', ButtonStyle.Primary),
+        ...(couple ? [kit.button(`play:open:${id}`, t.buttons.play, 'rattanBall', ButtonStyle.Primary)] : []),
       ];
   const fifth = couple
     ? kit.button(`open:activity:${id}`, t.buttons.activity, 'asleep')

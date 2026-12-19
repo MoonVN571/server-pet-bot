@@ -196,6 +196,33 @@ function suite(label: string, skip: boolean, withStore: (run: (store: Store) => 
     assert.equal(await coins(store, id), 60);
   });
 
+  scenario('caring together every day builds a streak, and playing needs both', async (game, store) => {
+    const id = await raise(game);
+    for (let day = 0; day < 7; day++) {
+      if (day) mock.timers.tick(DAY);
+      const pet = (await store.pets.find(id))!; // kept well fed, this test is about days
+      pet.advanceTo(Date.now());
+      pet.apply({ fullness: 100, happiness: 100, xp: 0 });
+      await store.pets.save(pet);
+      await game.click('a', `care:feed:${id}`);
+      const both = textOf(await game.click('b', `care:feed:${id}`));
+      assert.match(both, new RegExp(`${day + 1} days?\\*\\* in a row`));
+      if (day === 6) assert.match(both, /Gift for 7 days/);
+    }
+    const couple = (await store.couples.find(id))!;
+    assert.equal(couple.bond.streakAt(Date.now()), 7);
+    assert.match(textOf(await game.slash('a', 'couple status')), /7 days\*\* in a row/);
+
+    const opened = await game.click('a', `play:open:${id}`);
+    assert.deepEqual(opened[0]!.payload.allowedMentions, { users: ['b'] });
+    assert.ok((await game.click('c', `play:pick:${id}:rattanBall`))[0]!.hidden);
+    await game.click('a', `play:pick:${id}:rattanBall`);
+    assert.match(textOf(await game.click('a', `play:pick:${id}:shuttlecock`)), /already picked/);
+    assert.match(textOf(await game.click('b', `play:pick:${id}:rattanBall`)), /Great minds/);
+    assert.match(textOf(await game.click('a', `play:open:${id}`)), /tired/);
+    assert.ok((await store.couples.find(id))!.bond.closeness > 7 * 3);
+  });
+
   scenario('developers can grant, others cannot', async (game, store) => {
     const id = await raise(game, 'dev', 'b');
     for (const line of ['.dev coins 1000', '.dev coins -100', '.dev xp 500', '.dev item bowTie', '.dev item all', '.dev gate', '.dev cooldowns']) await game.write('dev', line);

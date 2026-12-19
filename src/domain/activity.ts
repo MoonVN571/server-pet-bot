@@ -1,5 +1,6 @@
 export type ActivityType =
-  | 'born' | 'feed' | 'stroke' | 'chat' | 'coax' | 'gate' | 'item' | 'rename' | 'daily' | 'remind' | 'evolved' | 'event';
+  | 'born' | 'feed' | 'stroke' | 'chat' | 'coax' | 'gate' | 'item' | 'rename' | 'daily' | 'remind' | 'evolved' | 'event'
+  | 'streak' | 'milestone' | 'anniversary' | 'play';
 
 /** One line in the diary of a couple. It only holds what someone did with the pet. */
 export interface Activity {
@@ -10,7 +11,7 @@ export interface Activity {
   /** Chats are summed up per day; everything else counts 1. */
   count: number;
   xp: number;
-  /** A gate part, an item or a stage, depending on the type. */
+  /** A gate part, an item, a stage or a number of days or months, depending on the type. */
   detail?: string;
 }
 

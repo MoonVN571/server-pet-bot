@@ -1,9 +1,9 @@
 import { HOME_PARTS } from '../../domain/home.ts';
 import { ITEM_IDS, type ItemId } from '../../domain/wardrobe.ts';
-import type { Actor, Household, Households, HomeRef, Unavailable } from '../households.ts';
+import { CoupleHousehold, type Actor, type Household, type Households, type HomeRef, type Unavailable } from '../households.ts';
 
 export type Gift =
-  | { kind: 'coins' | 'xp'; amount: number }
+  | { kind: 'coins' | 'xp' | 'streak' | 'closeness'; amount: number }
   | { kind: 'items'; items: readonly ItemId[] }
   | { kind: 'gate' | 'fill' | 'starve' | 'cooldowns' };
 
@@ -16,13 +16,13 @@ export class Grant {
 
   execute(ref: HomeRef, actor: Actor, gift: Gift, now: number): Promise<Unavailable | { kind: 'done'; home: Household }> {
     return this.households.open(ref, actor, now, async (home) => {
-      this.give(home, gift);
+      this.give(home, gift, now);
       await home.save();
       return { kind: 'done' as const, home };
     });
   }
 
-  private give(home: Household, gift: Gift): void {
+  private give(home: Household, gift: Gift, now: number): void {
     const { pet } = home;
     switch (gift.kind) {
       case 'coins': return home.earn(amountOf(gift.amount, home.coins));
@@ -38,7 +38,12 @@ export class Grant {
         if (pet.ranAway) pet.coax(home.user.id, 1);
         return void pet.apply({ fullness: 100, happiness: 100, xp: 0 });
       case 'starve': return pet.starve();
-      case 'cooldowns': return home.cooldowns.clear();
+      case 'cooldowns':
+        if (home instanceof CoupleHousehold) home.couple.bond.resetGame();
+        return home.cooldowns.clear();
+      case 'streak': case 'closeness':
+        if (home instanceof CoupleHousehold) home.couple.bond.boost(gift.kind, Math.trunc(gift.amount) || 0, now);
+        return;
     }
   }
 }

@@ -60,7 +60,7 @@ Kiến trúc nên vừa với dự án. Mấy thứ này không có vì chưa c�
 3. Thêm một món đồ vào tủ: khai báo ở `domain/wardrobe.ts`, vẽ ở `art/items.ts`.
 4. Viết test trước rồi mới code: pet no trên 95 thì từ chối ăn thêm.
 5. Thêm hành động **Tắm** (+5 vui, +5 XP, cooldown 2 giờ). Lớp nào phải đổi, lớp nào không?
-6. Làm **chuỗi ngày** của bản 4.1: ngày nào cả hai cùng chăm thì tăng 1. Luật này nên nằm ở class nào?
+6. Đọc `domain/bond.ts` (chuỗi ngày của bản 4.1). Thêm mốc quà 50 ngày, viết test trước. Vì sao `Bond` không tự gọi `Date.now()`?
 7. Viết một `PetRepository` lưu ra file JSON và cho nó chạy qua `test/game.test.ts`.
 
 ## Câu hỏi tự kiểm tra

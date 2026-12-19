@@ -54,7 +54,13 @@ export function devPanel(kit: PanelKit, t: Messages, home: Household, prefix: st
         kit.button(`dev:starve:${id}`, t.dev.starve, 'ranAway'),
         kit.button(`dev:cooldowns:${id}`, t.dev.cooldowns, null),
       ))
-      .addActionRowComponents(kit.buttons(kit.button(`dev:event:${id}`, t.dev.event, 'foodTruck')))
+      .addActionRowComponents(kit.buttons(
+        kit.button(`dev:event:${id}`, t.dev.event, 'foodTruck'),
+        ...(id === 'server' ? [] : [
+          kit.button(`dev:streak:${id}:6`, '+6', 'streak'),
+          kit.button(`dev:closeness:${id}:100`, '+100', 'heart'),
+        ]),
+      ))
       .addTextDisplayComponents(kit.text(`-# ${t.dev.usage(prefix).replace('\n', '\n-# ')}`))],
     files: [],
   };

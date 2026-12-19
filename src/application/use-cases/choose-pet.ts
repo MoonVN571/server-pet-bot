@@ -44,7 +44,7 @@ export class ChoosePet {
 
   acceptName(coupleId: string, userId: string, now: number): Promise<ChooseResult> {
     return this.step(coupleId, userId, async (couple) => {
-      const agreed = couple.acceptName(userId);
+      const agreed = couple.acceptName(userId, now);
       if (!agreed) return { kind: 'notYet' };
       // Stored before the couple moves on, so a couple that is raising a pet always has one.
       const pet = Pet.adopt({ id: couple.id, kind: 'couple', ...agreed }, now);

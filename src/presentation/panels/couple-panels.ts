@@ -67,23 +67,46 @@ export function choosePanel(kit: PanelKit, t: Messages, couple: Couple): View {
 }
 
 /** The couple itself: fund, activity and leaving. */
-export function couplePanel(kit: PanelKit, t: Messages, couple: Couple, note?: string): View {
+export function couplePanel(kit: PanelKit, t: Messages, couple: Couple, now: number, note?: string): View {
   const { endsAt } = couple;
   const container = kit.container(
     ACCENT.red, `## ${kit.icon('heart')} ${t.couple.title}`, `${couple.members.map(userMention).join(' & ')} · ${t.relations[couple.relation]}`,
     t.couple.since(date(couple.createdAt, TimestampStyles.LongDate)), t.couple.fund(kit.coins(couple.coins)), note && `\n${note}`,
   );
+  if (couple.phase === 'raising') container.addSeparatorComponents(kit.line()).addTextDisplayComponents(kit.text(bondText(kit, t, couple, now)));
   if (endsAt !== null) {
     container.addSeparatorComponents(kit.line())
       .addTextDisplayComponents(kit.text(`${t.couple.hibernating(date(endsAt, TimestampStyles.ShortDateTime))}\n-# ${t.couple.returnVotes(couple.returnVotes.length)}`))
       .addActionRowComponents(kit.buttons(kit.button('couple:return', t.couple.returnVote, 'heart', ButtonStyle.Success)));
   } else {
     container.addActionRowComponents(kit.buttons(
-      ...(couple.phase === 'raising' ? [kit.button('couple:activity', t.buttons.activity, 'quests', ButtonStyle.Primary)] : []),
+      ...(couple.phase === 'raising' ? [
+        kit.button('couple:activity', t.buttons.activity, 'quests', ButtonStyle.Primary),
+        kit.button(`play:open:${couple.id}`, t.buttons.play, 'rattanBall', ButtonStyle.Primary),
+      ] : []),
       kit.button('couple:leave', t.couple.leave, null, ButtonStyle.Secondary),
     ));
   }
   return only(container);
+}
+
+function bondText(kit: PanelKit, t: Messages, couple: Couple, now: number): string {
+  const { bond } = couple;
+  const streak = bond.streakAt(now);
+  const waiting = couple.members.filter((id) => !bond.caredTodayBy(id, now));
+  const next = bond.nextMilestone(now);
+  const level = t.bond.levels[bond.level]!;
+  const months = bond.monthsAt(now);
+  const anniversary = date(bond.nextAnniversary(now), TimestampStyles.LongDate);
+  return [
+    `### ${kit.icon('heart')} ${t.bond.title}`,
+    `${kit.icon('streak')} ${streak ? t.bond.streak(streak) : t.bond.streakNone}${bond.best ? ` · ${t.bond.best(bond.best)}` : ''}`,
+    waiting.length ? t.bond.waitingFor(waiting.map(userMention).join(' & ')) : t.bond.bothToday,
+    `-# ${t.bond.pass(bond.passFreeAt(now))}`,
+    next ? `${kit.icon('gift')} ${t.bond.nextGift(next.days, next.days - streak, [kit.coins(next.coins), 'item' in next ? `${kit.icon(next.item)} ${t.wardrobe.items[next.item]}` : ''].filter(Boolean).join(' · '))}` : '',
+    bond.nextLevelAt === null ? t.bond.closenessMax(level, bond.closeness) : t.bond.closeness(level, bond.closeness, bond.nextLevelAt),
+    months ? t.bond.together(months, anniversary) : t.bond.firstMonth(anniversary),
+  ].filter(Boolean).join('\n');
 }
 
 export function leavePanel(kit: PanelKit, t: Messages): View {
@@ -117,6 +140,10 @@ function describe(t: Messages, { type, count, detail }: Activity, species: keyof
     case 'gate': return t.activity.gate(isHomePart(detail) ? t.home.parts[detail].name : '');
     case 'item': return t.activity.item(isItem(detail) ? t.wardrobe.items[detail] : '');
     case 'evolved': return t.activity.evolved(t.stages[species][detail as keyof Messages['stages']['dog']] ?? '');
+    case 'streak': return t.activity.streak(Number(detail));
+    case 'milestone': return t.activity.milestone(Number(detail));
+    case 'anniversary': return t.activity.anniversary(Number(detail));
+    case 'play': return t.activity.play(detail === 'guessed');
     case 'rename': return `${t.activity.types.rename}: ${escapeMarkdown(detail ?? '')}`;
     default: return t.activity.types[type];
   }

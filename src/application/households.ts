@@ -1,6 +1,7 @@
 import type { ActivityType } from '../domain/activity.ts';
 import { startOfDay } from '../domain/calendar.ts';
 import type { Cooldowns } from '../domain/cooldowns.ts';
+import type { BondNews } from '../domain/bond.ts';
 import type { Couple } from '../domain/couple.ts';
 import type { Guild } from '../domain/guild.ts';
 import type { Member } from '../domain/member.ts';
@@ -41,6 +42,8 @@ export abstract class Household {
   /** Extra share for caring at the same time as the other one, for example 0.5. */
   abstract togetherBonus(now: number): number;
   abstract gainXp(effect: Effect): void;
+  /** Streaks, gifts and anniversaries after feeding or stroking, with their rewards already given. Null for a server. */
+  abstract bondAfterCare(now: number, together: boolean): BondNews | null;
   abstract note(type: ActivityType, now: number, xp?: number, detail?: string): void;
   /** Pays everyone who helped in an event. */
   abstract rewardHelpers(userIds: readonly string[], coins: number, xp: number): Promise<void>;
@@ -64,6 +67,7 @@ export class ServerHousehold extends Household {
   earn(coins: number) { this.member.earn(coins); }
   spend(coins: number) { return this.member.spend(coins); }
   togetherBonus() { return 0; }
+  bondAfterCare() { return null; }
   gainXp(effect: Effect) { this.member.gainXp(effect.xp); }
   note() {} // a server keeps no diary
 
@@ -104,6 +108,22 @@ export class CoupleHousehold extends Household {
   spend(coins: number) { return this.couple.spend(coins); }
   togetherBonus(now: number) { return this.couple.caredBy(this.user.id, now) ? TOGETHER_BONUS : 0; }
   gainXp() {} // the pet itself keeps the score
+
+  bondAfterCare(now: number, together: boolean): BondNews {
+    const news = this.couple.bond.cared(this.user.id, now, together);
+    const { streak, milestone, anniversary } = news;
+    if (streak !== null) this.note('streak', now, 0, String(streak));
+    if (milestone) {
+      this.couple.earn(milestone.coins);
+      if ('item' in milestone) this.pet.receive(milestone.item);
+      this.note('milestone', now, 0, String(milestone.days));
+    }
+    if (anniversary) {
+      this.couple.earn(anniversary.coins);
+      this.note('anniversary', now, 0, String(anniversary.months));
+    }
+    return news;
+  }
   async rewardHelpers(userIds: readonly string[], coins: number) { this.couple.earn(coins * userIds.length); }
 
   note(type: ActivityType, now: number, xp = 0, detail?: string) {

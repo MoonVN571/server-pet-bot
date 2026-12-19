@@ -91,8 +91,8 @@ test('two people have to agree on a species and a name', () => {
   couple.leaveToFate('b', 0.99);
   assert.equal(couple.agreedSpecies, 'rooster');
   couple.proposeName('a', 'Mochi');
-  assert.equal(couple.acceptName('a'), null);
-  assert.deepEqual(couple.acceptName('b'), { name: 'Mochi', species: 'rooster' });
+  assert.equal(couple.acceptName('a', 0), null);
+  assert.deepEqual(couple.acceptName('b', 0), { name: 'Mochi', species: 'rooster' });
   assert.equal(couple.phase, 'raising');
 });
 
@@ -101,7 +101,7 @@ test('leaving gives a week to change their minds', () => {
   couple.pick('a', 'cat');
   couple.pick('b', 'cat');
   couple.proposeName('a', 'Mochi');
-  couple.acceptName('b');
+  couple.acceptName('b', 0);
   couple.leave(NOON);
   assert.deepEqual([couple.phase, couple.isOver(NOON + 7 * DAY - 1), couple.isOver(NOON + 7 * DAY)], ['leaving', false, true]);
   assert.equal(couple.voteToReturn('a', NOON + DAY), false);
@@ -128,4 +128,57 @@ test('check-in, quests and declined invitations follow the calendar', () => {
   user.decline('x', NOON);
   assert.deepEqual([user.invitableAt('x', NOON + DAY), user.invitableAt('x', NOON + 7 * DAY), user.invitableAt('y', NOON)], [NOON + 7 * DAY, null, null]);
   assert.deepEqual([isExpired(invite, NOON + DAY - 1), isExpired(invite, NOON + DAY)], [false, true]);
+});
+
+test('a streak counts days both cared, forgives one missed day a month and gives gifts', async () => {
+  const { Bond, MILESTONES } = await import('../src/domain/bond.ts');
+  const data = Bond.fresh(NOON);
+  const bond = new Bond(data, ['a', 'b']);
+  const day = (n: number) => NOON + n * DAY;
+  assert.equal(bond.cared('a', day(0), false).streak, null); // only one of them
+  assert.equal(bond.cared('b', day(0), true).streak, 1);
+  assert.equal(bond.cared('b', day(0) + HOUR, false).streak, null); // a day counts once
+  bond.cared('a', day(1), false);
+  assert.equal(bond.cared('b', day(1), false).streak, 2);
+  assert.equal(bond.streakAt(day(3)), 2); // a missed day can still be saved
+  bond.cared('a', day(3), false);
+  const saved = bond.cared('b', day(3), false);
+  assert.deepEqual([saved.streak, saved.passUsed], [3, true]);
+  assert.equal(bond.passFreeAt(day(3)), false);
+  assert.equal(bond.streakAt(day(5)), 0); // the pass of this month is used
+  bond.cared('a', day(5), false);
+  assert.equal(bond.cared('b', day(5), false).streak, 1);
+  assert.equal(bond.best, 3);
+
+  for (let n = 6; n <= 11; n++) { bond.cared('a', day(n), false); const news = bond.cared('b', day(n), false); if (n === 11) assert.deepEqual(news.milestone, MILESTONES[0]); }
+  assert.deepEqual(data.milestones, [7]);
+  assert.ok(bond.closeness >= 3 * 10 + 1);
+});
+
+test('anniversaries count calendar months, and come late rather than never', async () => {
+  const { Bond } = await import('../src/domain/bond.ts');
+  const since = vn('20:00', 31); // the 31st, so shorter months end early
+  const bond = new Bond(Bond.fresh(since), ['a', 'b']);
+  const after = (days: number) => since + days * DAY;
+  assert.equal(bond.monthsAt(after(30)), 0);
+  assert.equal(bond.cared('a', after(30), false).anniversary, null);
+  assert.deepEqual(bond.cared('a', after(40), false).anniversary, { months: 1, coins: 100 }); // a late visit
+  assert.equal(bond.cared('b', after(40), false).anniversary, null);
+  assert.equal(bond.monthsAt(after(59)), 2); // 28 February
+  assert.equal(bond.monthsAt(after(365)), 12);
+  assert.deepEqual(bond.cared('a', after(365), false).anniversary, { months: 12, coins: 1000 });
+});
+
+test('reading each other\'s mind needs both, and ends in a reward or a near miss', async () => {
+  const { Bond } = await import('../src/domain/bond.ts');
+  const bond = new Bond(Bond.fresh(NOON), ['a', 'b']);
+  assert.equal(bond.pick('a', 'rattanBall', NOON).kind, 'gone');
+  bond.startGame(NOON);
+  assert.equal(bond.pick('c', 'rattanBall', NOON).kind, 'notYours');
+  assert.equal(bond.pick('a', 'rattanBall', NOON).kind, 'waiting');
+  assert.equal(bond.pick('a', 'spinningTop', NOON).kind, 'picked');
+  const end = bond.pick('b', 'rattanBall', NOON + MIN);
+  assert.ok(end.kind === 'finished' && end.guessed);
+  assert.equal(bond.closeness, 8);
+  assert.equal(bond.canPlayAt(NOON + HOUR), NOON + MIN + 2 * HOUR);
 });

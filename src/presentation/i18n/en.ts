@@ -1,4 +1,6 @@
 // English is the reference: every other language must provide the same keys.
+const days = (n: number) => `${n} day${n === 1 ? '' : 's'}`;
+
 export const en = {
   species: { dog: 'Dog', cat: 'Cat', buffalo: 'Buffalo', carp: 'Carp', rooster: 'Rooster' },
   stages: {
@@ -25,6 +27,7 @@ export const en = {
     xpMax: (xp: number) => `${xp} XP, fully grown`,
   },
   buttons: {
+    play: 'Play',
     feed: 'Feed', stroke: 'Pet', coax: 'Coax back', help: 'Help out', open: 'Open',
     home: 'Gate', wardrobe: 'Wardrobe', quests: 'Quests', top: 'Ranking', rename: 'Rename', activity: 'Activity', couple: 'Us two',
     checkIn: 'Check in', claim: 'Collect', putOn: 'Put on', takeOff: 'Take off', agree: 'Agree', refuse: 'Refuse', takeBack: 'Take back',
@@ -108,6 +111,43 @@ export const en = {
     returned: 'Welcome back! The pet just woke up.',
     ended: 'You are free to start again with someone else.',
   },
+  bond: {
+    title: 'Bond',
+    streak: (n: number) => `**${days(n)}** in a row caring together`,
+    streakNone: 'No streak yet. It starts on a day you both care.',
+    best: (n: number) => `Best: ${days(n)}`,
+    bothToday: 'You both cared today.',
+    waitingFor: (who: string) => `Today still waits for ${who}.`,
+    pass: (free: boolean): string => (free ? 'One missed day this month is forgiven.' : 'This month\'s missed day is used up.'),
+    nextGift: (n: number, left: number, reward: string) => `At ${days(n)}: ${reward}, ${left} to go`,
+    levels: ['Just met', 'Getting close', 'Close', 'Bonded', 'In tune', 'Soulmates'],
+    closeness: (level: string, points: number, next: number) => `Closeness: **${level}** · ${points}/${next}`,
+    closenessMax: (level: string, points: number) => `Closeness: **${level}** · ${points}`,
+    together: (months: number, next: string) => `${months} months together · next anniversary ${next}`,
+    firstMonth: (next: string) => `First anniversary ${next}`,
+    short: (n: number, level: string): string => (n ? `${days(n)} in a row · ${level}` : level),
+    streakUp: (n: number) => `You both cared today: **${days(n)}** in a row!`,
+    passUsed: 'A day was missed, but this month\'s pass kept the streak alive.',
+    milestone: (days: number, reward: string) => `Gift for ${days} days in a row: ${reward}!`,
+    anniversary: (months: number, reward: string): string => (months % 12 === 0 ? `${months / 12} year${months > 12 ? 's' : ''} together! Gift: ${reward}` : `${months} month${months > 1 ? 's' : ''} together! Gift: ${reward}`),
+    levelUp: (level: string) => `You two are now **${level}**.`,
+  },
+  play: {
+    title: 'Read my mind',
+    hint: 'Each of you picks the toy you think the other will pick. Same toy, big reward.',
+    invite: (who: string, partner: string, pet: string) => `${who} and ${partner} are playing with **${pet}**.`,
+    picked: (who: string) => `${who}: picked`,
+    thinking: (who: string) => `${who}: thinking`,
+    choice: (who: string, toy: string) => `${who} picked **${toy}**`,
+    toys: { shuttlecock: 'Shuttlecock', spinningTop: 'Spinning top', rattanBall: 'Rattan ball' },
+    ends: (when: string) => `The game ends ${when}.`,
+    guessed: (reward: string) => `Great minds! ${reward}`,
+    missed: (reward: string) => `Not this time. ${reward}`,
+    tooSoon: (when: string) => `The pet is tired. Play again ${when}.`,
+    gone: 'This game is over. Press Play to start another.',
+    picked2: 'You already picked. Wait for the other one.',
+    refused: 'The pet is in no mood to play. Care for it first.',
+  },
   activity: {
     title: 'Activity',
     today: 'Today',
@@ -133,6 +173,10 @@ export const en = {
     chat: (count: number) => `chatted ${count} times`,
     gate: (part: string) => `improved: ${part}`,
     item: (item: string) => `bought: ${item}`,
+    streak: (days: number) => `cared together for the ${days}${days === 1 ? 'st' : 'th'} day in a row`,
+    milestone: (days: number) => `got the gift for ${days} days in a row`,
+    anniversary: (months: number) => `celebrated ${months} month${months > 1 ? 's' : ''} together`,
+    play: (guessed: boolean): string => (guessed ? 'played and read each other\'s mind' : 'played Read my mind'),
     evolved: (stage: string) => `made it evolve: ${stage}`,
   },
   profile: {
@@ -274,7 +318,7 @@ export const en = {
     starve: 'Make it leave',
     cooldowns: 'Reset cooldowns',
     done: 'Done.',
-    usage: (prefix: string) => `\`${prefix}dev coins 1000\` · \`${prefix}dev xp 500\` · \`${prefix}dev item bowTie\` · \`${prefix}dev item all\`\nAdd \`server\` at the end for the server pet. Amounts may be negative.`,
+    usage: (prefix: string) => `\`${prefix}dev coins 1000\` · \`${prefix}dev xp 500\` · \`${prefix}dev item bowTie\` · \`${prefix}dev item all\` · \`${prefix}dev streak 6\` · \`${prefix}dev closeness 100\`\nAdd \`server\` at the end for the server pet. Amounts may be negative.`,
   },
   error: 'Something went wrong. Please try again later.',
 };

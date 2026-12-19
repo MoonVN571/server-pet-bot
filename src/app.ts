@@ -13,12 +13,14 @@ import { Grant } from './application/use-cases/grant.ts';
 import { ImproveHome } from './application/use-cases/improve-home.ts';
 import { InvitePartner } from './application/use-cases/invite-partner.ts';
 import { ManageCouple } from './application/use-cases/manage-couple.ts';
+import { PlayTogether } from './application/use-cases/play-together.ts';
 import { PlayEvent } from './application/use-cases/play-event.ts';
 import { RenamePet } from './application/use-cases/rename-pet.ts';
 import { UpdateProfile } from './application/use-cases/update-profile.ts';
 import { ChatListener } from './presentation/chat-listener.ts';
 import { createCommands } from './presentation/commands/index.ts';
 import { ChooseHandler, CoupleHandler, InviteHandler, Inviter, ProfileHandler } from './presentation/components/couple.ts';
+import { PlayHandler } from './presentation/components/play.ts';
 import { DevHandler } from './presentation/components/dev.ts';
 import { HomeHandler, OpenHandler, QuestsHandler, WardrobeHandler } from './presentation/components/pages.ts';
 import { CareHandler, CoaxHandler, RenameHandler } from './presentation/components/pet.ts';
@@ -87,6 +89,7 @@ export function createApp(store: Store, { client, abilities, random, newId }: Su
     new OpenHandler(), new HomeHandler(households, new ImproveHome(households), kit),
     new WardrobeHandler(households, new DressPet(households), kit), new QuestsHandler(daily, kit),
     new InviteHandler(invite, inviter, kit), choose, new CoupleHandler(manage, pages, pets, client, kit, random),
+    new PlayHandler(new PlayTogether(households), kit),
     new ProfileHandler(new UpdateProfile(users, mutex), kit),
     setup, prefix, new EventHandler(new PlayEvent(households, random), kit), dev,
   ];

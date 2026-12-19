@@ -1,3 +1,4 @@
+import { Bond, type BondSnapshot } from './bond.ts';
 import { DAY, HOUR, MINUTE } from './calendar.ts';
 import type { Invite, Relation } from './invite.ts';
 import type { Pause } from './pet.ts';
@@ -31,6 +32,7 @@ export interface CoupleSnapshot {
   leavingSince: number | null;
   returnVotes: string[];
   createdAt: number;
+  bond: BondSnapshot;
 }
 
 /** Two people with equal rights who raise one pet and share one fund. */
@@ -41,12 +43,13 @@ export class Couple implements Purse {
     return new Couple({
       id, members: [invite.from, invite.to], relation: invite.relation, phase: 'choosing', open: true,
       picks: {}, fateVotes: [], nameIdea: null, coins: 0, wish: null, lastCare: null, remindedAt: {},
-      pauses: [], leavingSince: null, returnVotes: [], createdAt: now,
+      pauses: [], leavingSince: null, returnVotes: [], createdAt: now, bond: Bond.fresh(now),
     });
   }
 
   static restore(snapshot: CoupleSnapshot): Couple {
-    return new Couple(structuredClone(snapshot));
+    // Couples from before 4.1 have no bond yet.
+    return new Couple(structuredClone({ ...snapshot, bond: snapshot.bond ?? Bond.fresh(snapshot.createdAt) }));
   }
 
   get id() { return this.data.id; }
@@ -61,6 +64,7 @@ export class Couple implements Purse {
   get pauses(): readonly Pause[] { return this.data.pauses; }
   get returnVotes(): readonly string[] { return this.data.returnVotes; }
   get createdAt() { return this.data.createdAt; }
+  get bond(): Bond { return new Bond(this.data.bond, this.data.members); }
   /** When a couple that is leaving can no longer come back. */
   get endsAt(): number | null { return this.data.leavingSince === null ? null : this.data.leavingSince + CHANGE_OF_MIND; }
 
@@ -101,11 +105,12 @@ export class Couple implements Purse {
   }
 
   /** The other person accepts the name, and they start raising the pet. Returns null when they cannot. */
-  acceptName(userId: string): { name: string; species: Species } | null {
+  acceptName(userId: string, now: number): { name: string; species: Species } | null {
     const { agreedSpecies: species } = this;
     const { nameIdea } = this.data;
     if (this.phase !== 'choosing' || !species || !nameIdea || nameIdea.by === userId) return null;
     this.data.phase = 'raising';
+    this.data.bond = Bond.fresh(now);
     return { name: nameIdea.name, species };
   }
 

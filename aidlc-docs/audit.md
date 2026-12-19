@@ -26,3 +26,7 @@
 | 2026-12-17 | Message Content Intent is optional | The bot asks Discord first, so a missing setting costs prefix commands and not the whole bot |
 | 2026-12-17 | Developer tools only touch pets the developer raises | Enough for testing, and no way to meddle with the pets of others |
 | 2026-12-17 | New collections instead of a migration | Only test data existed |
+| 2026-12-20 | Build 4.1 before the first live check | The owner agreed when asked; the risk is written in STATUS |
+| 2026-12-20 | Days count by the calendar in Vietnam, one missed day forgiven per month | Matches the sleep hours; one bad day should not undo a month |
+| 2026-12-20 | Anniversary gifts come at the next care, even late | No scheduler, and nobody loses a gift for being away on the day |
+| 2026-12-20 | The game hides picks until both chose | Otherwise the second person just copies |

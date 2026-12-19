@@ -1,4 +1,6 @@
 import type { ModalSubmitInteraction } from 'discord.js';
+import type { BondNews } from '../../domain/bond.ts';
+import type { ItemId } from '../../domain/wardrobe.ts';
 import { Household, type Households } from '../../application/households.ts';
 import type { CareForPet } from '../../application/use-cases/care-for-pet.ts';
 import type { CoaxPet } from '../../application/use-cases/coax-pet.ts';
@@ -38,10 +40,23 @@ export class CareHandler implements ComponentHandler {
 
 /** Shared with the text commands that do the same. */
 export function careNote(
-  kit: PanelKit, t: Context['t'], { user }: Context, action: 'feed' | 'stroke', { coins, together }: { coins: number; together: boolean },
+  kit: PanelKit, t: Context['t'], { user }: Context, action: 'feed' | 'stroke',
+  { coins, together, bond }: { coins: number; together: boolean; bond: BondNews | null },
 ): string {
-  const text = t.care[action === 'feed' ? 'fed' : 'stroked'](String(user), `+${kit.coins(coins)}`);
-  return together ? `${text}\n${t.care.together}` : text;
+  const lines = [t.care[action === 'feed' ? 'fed' : 'stroked'](String(user), `+${kit.coins(coins)}`), together ? t.care.together : ''];
+  if (bond) lines.push(...bondLines(kit, t, bond));
+  return lines.filter(Boolean).join('\n');
+}
+
+function bondLines(kit: PanelKit, t: Context['t'], { streak, passUsed, milestone, anniversary, level }: BondNews): string[] {
+  const gift = (coins: number, item?: ItemId) => [`+${kit.coins(coins)}`, item ? `${kit.icon(item)} ${t.wardrobe.items[item]}` : ''].filter(Boolean).join(' · ');
+  return [
+    passUsed ? `${kit.icon('streak')} ${t.bond.passUsed}` : '',
+    streak !== null ? `${kit.icon('streak')} ${t.bond.streakUp(streak)}` : '',
+    milestone ? `${kit.icon('gift')} ${t.bond.milestone(milestone.days, gift(milestone.coins, 'item' in milestone ? milestone.item : undefined))}` : '',
+    anniversary ? `${kit.icon('gift')} ${t.bond.anniversary(anniversary.months, gift(anniversary.coins))}` : '',
+    level !== null ? `${kit.icon('heart')} ${t.bond.levelUp(t.bond.levels[level]!)}` : '',
+  ];
 }
 
 export class CoaxHandler implements ComponentHandler {

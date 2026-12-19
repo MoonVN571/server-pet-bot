@@ -2,7 +2,7 @@
 
 The place to see what exists, what was checked and what comes next. Update it with every change.
 
-Last updated: 2026-12-17, version 4.0.2
+Last updated: 2026-12-17, version 4.1.0
 
 ## Features
 
@@ -16,6 +16,7 @@ Last updated: 2026-12-17, version 4.0.2
 | Five species with five stages | Done | Drawn and reviewed by eye |
 | Server pet, next to couples | Done | Yes |
 | News and events where a pet is used | Done | Yes |
+| Streaks with a monthly pass, gifts at 7, 30, 100 and 365 days, closeness, anniversaries, Read my mind | Done | Yes |
 | Village gate, 30 items of seven kinds, partner consent from 300 coins | Done | Yes |
 | Check-in and daily quests | Done | Yes |
 | Prefix per server, mentions, slash commands | Done | Yes |
@@ -37,10 +38,9 @@ Last updated: 2026-12-17, version 4.0.2
 
 | Version | Content |
 | --- | --- |
-| 4.1 | Couple streaks with one free pass a month, gifts at 7, 30, 100 and 365 days, closeness, playing together, anniversaries |
 | 4.2 | Memory garden for ended couples, changing species, couple ranking |
 
-Do not start 4.1 before the unchecked items above are done.
+Do not start 4.2 before the unchecked items above are done. The owner chose to build 4.1 first, so it is just as unchecked on Discord.
 
 ## Known limits
 
@@ -55,6 +55,7 @@ Do not start 4.1 before the unchecked items above are done.
 
 | Version | Change |
 | --- | --- |
+| 4.1.0 | Bond: streaks, gifts, closeness, anniversaries, Read my mind. Couples from before keep working with a fresh bond |
 | 4.0.2 | 24 more items; new kinds: back, held and effects |
 | 4.0.1 | Animated pet panel |
 | 4.0 | Couples, species, prefix, developer tools. Removed the pet channel, channel renames and personal mode. New collections |

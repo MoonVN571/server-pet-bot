@@ -47,7 +47,7 @@ export class DevHandler implements ComponentHandler {
 
 function giftFrom(kind: string | undefined, value: string | undefined): Gift | null {
   switch (kind) {
-    case 'coins': case 'xp': {
+    case 'coins': case 'xp': case 'streak': case 'closeness': {
       const amount = Number(value);
       return Number.isFinite(amount) && amount !== 0 ? { kind, amount } : null;
     }

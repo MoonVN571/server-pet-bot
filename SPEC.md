@@ -1,4 +1,4 @@
-# Server Pet Bot: specification (v4.0)
+# Server Pet Bot: specification (v4.1)
 
 Two people raise one virtual pet together. A server can raise one of its own next to them. Pets never die: a neglected one runs away until it is coaxed back.
 
@@ -18,6 +18,15 @@ Later steps are listed in [docs/STATUS.md](docs/STATUS.md).
 **Together:** when one cares within 10 minutes of the other, XP and coins are 50% higher.
 
 **Activity:** only the two of them see who cared today, totals of the last 7 days and the diary. It notes what people do with the pet, for 30 days. Chats appear as one count per day, without times or channels. A reminder pings the partner, at most every 3 hours, unless they turned it off.
+
+**Bond:** what ties the two of them together besides the pet. All of it is computed when someone uses the pet; nothing runs on a timer.
+
+- *Streak:* a day counts once both fed or stroked the pet on it, by the calendar in Vietnam. Each day in a row adds 1. One missed day a month is forgiven; a second one, or two in a row, starts over at 1. The best streak is kept.
+- *Gifts:* at 7 days in a row 100 coins; at 30 days 300 coins and floating hearts; at 100 days 800 coins and wings; at 365 days 2000 coins and a royal crown. Each is given once per couple; an item they already own only brings the coins.
+- *Closeness:* 3 points for every day that counts, 1 for caring within 10 minutes of each other, 3 for a game, 8 for a game where they guessed alike. Levels start at 0, 30, 100, 250, 500 and 1000 points: just met, getting close, close, bonded, in tune, soulmates. It only goes up.
+- *Anniversaries:* calendar months from the day the pet was born; a pet born on the 31st celebrates on the last day of shorter months. Each brings 100 coins to the fund, each full year 1000, given the next time one of them cares, even if that is late.
+- *Read my mind:* either of them starts a game from the pet or the couple page; it is posted for both and pings the partner. Each secretly picks one of three folk toys (shuttlecock, spinning top, rattan ball), guessing what the other picks. Same toy: 40 coins, 20 XP and 15 happiness. Different: 15 coins, 8 XP and 8 happiness. A game lasts 30 minutes, then the pet needs 2 hours of rest. A pet that sulks or ran away does not play.
+- The couple page shows the streak, who is still missing today, whether the pass is free, the next gift, closeness and the next anniversary. The pet panel shows the streak and level in one line.
 
 **Leaving:** one person is enough. The other one is told in a direct message. The pet sleeps for 7 days; if both vote for it, they go on as before. After that, both are free to start again.
 
@@ -88,7 +97,7 @@ Names are always English; descriptions follow the language of each person. Almos
 | --- | --- | --- |
 | `/pet [member]` | `pet` | The pet of the couple; invites someone when there is none |
 | `/couple invite` | `invite @someone` | An invitation |
-| `/couple status` | `couple` | Fund, activity, leaving (private) |
+| `/couple status` | `couple` | Bond, fund, activity, playing, leaving (private) |
 | `/server-pet` | `serverpet` | The pet of the server |
 | `/daily` | `daily` | Check-in and quests (private) |
 | `/leaderboard` | `top` | Top caretakers of the server pet (private) |
@@ -101,7 +110,7 @@ Names are always English; descriptions follow the language of each person. Almos
 
 **Prefix:** `.` by default, per server, 1-5 characters without spaces or Discord syntax. Mentioning the bot works in place of the prefix, and a bare mention shows the help. Unknown words are ignored. Prefix commands need the Message Content Intent; without it the bot still runs, and slash commands and mentions still work. Messages cannot be private, so private pages are offered behind an Open button.
 
-**Developer tools** only work for the owner or team of the Discord app and for ids in `DEV_IDS`, and only on pets they raise themselves: `dev coins 1000`, `dev xp 500`, `dev item bowTie`, `dev item all`, `dev gate`, `dev fill`, `dev starve`, `dev cooldowns`, `dev event`, each optionally followed by `server`. `dev` alone opens a panel.
+**Developer tools** only work for the owner or team of the Discord app and for ids in `DEV_IDS`, and only on pets they raise themselves: `dev coins 1000`, `dev xp 500`, `dev item bowTie`, `dev item all`, `dev gate`, `dev fill`, `dev starve`, `dev cooldowns` (also lets a couple play again), `dev streak 6` and `dev closeness 100` (couples only), `dev event`, each optionally followed by `server`. `dev` alone opens a panel.
 
 ## Languages
 

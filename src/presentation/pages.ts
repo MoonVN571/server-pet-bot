@@ -62,7 +62,7 @@ export class Pages {
       case 'couple': {
         const couple = await this.couples.of(actor.userId, now);
         if (!couple) return soloPanel(kit, t, note);
-        return couple.phase === 'choosing' ? choosePanel(kit, t, couple) : couplePanel(kit, t, couple, note);
+        return couple.phase === 'choosing' ? choosePanel(kit, t, couple) : couplePanel(kit, t, couple, now, note);
       }
       case 'setup': {
         if (!context.canManage) return t.setup.forbidden;

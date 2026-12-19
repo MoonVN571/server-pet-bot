@@ -156,6 +156,38 @@ const ICONS = {
     for (const x of [-28, 28]) { solid(ctx, ellipse(x, 42, 14), C.pale, 7); shape(ctx, ellipse(x, 42, 4), { fill: C.ink, stroke: null }); }
   },
 
+  streak: (ctx) => {
+    solid(ctx, (c) => { c.moveTo(0, 54); c.bezierCurveTo(-44, 52, -50, 10, -24, -18); c.quadraticCurveTo(-20, 0, -8, 4); c.bezierCurveTo(-14, -24, 2, -44, 6, -60);
+      c.bezierCurveTo(24, -36, 48, -14, 42, 20); c.bezierCurveTo(38, 44, 22, 54, 0, 54); c.closePath(); }, C.red);
+    solid(ctx, (c) => { c.moveTo(2, 48); c.bezierCurveTo(-20, 46, -22, 20, -6, 6); c.quadraticCurveTo(0, 18, 8, 16); c.bezierCurveTo(6, 2, 12, -6, 14, -14);
+      c.bezierCurveTo(26, 4, 28, 20, 24, 32); c.bezierCurveTo(20, 44, 12, 48, 2, 48); c.closePath(); }, C.gold, 5.5);
+  },
+  gift: (ctx) => {
+    solid(ctx, box(-42, -6, 84, 56, 4), C.red);
+    solid(ctx, box(-50, -24, 100, 22, 4), C.red);
+    solid(ctx, box(-9, -24, 18, 74, 2), C.gold, 5.5);
+    for (const side of [-1, 1]) solid(ctx, (c) => { c.moveTo(0, -24); c.bezierCurveTo(side * 12, -56, side * 44, -52, side * 30, -34); c.quadraticCurveTo(side * 18, -26, 0, -24); c.closePath(); }, C.gold, 5.5);
+  },
+  shuttlecock: (ctx) => {
+    for (const [angle, fill] of [[-0.5, C.leaf], [0.5, C.red], [0, C.white]] as const) {
+      at(ctx, 0, 14, 1, () => solid(ctx, (c) => { c.moveTo(-6, 0); c.bezierCurveTo(-26, -40, -16, -66, 0, -70); c.bezierCurveTo(16, -66, 26, -40, 6, 0); c.closePath(); }, fill, 5.5), angle);
+    }
+    solid(ctx, box(-24, 14, 48, 14, 6), C.gold);
+    solid(ctx, box(-20, 28, 40, 14, 6), C.gold);
+    ink(ctx, poly([[-10, 21], [10, 21]], false), 4);
+  },
+  spinningTop: (ctx) => {
+    solid(ctx, box(-7, -58, 14, 26, 5), C.copper);
+    solid(ctx, (c) => { c.moveTo(-46, -30); c.quadraticCurveTo(0, -48, 46, -30); c.bezierCurveTo(44, 4, 14, 28, 0, 56); c.bezierCurveTo(-14, 28, -44, 4, -46, -30); c.closePath(); }, C.copper);
+    for (const [y, w] of [[-24, 40], [-6, 34]] as const) shape(ctx, (c) => { c.moveTo(-w, y); c.quadraticCurveTo(0, y - 12, w, y); }, { stroke: C.red, width: 7 });
+    ink(ctx, spiral(0, 10, 9, 1, 0, 1.2), 5);
+  },
+  rattanBall: (ctx) => {
+    solid(ctx, ellipse(0, 4, 50), C.gold);
+    const holes = [[0, 4, 11], ...Array.from({ length: 6 }, (_, i) => [29 * Math.cos(i * 1.047), 4 + 29 * Math.sin(i * 1.047), 8.5])] as const;
+    for (const [x, y, r] of holes) shape(ctx, poly(Array.from({ length: 5 }, (_, k) => [x + r * Math.cos(k * 1.257 - 1.57), y + r * Math.sin(k * 1.257 - 1.57)] as const)), { fill: C.paperDeep, width: 4.5 });
+  },
+
   first: medal(C.gold, C.red),
   second: medal(C.stonePale, C.leaf),
   third: medal(C.copper, C.paperDeep),

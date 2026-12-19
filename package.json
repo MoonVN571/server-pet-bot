@@ -1,6 +1,6 @@
 {
   "name": "server-pet-bot",
-  "version": "4.0.2",
+  "version": "4.1.0",
   "private": true,
   "description": "A shared virtual pet for Discord servers",
   "type": "module",
