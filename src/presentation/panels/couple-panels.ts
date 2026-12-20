@@ -4,7 +4,8 @@ import type { Activity } from '../../domain/activity.ts';
 import type { Couple } from '../../domain/couple.ts';
 import { isHomePart } from '../../domain/home.ts';
 import { expiryOf, RELATIONS, type Invite } from '../../domain/invite.ts';
-import { SPECIES } from '../../domain/species.ts';
+import { isSpecies, SPECIES, type Species } from '../../domain/species.ts';
+import { SPECIES_CHANGE_PRICE } from '../../domain/couple.ts';
 import type { User } from '../../domain/user.ts';
 import { isItem } from '../../domain/wardrobe.ts';
 import { renderLineup } from '../art/pet-card.ts';
@@ -18,7 +19,8 @@ const date = (at: number, style: typeof TimestampStyles.LongDate | typeof Timest
 export function soloPanel(kit: PanelKit, t: Messages, note?: string): View {
   return only(kit.container(ACCENT.red, `## ${kit.icon('heart')} ${t.couple.inviteTitle}`, t.couple.solo, t.couple.soloHint, note && `\n${note}`)
     .addActionRowComponents(new ActionRowBuilder<UserSelectMenuBuilder>().addComponents(
-      new UserSelectMenuBuilder().setCustomId('invite:pick').setPlaceholder(t.couple.pickPartner))));
+      new UserSelectMenuBuilder().setCustomId('invite:pick').setPlaceholder(t.couple.pickPartner)))
+    .addActionRowComponents(kit.buttons(kit.button('open:garden:server', t.buttons.garden, 'gift'), kit.button('open:couples:server', t.buttons.couples, 'first'))));
 }
 
 export function relationPanel(kit: PanelKit, t: Messages, from: string, to: string): View {
@@ -67,7 +69,7 @@ export function choosePanel(kit: PanelKit, t: Messages, couple: Couple): View {
 }
 
 /** The couple itself: fund, activity and leaving. */
-export function couplePanel(kit: PanelKit, t: Messages, couple: Couple, now: number, note?: string): View {
+export function couplePanel(kit: PanelKit, t: Messages, couple: Couple, now: number, note?: string, species?: Species): View {
   const { endsAt } = couple;
   const container = kit.container(
     ACCENT.red, `## ${kit.icon('heart')} ${t.couple.title}`, `${couple.members.map(userMention).join(' & ')} · ${t.relations[couple.relation]}`,
@@ -86,6 +88,21 @@ export function couplePanel(kit: PanelKit, t: Messages, couple: Couple, now: num
       ] : []),
       kit.button('couple:leave', t.couple.leave, null, ButtonStyle.Secondary),
     ));
+    if (couple.phase === 'raising') {
+      const { speciesWish } = couple;
+      if (speciesWish) {
+        container.addTextDisplayComponents(kit.text(`${kit.icon(speciesWish.species)} ${t.newSpecies.asked(userMention(speciesWish.by), t.species[speciesWish.species])} ${t.newSpecies.hint(kit.coins(SPECIES_CHANGE_PRICE))}`))
+          .addActionRowComponents(kit.buttons(
+            kit.button('couple:speciesYes', t.buttons.agree, 'heart', ButtonStyle.Success),
+            kit.button('couple:speciesNo', t.buttons.refuse, null),
+          ));
+      }
+      container.addActionRowComponents(kit.buttons(
+        kit.button('couple:species', t.buttons.newSpecies, species ?? null),
+        kit.button('open:garden:server', t.buttons.garden, 'gift'),
+        kit.button('open:couples:server', t.buttons.couples, 'first'),
+      ));
+    }
   }
   return only(container);
 }
@@ -107,6 +124,12 @@ function bondText(kit: PanelKit, t: Messages, couple: Couple, now: number): stri
     bond.nextLevelAt === null ? t.bond.closenessMax(level, bond.closeness) : t.bond.closeness(level, bond.closeness, bond.nextLevelAt),
     months ? t.bond.together(months, anniversary) : t.bond.firstMonth(anniversary),
   ].filter(Boolean).join('\n');
+}
+
+export function speciesPanel(kit: PanelKit, t: Messages, current: Species): View {
+  return only(kit.container(ACCENT.gold, `## ${t.newSpecies.title}`, t.newSpecies.hint(kit.coins(SPECIES_CHANGE_PRICE)))
+    .addActionRowComponents(kit.buttons(...SPECIES.map((species) => kit.button(`couple:species:${species}`, t.species[species], species, ButtonStyle.Primary, species === current))))
+    .addActionRowComponents(kit.buttons(kit.button('couple:stay', t.buttons.cancel, null))));
 }
 
 export function leavePanel(kit: PanelKit, t: Messages): View {
@@ -143,6 +166,7 @@ function describe(t: Messages, { type, count, detail }: Activity, species: keyof
     case 'streak': return t.activity.streak(Number(detail));
     case 'milestone': return t.activity.milestone(Number(detail));
     case 'anniversary': return t.activity.anniversary(Number(detail));
+    case 'species': return t.activity.species(isSpecies(detail) ? t.species[detail] : '');
     case 'play': return t.activity.play(detail === 'guessed');
     case 'rename': return `${t.activity.types.rename}: ${escapeMarkdown(detail ?? '')}`;
     default: return t.activity.types[type];

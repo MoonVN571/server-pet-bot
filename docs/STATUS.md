@@ -2,7 +2,7 @@
 
 The place to see what exists, what was checked and what comes next. Update it with every change.
 
-Last updated: 2026-12-17, version 4.1.0
+Last updated: 2026-12-17, version 4.2.0
 
 ## Features
 
@@ -17,6 +17,7 @@ Last updated: 2026-12-17, version 4.1.0
 | Server pet, next to couples | Done | Yes |
 | News and events where a pet is used | Done | Yes |
 | Streaks with a monthly pass, gifts at 7, 30, 100 and 365 days, closeness, anniversaries, Read my mind | Done | Yes |
+| Changing species with both agreeing, memory garden, couple ranking by closeness | Done | Yes |
 | Village gate, 30 items of seven kinds, partner consent from 300 coins | Done | Yes |
 | Check-in and daily quests | Done | Yes |
 | Prefix per server, mentions, slash commands | Done | Yes |
@@ -38,9 +39,8 @@ Last updated: 2026-12-17, version 4.1.0
 
 | Version | Content |
 | --- | --- |
-| 4.2 | Memory garden for ended couples, changing species, couple ranking |
 
-Do not start 4.2 before the unchecked items above are done. The owner chose to build 4.1 first, so it is just as unchecked on Discord.
+Nothing is planned yet. Check the open items above before adding more; the owner chose to build 4.1 and 4.2 first, so they are just as unchecked on Discord.
 
 ## Known limits
 
@@ -55,6 +55,7 @@ Do not start 4.2 before the unchecked items above are done. The owner chose to b
 
 | Version | Change |
 | --- | --- |
+| 4.2.0 | Changing species, memory garden, couple ranking. New index on couples for the ranking |
 | 4.1.0 | Bond: streaks, gifts, closeness, anniversaries, Read my mind. Couples from before keep working with a fresh bond |
 | 4.0.2 | 24 more items; new kinds: back, held and effects |
 | 4.0.1 | Animated pet panel |

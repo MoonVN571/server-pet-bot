@@ -2,7 +2,7 @@
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { ICON_IDS, renderAvatar, renderIcon } from '../src/presentation/art/icons.ts';
-import { renderGrowthChart, renderLineup, renderPetCard, renderPetGif, renderWardrobeChart, type CardData } from '../src/presentation/art/pet-card.ts';
+import { renderGrowthChart, renderLineup, renderPetCard, renderGarden, renderPetGif, renderWardrobeChart, type CardData } from '../src/presentation/art/pet-card.ts';
 
 rmSync('assets', { recursive: true, force: true });
 mkdirSync('assets/emojis', { recursive: true });
@@ -41,6 +41,10 @@ for (const [i, card] of cards.entries()) boardCtx.drawImage(await loadImage(rend
 writeFileSync('assets/cards-preview.png', board.toBuffer('image/png'));
 
 writeFileSync('assets/wardrobe-preview.png', renderWardrobeChart());
+const resting = (['dog', 'cat', 'carp', 'buffalo', 'rooster', 'cat', 'dog'] as const).map((species, i) => ({
+  species, stage: { id: (['legend', 'adult', 'teen', 'adult', 'baby', 'egg', 'teen'] as const)[i]! }, outfit: i === 1 ? { head: 'lotusCrown' } as const : {},
+}));
+writeFileSync('assets/garden-preview.png', renderGarden(resting as never));
 
 // Animated samples
 writeFileSync('assets/pet-calm.gif', renderPetGif(cards[0]!));

@@ -27,6 +27,7 @@ export const en = {
     xpMax: (xp: number) => `${xp} XP, fully grown`,
   },
   buttons: {
+    garden: 'Memory garden', couples: 'Couples', newSpecies: 'Change species', caretakers: 'Caretakers',
     play: 'Play',
     feed: 'Feed', stroke: 'Pet', coax: 'Coax back', help: 'Help out', open: 'Open',
     home: 'Gate', wardrobe: 'Wardrobe', quests: 'Quests', top: 'Ranking', rename: 'Rename', activity: 'Activity', couple: 'Us two',
@@ -148,6 +149,31 @@ export const en = {
     picked2: 'You already picked. Wait for the other one.',
     refused: 'The pet is in no mood to play. Care for it first.',
   },
+  garden: {
+    title: 'Memory garden',
+    intro: 'Pets you once raised with someone. Only you see this page.',
+    empty: 'The garden is empty. Pets of couples that ended rest here.',
+    entry: (pet: string, stage: string, partner: string, from: string, to: string) => `**${pet}** · ${stage}\n-# with ${partner} · ${from} to ${to}`,
+  },
+  ranking: {
+    title: 'Closest couples',
+    intro: 'By closeness, then by best streak. Only pet names are shown.',
+    entry: (pet: string, level: string, points: number, best: number) => `**${pet}** · ${level} · ${points} · best ${days(best)}`,
+    own: (place: number) => `Your couple is number ${place}.`,
+    empty: 'No couples yet.',
+  },
+  newSpecies: {
+    title: 'Change species',
+    hint: (price: string) => `The pet keeps its name, XP, gate and wardrobe. Once the other one agrees, the fund pays ${price}.`,
+    asked: (who: string, species: string) => `${who} wants the pet to become a **${species}**.`,
+    sent: 'Asked the other one.',
+    same: 'The pet already is one.',
+    refused: 'The change of species was dropped.',
+    ownWish: 'The other one has to agree.',
+    tooPoor: (price: string) => `The fund needs ${price}.`,
+    changed: (pet: string, species: string) => `**${pet}** is now a **${species}**!`,
+    noWish: 'Nobody asked for a change.',
+  },
   activity: {
     title: 'Activity',
     today: 'Today',
@@ -177,6 +203,7 @@ export const en = {
     milestone: (days: number) => `got the gift for ${days} days in a row`,
     anniversary: (months: number) => `celebrated ${months} month${months > 1 ? 's' : ''} together`,
     play: (guessed: boolean): string => (guessed ? 'played and read each other\'s mind' : 'played Read my mind'),
+    species: (species: string) => `turned the pet into: ${species}`,
     evolved: (stage: string) => `made it evolve: ${stage}`,
   },
   profile: {
@@ -209,6 +236,7 @@ export const en = {
     intro: 'Two people raise one pet together. Almost everything happens with buttons.',
     prefix: (prefix: string, mention: string) => `Prefix here: \`${prefix}\`. You can also write ${mention} followed by a command.`,
     commands: {
+      garden: 'Pets of couples that ended', 
       pet: 'Your pet, or the one of someone else', invite: 'Invite someone to raise a pet with you', couple: 'You two: fund, activity, leaving',
       serverpet: 'The pet of this server', daily: 'Check-in and daily quests', top: 'Top caretakers of the server pet',
       profile: 'Your own settings', setup: 'Server settings', feed: 'Feed your pet', stroke: 'Pet your pet',

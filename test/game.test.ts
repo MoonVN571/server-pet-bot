@@ -223,6 +223,40 @@ function suite(label: string, skip: boolean, withStore: (run: (store: Store) => 
     assert.ok((await store.couples.find(id))!.bond.closeness > 7 * 3);
   });
 
+  scenario('both agree to a new species, and the fund pays', async (game, store) => {
+    const id = await raise(game);
+    assert.match(textOf(await game.click('a', 'couple:species')), /Change species/);
+    assert.match(textOf(await game.click('a', 'couple:species:cat')), /already is one/);
+    await game.click('a', 'couple:species:carp');
+    assert.match(textOf(await game.click('a', 'couple:speciesYes')), /other one has to agree/);
+    assert.match(textOf(await game.click('b', 'couple:speciesYes')), /fund needs/);
+    assert.equal((await store.pets.find(id))!.species, 'cat');
+    const couple = (await store.couples.find(id))!;
+    couple.earn(300);
+    await store.couples.save(couple);
+    assert.match(textOf(await game.click('b', 'couple:speciesYes')), /now a \*\*Carp/);
+    const pet = (await store.pets.find(id))!;
+    assert.deepEqual([pet.species, pet.name], ['carp', 'Mochi']);
+    assert.equal((await store.couples.find(id))!.coins, 0);
+    assert.match(textOf(await game.slash('a', 'couple garden')), /garden is empty/);
+  });
+
+  scenario('pets of ended couples rest in the garden; the ranking shows pet names only', async (game) => {
+    const first = await raise(game);
+    await game.click('a', `care:feed:${first}`);
+    await game.click('b', `care:feed:${first}`);
+    assert.match(textOf(await game.click('c', 'open:couples:server')), /Mochi\*\* · Just met · 4/);
+    assert.doesNotMatch(textOf(await game.click('c', 'open:couples:server')), /<@a>/);
+    assert.match(textOf(await game.click('a', 'open:couples:server')), /number 1/);
+    await game.click('a', 'couple:goodbye');
+    mock.timers.tick(8 * DAY);
+    const garden = textOf(await game.slash('a', 'couple garden'));
+    assert.match(garden, /Mochi/);
+    assert.match(garden, /with <@b>/);
+    assert.match(textOf(await game.slash('c', 'couple garden')), /garden is empty/);
+    assert.match(textOf(await game.click('c', 'open:couples:server')), /No couples yet/);
+  });
+
   scenario('developers can grant, others cannot', async (game, store) => {
     const id = await raise(game, 'dev', 'b');
     for (const line of ['.dev coins 1000', '.dev coins -100', '.dev xp 500', '.dev item bowTie', '.dev item all', '.dev gate', '.dev cooldowns']) await game.write('dev', line);

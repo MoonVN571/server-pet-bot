@@ -7,11 +7,13 @@ import type { ManageCouple } from '../../application/use-cases/manage-couple.ts'
 import type { UpdateProfile } from '../../application/use-cases/update-profile.ts';
 import { isRelation, type Relation } from '../../domain/invite.ts';
 import { isSpecies } from '../../domain/species.ts';
+import { SPECIES_CHANGE_PRICE } from '../../domain/couple.ts';
+import type { ChangeSpecies, SpeciesResult } from '../../application/use-cases/change-species.ts';
 import type { Context } from '../context.ts';
 import type { ComponentHandler, ComponentInteraction, ModalHandler } from '../contracts.ts';
 import { nameForm } from '../forms.ts';
 import type { Pages } from '../pages.ts';
-import { choosePanel, invitePanel, leavePanel, notePanel, profilePanel, relationPanel } from '../panels/couple-panels.ts';
+import { choosePanel, invitePanel, leavePanel, speciesPanel, notePanel, profilePanel, relationPanel } from '../panels/couple-panels.ts';
 import { petName, relative, type PanelKit } from '../panels/kit.ts';
 import { petPanel } from '../panels/pet-panel.ts';
 import { redraw } from '../redraw.ts';
@@ -121,6 +123,8 @@ export class CoupleHandler implements ComponentHandler {
 
   constructor(
     private readonly manage: ManageCouple,
+    private readonly species: ChangeSpecies,
+    private readonly couples: Couples,
     private readonly pages: Pages,
     private readonly pets: PetRepository,
     private readonly client: Client,
@@ -128,7 +132,7 @@ export class CoupleHandler implements ComponentHandler {
     private readonly random: Random,
   ) {}
 
-  async execute(interaction: ComponentInteraction, [action]: string[], context: Context): Promise<void> {
+  async execute(interaction: ComponentInteraction, [action, value]: string[], context: Context): Promise<void> {
     await interaction.deferUpdate();
     const { t, user } = context;
     const now = Date.now();
@@ -147,10 +151,35 @@ export class CoupleHandler implements ComponentHandler {
         await this.tellPartner(couple.id, couple.partnerOf(user.id), context);
         return show('couple', couple.phase === 'ended' ? t.couple.ended : t.couple.left);
       }
+      case 'species': {
+        const couple = await this.couples.of(user.id, now);
+        const pet = couple?.phase === 'raising' ? await this.pets.find(couple.id) : null;
+        if (!couple || !pet) return show('couple');
+        if (!isSpecies(value)) return redraw(interaction, speciesPanel(this.kit, t, pet.species));
+        return show('couple', this.speciesNote(t, await this.species.ask(couple.id, context.actor, value, now)));
+      }
+      case 'speciesYes': case 'speciesNo': {
+        const couple = await this.couples.of(user.id, now);
+        if (!couple) return show('couple');
+        const result = await this.species.answer(couple.id, context.actor, action === 'speciesYes', now);
+        if (result.kind === 'changed') await context.say(this.speciesNote(await context.publicMessages(), result)!);
+        return show('couple', result.kind === 'changed' ? undefined : this.speciesNote(t, result));
+      }
       case 'return': {
         const couple = await this.manage.voteToReturn(user.id, now);
         return show('couple', couple?.phase === 'raising' ? t.couple.returned : undefined);
       }
+    }
+  }
+
+  private speciesNote(t: Context['t'], result: SpeciesResult): string | undefined {
+    if (!('home' in result)) return t.unavailable[result.kind];
+    const { home, kind } = result;
+    switch (kind) {
+      case 'asked': return t.newSpecies.sent;
+      case 'tooPoor': return t.newSpecies.tooPoor(this.kit.coins(SPECIES_CHANGE_PRICE));
+      case 'changed': return `${this.kit.icon(home.pet.species)} ${t.newSpecies.changed(petName(home.pet), t.species[home.pet.species])}`;
+      default: return t.newSpecies[kind];
     }
   }
 

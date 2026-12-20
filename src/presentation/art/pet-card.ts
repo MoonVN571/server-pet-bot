@@ -1,5 +1,5 @@
 import { createCanvas } from '@napi-rs/canvas';
-import type { PetState } from '../../domain/pet.ts';
+import type { Pet, PetState } from '../../domain/pet.ts';
 import { SPECIES, type Species } from '../../domain/species.ts';
 import { STAGES, type StageId } from '../../domain/stage.ts';
 import { ITEM_IDS, ITEMS, type Outfit } from '../../domain/wardrobe.ts';
@@ -155,6 +155,30 @@ export function renderLineup(): Buffer {
   shape(ctx, (c) => c.rect(-10, 176, WIDTH + 20, 60), { fill: C.gold, width: 6 });
   SPECIES.forEach((species, i) => at(ctx, 78 + i * 154, 114, 1.1, () => drawCreature(ctx, species, 'adult', 'normal')));
   grain(ctx, 0, 0, WIDTH, 220);
+  return canvas.toBuffer('image/png');
+}
+
+/** Pets that rest in the memory garden, asleep among flowers, six to a row. */
+export function renderGarden(pets: readonly Pick<Pet, 'species' | 'stage' | 'outfit'>[]): Buffer {
+  const [columns, cell, row] = [6, WIDTH / 6, 200];
+  const rows = Math.ceil(pets.length / columns);
+  const canvas = createCanvas(WIDTH, rows * row);
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = C.paper;
+  ctx.fillRect(0, 0, WIDTH, canvas.height);
+  for (let r = 0; r < rows; r++) {
+    shape(ctx, (c) => c.rect(-10, r * row + 160, WIDTH + 20, 50), { fill: C.leaf, width: 6 });
+    for (let x = 30; x < WIDTH; x += 92) at(ctx, x + (r % 2) * 46, r * row + 170, 0.8, () => {
+      for (let p = 0; p < 5; p++) shape(ctx, ellipse(7 * Math.cos(p * 1.257), 7 * Math.sin(p * 1.257), 5.5), { fill: C.gold, width: 2.6 });
+      shape(ctx, ellipse(0, 0, 3.5), { fill: C.red, stroke: null });
+    });
+  }
+  pets.forEach((pet, i) => {
+    const count = Math.min(columns, pets.length - Math.floor(i / columns) * columns);
+    const x = (WIDTH - count * cell) / 2 + ((i % columns) + 0.5) * cell;
+    at(ctx, x, Math.floor(i / columns) * row + 110, 0.82, () => drawCreature(ctx, pet.species, pet.stage.id, 'asleep', pet.outfit));
+  });
+  grain(ctx, 0, 0, WIDTH, canvas.height);
   return canvas.toBuffer('image/png');
 }
 

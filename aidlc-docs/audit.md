@@ -30,3 +30,6 @@
 | 2026-12-20 | Days count by the calendar in Vietnam, one missed day forgiven per month | Matches the sleep hours; one bad day should not undo a month |
 | 2026-12-20 | Anniversary gifts come at the next care, even late | No scheduler, and nobody loses a gift for being away on the day |
 | 2026-12-20 | The game hides picks until both chose | Otherwise the second person just copies |
+| 2026-12-20 | Build 4.2 right after 4.1 | The owner asked for it |
+| 2026-12-20 | The couple ranking shows pet names, not people | It is global, and people in it may not share a server with the reader |
+| 2026-12-20 | A new species costs 300 coins and needs both | Same rule as expensive items; the pet keeps everything it earned |

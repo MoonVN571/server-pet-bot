@@ -41,6 +41,12 @@ export interface CoupleRepository {
   /** Returns false when one of them is already in an open couple. */
   create(couple: Couple): Promise<boolean>;
   save(couple: Couple): Promise<void>;
+  /** Couples this person was in that have ended, newest first. */
+  ended(userId: string, limit: number): Promise<Couple[]>;
+  /** Couples raising a pet, the closest first; ties go to the longer best streak. */
+  top(limit: number): Promise<Couple[]>;
+  /** How many couples raising a pet are closer than this. */
+  countCloserThan(closeness: number): Promise<number>;
 }
 
 export interface InviteRepository {

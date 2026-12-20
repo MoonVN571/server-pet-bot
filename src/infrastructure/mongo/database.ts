@@ -26,6 +26,7 @@ export async function openDatabase(uri: string, name: string) {
     // One open couple per person, even if two invitations are accepted at the same moment.
     await couples.createIndex({ members: 1 }, { unique: true, partialFilterExpression: { open: true } });
     await members.createIndex({ guildId: 1, xp: -1 });
+    await couples.createIndex({ phase: 1, 'bond.closeness': -1, 'bond.best': -1 });
     await activities.createIndex({ coupleId: 1, at: -1 });
     for (const collection of [invites, activities]) await collection.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
     return {

@@ -12,6 +12,8 @@ export type Phase = 'choosing' | 'raising' | 'leaving' | 'ended';
 const TOGETHER_WINDOW = 10 * MINUTE;
 const CHANGE_OF_MIND = 7 * DAY;
 const REMINDER_INTERVAL = 3 * HOUR;
+/** Paid from the fund when the other one agrees to a new species. */
+export const SPECIES_CHANGE_PRICE = 300;
 
 export interface CoupleSnapshot {
   id: string;
@@ -26,6 +28,8 @@ export interface CoupleSnapshot {
   coins: number;
   /** An expensive item one of them asked for. */
   wish: { by: string; item: ItemId } | null;
+  /** A new species one of them asked for. */
+  speciesWish: { by: string; species: Species } | null;
   lastCare: { by: string; at: number } | null;
   remindedAt: Record<string, number>;
   pauses: Pause[];
@@ -42,14 +46,14 @@ export class Couple implements Purse {
   static from(invite: Invite, id: string, now: number): Couple {
     return new Couple({
       id, members: [invite.from, invite.to], relation: invite.relation, phase: 'choosing', open: true,
-      picks: {}, fateVotes: [], nameIdea: null, coins: 0, wish: null, lastCare: null, remindedAt: {},
+      picks: {}, fateVotes: [], nameIdea: null, coins: 0, wish: null, speciesWish: null, lastCare: null, remindedAt: {},
       pauses: [], leavingSince: null, returnVotes: [], createdAt: now, bond: Bond.fresh(now),
     });
   }
 
   static restore(snapshot: CoupleSnapshot): Couple {
     // Couples from before 4.1 have no bond yet.
-    return new Couple(structuredClone({ ...snapshot, bond: snapshot.bond ?? Bond.fresh(snapshot.createdAt) }));
+    return new Couple(structuredClone({ ...snapshot, bond: snapshot.bond ?? Bond.fresh(snapshot.createdAt), speciesWish: snapshot.speciesWish ?? null }));
   }
 
   get id() { return this.data.id; }
@@ -61,6 +65,9 @@ export class Couple implements Purse {
   get fateVotes(): readonly string[] { return this.data.fateVotes; }
   get nameIdea() { return this.data.nameIdea; }
   get wish() { return this.data.wish; }
+  get speciesWish() { return this.data.speciesWish; }
+  /** When a couple that ended with a pet stopped raising it, or null. */
+  get endedAt(): number | null { return this.data.open ? null : this.endsAt; }
   get pauses(): readonly Pause[] { return this.data.pauses; }
   get returnVotes(): readonly string[] { return this.data.returnVotes; }
   get createdAt() { return this.data.createdAt; }
@@ -132,6 +139,14 @@ export class Couple implements Purse {
     this.data.wish = null;
   }
 
+  askForSpecies(userId: string, species: Species): void {
+    this.data.speciesWish = { by: userId, species };
+  }
+
+  clearSpeciesWish(): void {
+    this.data.speciesWish = null;
+  }
+
   /** Notes who cared, and returns true when the other one did so within the last 10 minutes. */
   caredBy(userId: string, now: number): boolean {
     const { lastCare } = this.data;
@@ -157,6 +172,7 @@ export class Couple implements Purse {
     this.data.leavingSince = now;
     this.data.returnVotes = [];
     this.data.wish = null;
+    this.data.speciesWish = null;
     this.data.pauses.push({ from: now, to: null });
   }
 

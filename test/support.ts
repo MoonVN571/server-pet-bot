@@ -52,6 +52,11 @@ export function memoryStore(): Store {
     couples: {
       find: couples.find,
       save: couples.save,
+      ended: async (userId, limit) => [...couples.rows.values()].filter((c) => !c.open && c.members.includes(userId))
+        .sort((a, b) => b.createdAt - a.createdAt).slice(0, limit).map(Couple.restore),
+      top: async (limit) => [...couples.rows.values()].filter((c) => c.phase === 'raising')
+        .sort((a, b) => b.bond.closeness - a.bond.closeness || b.bond.best - a.bond.best).slice(0, limit).map(Couple.restore),
+      countCloserThan: async (closeness) => [...couples.rows.values()].filter((c) => c.phase === 'raising' && c.bond.closeness > closeness).length,
       findOpen: async (userId) => { const row = openWith(userId); return row ? Couple.restore(row) : null; },
       create: async (couple) => {
         if (couple.members.some(openWith)) return false;

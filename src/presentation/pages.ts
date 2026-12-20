@@ -2,17 +2,19 @@ import type { Couples } from '../application/couples.ts';
 import { Household, type HomeRef, type Households } from '../application/households.ts';
 import type { GuildRepository, MemberRepository, PetRepository, UserRepository } from '../application/ports.ts';
 import type { EarnDaily } from '../application/use-cases/earn-daily.ts';
+import type { RememberCouples } from '../application/use-cases/remember-couples.ts';
 import type { ManageCouple } from '../application/use-cases/manage-couple.ts';
 import type { Context } from './context.ts';
 import { activityPanel, choosePanel, couplePanel, profilePanel, soloPanel } from './panels/couple-panels.ts';
 import { homePanel } from './panels/home-panel.ts';
 import { devPanel, leaderboardPanel } from './panels/info-panels.ts';
 import type { PanelKit, View } from './panels/kit.ts';
+import { gardenPanel, rankingPanel } from './panels/memory-panels.ts';
 import { questsPanel } from './panels/quests-panel.ts';
 import { settingsPanel } from './panels/settings-panel.ts';
 import { wardrobePanel } from './panels/wardrobe-panel.ts';
 
-export const PAGE_IDS = ['home', 'wardrobe', 'quests', 'activity', 'top', 'couple', 'profile', 'setup', 'dev'] as const;
+export const PAGE_IDS = ['home', 'wardrobe', 'quests', 'activity', 'top', 'couples', 'couple', 'garden', 'profile', 'setup', 'dev'] as const;
 export type PageId = (typeof PAGE_IDS)[number];
 export const isPage = (value: string | undefined): value is PageId => PAGE_IDS.includes(value as PageId);
 
@@ -32,6 +34,7 @@ export class Pages {
     private readonly couples: Couples,
     private readonly manage: ManageCouple,
     private readonly daily: EarnDaily,
+    private readonly memories: RememberCouples,
     private readonly store: { guilds: GuildRepository; members: MemberRepository; pets: PetRepository; users: UserRepository },
     private readonly abilities: Abilities,
   ) {}
@@ -50,6 +53,8 @@ export class Pages {
       }
       case 'quests': return questsPanel(kit, t, await this.daily.view(actor, now), now, note);
       case 'top': return leaderboardPanel(kit, t, await this.store.members.top(actor.guildId, LEADERBOARD_SIZE));
+      case 'couples': return rankingPanel(kit, t, await this.memories.ranking(actor.userId, now));
+      case 'garden': return gardenPanel(kit, t, actor.userId, await this.memories.garden(actor.userId, now));
       case 'profile': return profilePanel(kit, t, await this.store.users.find(actor.userId));
       case 'activity': {
         const diary = await this.manage.diaryOf(actor.userId, now);
@@ -62,7 +67,8 @@ export class Pages {
       case 'couple': {
         const couple = await this.couples.of(actor.userId, now);
         if (!couple) return soloPanel(kit, t, note);
-        return couple.phase === 'choosing' ? choosePanel(kit, t, couple) : couplePanel(kit, t, couple, now, note);
+        if (couple.phase === 'choosing') return choosePanel(kit, t, couple);
+        return couplePanel(kit, t, couple, now, note, (await this.store.pets.find(couple.id))?.species);
       }
       case 'setup': {
         if (!context.canManage) return t.setup.forbidden;

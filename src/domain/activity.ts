@@ -1,6 +1,6 @@
 export type ActivityType =
   | 'born' | 'feed' | 'stroke' | 'chat' | 'coax' | 'gate' | 'item' | 'rename' | 'daily' | 'remind' | 'evolved' | 'event'
-  | 'streak' | 'milestone' | 'anniversary' | 'play';
+  | 'streak' | 'milestone' | 'anniversary' | 'play' | 'species';
 
 /** One line in the diary of a couple. It only holds what someone did with the pet. */
 export interface Activity {

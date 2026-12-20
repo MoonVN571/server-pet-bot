@@ -102,7 +102,7 @@ export class MessageContext extends Context {
     const { t } = this;
     const titles: Record<PageId, string> = {
       home: t.buttons.home, wardrobe: t.buttons.wardrobe, quests: t.quests.title, activity: t.activity.title, top: t.leaderboard.caretakers,
-      couple: t.couple.title, profile: t.profile.title, setup: t.setup.title, dev: t.dev.title,
+      couple: t.couple.title, couples: t.ranking.title, garden: t.garden.title, profile: t.profile.title, setup: t.setup.title, dev: t.dev.title,
     };
     const button = this.kit.button(`open:${page}:${encodeRef(ref)}`, t.buttons.open, null, ButtonStyle.Primary);
     await this.show({ components: [this.kit.container(ACCENT.stone, `**${titles[page]}**`).addActionRowComponents(this.kit.buttons(button))], files: [] });

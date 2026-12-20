@@ -25,7 +25,8 @@ export const SLASH_COMMANDS = [
       .addUserOption((o) => named(o, 'member', 'Who to invite', 'Người muốn mời').setRequired(true))
       .addStringOption((o) => named(o, 'relation', 'What you are to each other', 'Hai bạn là gì của nhau')
         .addChoices(RELATIONS.map((relation) => ({ name: en.relations[relation], name_localizations: { vi: vi.relations[relation] }, value: relation })))))
-    .addSubcommand((s) => named(s, 'status', ...help('couple'))),
+    .addSubcommand((s) => named(s, 'status', ...help('couple')))
+    .addSubcommand((s) => named(s, 'garden', ...help('garden'))),
   command('server-pet', ...help('serverpet')),
   command('daily', ...help('daily')),
   command('leaderboard', ...help('top')),

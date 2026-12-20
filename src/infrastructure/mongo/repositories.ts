@@ -69,6 +69,20 @@ export class MongoCoupleRepository extends EntityRepository<CoupleSnapshot, Coup
     return doc && this.toEntity(doc as Document<CoupleSnapshot>);
   }
 
+  async ended(userId: string, limit: number) {
+    const docs = await this.collection.find({ members: userId, open: false } as never).sort({ createdAt: -1 }).limit(limit).toArray();
+    return docs.map((doc) => this.toEntity(doc as Document<CoupleSnapshot>));
+  }
+
+  async top(limit: number) {
+    const docs = await this.collection.find({ phase: 'raising' } as never).sort({ 'bond.closeness': -1, 'bond.best': -1 }).limit(limit).toArray();
+    return docs.map((doc) => this.toEntity(doc as Document<CoupleSnapshot>));
+  }
+
+  countCloserThan(closeness: number) {
+    return this.collection.countDocuments({ phase: 'raising', 'bond.closeness': { $gt: closeness } } as never);
+  }
+
   /** Relies on the unique index over the members of open couples. */
   async create(couple: Couple) {
     try {

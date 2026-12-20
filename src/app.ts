@@ -14,6 +14,8 @@ import { ImproveHome } from './application/use-cases/improve-home.ts';
 import { InvitePartner } from './application/use-cases/invite-partner.ts';
 import { ManageCouple } from './application/use-cases/manage-couple.ts';
 import { PlayTogether } from './application/use-cases/play-together.ts';
+import { ChangeSpecies } from './application/use-cases/change-species.ts';
+import { RememberCouples } from './application/use-cases/remember-couples.ts';
 import { PlayEvent } from './application/use-cases/play-event.ts';
 import { RenamePet } from './application/use-cases/rename-pet.ts';
 import { UpdateProfile } from './application/use-cases/update-profile.ts';
@@ -73,7 +75,7 @@ export function createApp(store: Store, { client, abilities, random, newId }: Su
   const settings = new ServerSettings(guilds);
   const chat = new ChatListener(care, couples);
   const news = new News(new Happen(households, guilds, random), kit, random);
-  const pages = new Pages(kit, households, couples, manage, daily, store, abilities);
+  const pages = new Pages(kit, households, couples, manage, daily, new RememberCouples(couples, store), store, abilities);
   const inviter = new Inviter(invite, kit);
   const dev = new DevHandler(new Grant(households), news, abilities, kit);
   const prefix = new PrefixHandler(configure, settings);
@@ -88,7 +90,7 @@ export function createApp(store: Store, { client, abilities, random, newId }: Su
     new CareHandler(care, news, kit), new CoaxHandler(new CoaxPet(households), kit), rename,
     new OpenHandler(), new HomeHandler(households, new ImproveHome(households), kit),
     new WardrobeHandler(households, new DressPet(households), kit), new QuestsHandler(daily, kit),
-    new InviteHandler(invite, inviter, kit), choose, new CoupleHandler(manage, pages, pets, client, kit, random),
+    new InviteHandler(invite, inviter, kit), choose, new CoupleHandler(manage, new ChangeSpecies(households), couples, pages, pets, client, kit, random),
     new PlayHandler(new PlayTogether(households), kit),
     new ProfileHandler(new UpdateProfile(users, mutex), kit),
     setup, prefix, new EventHandler(new PlayEvent(households, random), kit), dev,

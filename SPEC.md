@@ -1,4 +1,4 @@
-# Server Pet Bot: specification (v4.1)
+# Server Pet Bot: specification (v4.2)
 
 Two people raise one virtual pet together. A server can raise one of its own next to them. Pets never die: a neglected one runs away until it is coaxed back.
 
@@ -27,6 +27,12 @@ Later steps are listed in [docs/STATUS.md](docs/STATUS.md).
 - *Anniversaries:* calendar months from the day the pet was born; a pet born on the 31st celebrates on the last day of shorter months. Each brings 100 coins to the fund, each full year 1000, given the next time one of them cares, even if that is late.
 - *Read my mind:* either of them starts a game from the pet or the couple page; it is posted for both and pings the partner. Each secretly picks one of three folk toys (shuttlecock, spinning top, rattan ball), guessing what the other picks. Same toy: 40 coins, 20 XP and 15 happiness. Different: 15 coins, 8 XP and 8 happiness. A game lasts 30 minutes, then the pet needs 2 hours of rest. A pet that sulks or ran away does not play.
 - The couple page shows the streak, who is still missing today, whether the pass is free, the next gift, closeness and the next anniversary. The pet panel shows the streak and level in one line.
+
+**Changing species:** one of them picks another species on the couple page; the other agrees or refuses. On agreement the fund pays 300 coins and the pet becomes the new animal, keeping its name, XP, stage, gate and wardrobe. Either may drop the request. Leaving drops it too.
+
+**Memory garden:** a private page listing the pets of couples a person was in that have ended, newest first, at most 12: name, stage, the partner and the dates, with a picture of them asleep among flowers. Couples that ended while still choosing left no pet and do not appear.
+
+**Couple ranking:** the 10 couples raising a pet with the most closeness, ties broken by the best streak. It shows pet names, species, level, points and best streak, never who the people are, because they may not share a server with the reader. Whoever is in a couple also sees their own place. It is linked from the server leaderboard and the couple page.
 
 **Leaving:** one person is enough. The other one is told in a direct message. The pet sleeps for 7 days; if both vote for it, they go on as before. After that, both are free to start again.
 
@@ -97,10 +103,11 @@ Names are always English; descriptions follow the language of each person. Almos
 | --- | --- | --- |
 | `/pet [member]` | `pet` | The pet of the couple; invites someone when there is none |
 | `/couple invite` | `invite @someone` | An invitation |
-| `/couple status` | `couple` | Bond, fund, activity, playing, leaving (private) |
+| `/couple status` | `couple` | Bond, fund, activity, playing, changing species, leaving (private) |
+| `/couple garden` | `garden` | The memory garden (private) |
 | `/server-pet` | `serverpet` | The pet of the server |
 | `/daily` | `daily` | Check-in and quests (private) |
-| `/leaderboard` | `top` | Top caretakers of the server pet (private) |
+| `/leaderboard` | `top` | Top caretakers of the server pet, and a button to the couple ranking (private) |
 | `/profile` | `profile` | Invitations and reminders on or off (private) |
 | `/setup` | `setup` | Prefix, language, news, server pet (private, Manage Server) |
 | `/help` | `help` | All commands |

@@ -8,11 +8,13 @@ import { ACCENT, petName, type PanelKit, type View } from './kit.ts';
 export function leaderboardPanel(kit: PanelKit, t: Messages, members: readonly Member[]): View {
   const medals = [kit.icon('first'), kit.icon('second'), kit.icon('third')];
   const lines = members.map(({ userId, xp }, i) => `${medals[i] ?? `**${i + 1}.**`} ${userMention(userId)} · ${xp} XP`);
-  return { components: [kit.container(ACCENT.gold, `## ${t.leaderboard.caretakers}`, lines.join('\n') || t.leaderboard.empty)], files: [] };
+  const container = kit.container(ACCENT.gold, `## ${t.leaderboard.caretakers}`, lines.join('\n') || t.leaderboard.empty)
+    .addActionRowComponents(kit.buttons(kit.button('open:couples:server', t.buttons.couples, 'heart')));
+  return { components: [container], files: [] };
 }
 
 const SLASH: Record<keyof Messages['help']['commands'], string | null> = {
-  pet: '/pet', invite: '/couple invite', couple: '/couple status', feed: null, stroke: null, daily: '/daily',
+  pet: '/pet', invite: '/couple invite', couple: '/couple status', garden: '/couple garden', feed: null, stroke: null, daily: '/daily',
   serverpet: '/server-pet', top: '/leaderboard', profile: '/profile', setup: '/setup',
 };
 

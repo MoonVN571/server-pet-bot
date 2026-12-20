@@ -116,6 +116,11 @@ export class Pet {
     return structuredClone(this.data);
   }
 
+  /** Keeps everything else: name, XP, gate and wardrobe. */
+  changeSpecies(species: Species): void {
+    this.data.species = species;
+  }
+
   rename(name: string): void {
     this.data.name = name;
   }

@@ -26,6 +26,7 @@ export const vi: Messages = {
     xpMax: (xp) => `${xp} XP, lớn hết cỡ rồi`,
   },
   buttons: {
+    garden: 'Vườn kỷ niệm', couples: 'Cặp đôi', newSpecies: 'Đổi loài', caretakers: 'Người chăm',
     play: 'Chơi cùng',
     feed: 'Cho ăn', stroke: 'Vuốt ve', coax: 'Dỗ về', help: 'Giúp một tay', open: 'Mở',
     home: 'Cổng làng', wardrobe: 'Tủ đồ', quests: 'Nhiệm vụ', top: 'Xếp hạng', rename: 'Đổi tên', activity: 'Hoạt động', couple: 'Hai đứa mình',
@@ -147,6 +148,31 @@ export const vi: Messages = {
     picked2: 'Bạn chọn rồi, chờ người kia nha.',
     refused: 'Pet không có hứng chơi lúc này. Chăm nó trước đã.',
   },
+  garden: {
+    title: 'Vườn kỷ niệm',
+    intro: 'Những bé pet bạn từng nuôi chung. Chỉ bạn thấy trang này.',
+    empty: 'Vườn còn trống. Pet của các đôi đã kết thúc sẽ ở lại đây.',
+    entry: (pet, stage, partner, from, to) => `**${pet}** · ${stage}\n-# với ${partner} · ${from} đến ${to}`,
+  },
+  ranking: {
+    title: 'Cặp đôi thân nhất',
+    intro: 'Xếp theo độ thân, rồi tới chuỗi dài nhất. Chỉ hiện tên pet.',
+    entry: (pet, level, points, best) => `**${pet}** · ${level} · ${points} · kỷ lục ${best} ngày`,
+    own: (place) => `Đôi của bạn đang đứng thứ ${place}.`,
+    empty: 'Chưa có cặp nào.',
+  },
+  newSpecies: {
+    title: 'Đổi loài',
+    hint: (price) => `Pet giữ nguyên tên, XP, cổng và tủ đồ. Người kia đồng ý thì quỹ chung trả ${price}.`,
+    asked: (who, species) => `${who} muốn đổi pet thành **${species}**.`,
+    sent: 'Đã hỏi người kia.',
+    same: 'Pet đang là loài này rồi.',
+    refused: 'Đã bỏ đề xuất đổi loài.',
+    ownWish: 'Phải chờ người kia đồng ý.',
+    tooPoor: (price) => `Quỹ chung chưa đủ ${price}.`,
+    changed: (pet, species) => `**${pet}** giờ là **${species}**!`,
+    noWish: 'Không có đề xuất nào.',
+  },
   activity: {
     title: 'Hoạt động',
     today: 'Hôm nay',
@@ -176,6 +202,7 @@ export const vi: Messages = {
     milestone: (days) => `nhận quà mốc ${days} ngày liên tiếp`,
     anniversary: (months) => `kỷ niệm ${months} tháng bên nhau`,
     play: (guessed) => (guessed ? 'chơi Đoán ý nhau và đoán trúng' : 'chơi Đoán ý nhau'),
+    species: (species) => `đổi pet thành: ${species}`,
     evolved: (stage) => `giúp pet tiến hóa: ${stage}`,
   },
   profile: {
@@ -208,6 +235,7 @@ export const vi: Messages = {
     intro: 'Hai người nuôi chung một con pet. Gần như mọi thứ đều bấm nút là xong.',
     prefix: (prefix, mention) => `Prefix ở đây: \`${prefix}\`. Bạn cũng có thể gõ ${mention} rồi tới lệnh.`,
     commands: {
+      garden: 'Pet của các đôi đã kết thúc', 
       pet: 'Pet của bạn, hoặc của người khác', invite: 'Mời ai đó nuôi pet chung', couple: 'Hai đứa mình: quỹ chung, hoạt động, rời đôi',
       serverpet: 'Pet của server này', daily: 'Điểm danh và nhiệm vụ', top: 'Top người chăm pet server',
       profile: 'Cài đặt của riêng bạn', setup: 'Cài đặt server', feed: 'Cho pet ăn', stroke: 'Vuốt ve pet',
