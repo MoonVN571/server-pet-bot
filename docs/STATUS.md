@@ -37,9 +37,6 @@ Last updated: 2026-12-17, version 4.2.0
 
 ## Next
 
-| Version | Content |
-| --- | --- |
-
 Nothing is planned yet. Check the open items above before adding more; the owner chose to build 4.1 and 4.2 first, so they are just as unchecked on Discord.
 
 ## Known limits
