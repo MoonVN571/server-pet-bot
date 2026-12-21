@@ -10,7 +10,7 @@ export const vi: Messages = {
     rooster: { egg: 'Quả trứng', baby: 'Gà con', teen: 'Gà giò', adult: 'Gà trống', legend: 'Phượng hoàng' },
   },
   states: {
-    normal: { label: 'Vui vẻ', line: 'Đang chạy lăng xăng trước cổng làng.' },
+    normal: { label: 'Vui vẻ', line: 'Đang chạy lăng xăng quanh nhà.' },
     hungry: { label: 'Đói', line: 'Bụng réo ầm ầm, ai có gì ăn không?' },
     sulking: { label: 'Dỗi', line: 'Quay mặt vào tường, không thèm ăn. Vuốt ve nó trước đã.' },
     asleep: { label: 'Ngủ', line: 'Suỵt... nói nhỏ thôi.' },
@@ -30,7 +30,7 @@ export const vi: Messages = {
     garden: 'Vườn kỷ niệm', couples: 'Cặp đôi', newSpecies: 'Đổi loài', caretakers: 'Người chăm',
     play: 'Chơi cùng',
     feed: 'Cho ăn', stroke: 'Vuốt ve', coax: 'Dỗ về', help: 'Giúp một tay', open: 'Mở',
-    home: 'Cổng làng', wardrobe: 'Tủ đồ', quests: 'Nhiệm vụ', top: 'Xếp hạng', rename: 'Đổi tên', activity: 'Hoạt động', couple: 'Hai đứa mình',
+    home: 'Nhà', wardrobe: 'Tủ đồ', quests: 'Nhiệm vụ', top: 'Xếp hạng', rename: 'Đổi tên', activity: 'Hoạt động', couple: 'Hai đứa mình',
     checkIn: 'Điểm danh', claim: 'Nhận thưởng', putOn: 'Mặc vào', takeOff: 'Cởi ra', agree: 'Đồng ý', refuse: 'Không mua', takeBack: 'Thôi không mua',
     accept: 'Đồng ý', decline: 'Từ chối', cancel: 'Hủy', adoptServer: 'Nhận pet cho server',
   },
@@ -164,7 +164,7 @@ export const vi: Messages = {
   },
   newSpecies: {
     title: 'Đổi loài',
-    hint: (price) => `Pet giữ nguyên tên, XP, cổng và tủ đồ. Người kia đồng ý thì quỹ chung trả ${price}.`,
+    hint: (price) => `Pet giữ nguyên tên, XP, nhà và tủ đồ. Người kia đồng ý thì quỹ chung trả ${price}.`,
     asked: (who, species) => `${who} muốn đổi pet thành **${species}**.`,
     sent: 'Đã hỏi người kia.',
     same: 'Pet đang là loài này rồi.',
@@ -266,7 +266,7 @@ export const vi: Messages = {
     inviteUsage: (example) => `Nhắc tên người muốn mời, ví dụ \`${example}\`.`,
   },
   home: {
-    title: (pet) => `Cổng làng của ${pet}`,
+    title: (pet) => `Nhà của ${pet}`,
     parts: {
       roof: { name: 'Mái', perk: 'mỗi cấp giảm 5% tốc độ tụt vui' },
       pillars: { name: 'Cột', perk: 'mỗi cấp giảm 5% tốc độ đói' },
@@ -282,7 +282,7 @@ export const vi: Messages = {
     leveledUp: (user, part, level) => `${user} góp nốt phần còn lại: **${part}** lên cấp ${level}!`,
     maxLevel: 'Chỗ này lên cấp cao nhất rồi.',
     noCoins: 'Không đủ xu. Chăm pet và làm nhiệm vụ để kiếm thêm nhé.',
-    serverHint: 'Cả server cùng góp xây một cái cổng, mỗi người góp từ ví của mình.',
+    serverHint: 'Cả server cùng góp xây một ngôi nhà, mỗi người góp từ ví của mình.',
     coupleHint: 'Trừ vào quỹ chung của hai bạn.',
   },
   wardrobe: {
@@ -316,7 +316,7 @@ export const vi: Messages = {
   },
   quests: {
     title: 'Nhiệm vụ hôm nay',
-    names: { feed: 'Cho pet ăn', stroke: 'Vuốt ve pet', chat: 'Chat, mỗi phút tính một lần', contribute: 'Góp xu xây cổng', event: 'Giúp một sự kiện' },
+    names: { feed: 'Cho pet ăn', stroke: 'Vuốt ve pet', chat: 'Chat, mỗi phút tính một lần', contribute: 'Góp xu xây nhà', event: 'Giúp một sự kiện' },
     goesTo: { couple: 'Xu vào quỹ chung của hai bạn', server: 'Xu vào ví của bạn ở server này' },
     streak: (days) => `Điểm danh liên tục: ${days} ngày`,
     bonus: (reward) => `Xong cả ba được thêm ${reward}.`,
@@ -326,7 +326,7 @@ export const vi: Messages = {
   },
   leaderboard: { caretakers: 'Top người chăm pet server', empty: 'Chưa có ai. Làm người đầu tiên đi!' },
   events: {
-    lionDance: { title: 'Múa lân!', text: (pet) => `Đoàn lân ghé cổng nhà **${pet}**. Ra cổ vũ, gõ trống cùng đi!` },
+    lionDance: { title: 'Múa lân!', text: (pet) => `Đoàn lân ghé nhà **${pet}**. Ra cổ vũ, gõ trống cùng đi!` },
     brokenVase: { title: 'Xoảng!', text: (pet) => `**${pet}** làm vỡ bình hoa rồi đứng im giả làm tượng. Dọn giúp nó với!` },
     lostCoin: { title: 'Lấp lánh!', text: (pet) => `**${pet}** nhặt được đồng xu, đòi mua bánh mà với không tới quầy.` },
     angryCat: { title: 'Mèo rượt!', text: (pet) => `Con mèo đầu hẻm đang rượt **${pet}** chạy ba vòng xóm. Cứu nó!` },
@@ -366,7 +366,7 @@ export const vi: Messages = {
     title: 'Công cụ dev',
     target: (pet) => `Thay đổi áp dụng ngay cho **${pet}**.`,
     items: 'Đủ bộ đồ',
-    gate: 'Cổng +1 cấp',
+    gate: 'Nhà +1 cấp',
     fill: 'Làm đầy',
     starve: 'Cho bỏ nhà đi',
     cooldowns: 'Xóa cooldown',

@@ -2,7 +2,7 @@ import type { PetState } from '../../domain/pet.ts';
 import type { Species } from '../../domain/species.ts';
 import type { StageId } from '../../domain/stage.ts';
 import type { Outfit } from '../../domain/wardrobe.ts';
-import { at, box, COLORS as C, ellipse, poly, shape, spiral, type Ctx, type Path } from './brush.ts';
+import { at, box, COLORS as C, ellipse, poly, shape, spiral, withVolume, type Ctx, type Path } from './brush.ts';
 import { drawWorn } from './items.ts';
 import { SPECIES_ART } from './species.ts';
 
@@ -20,9 +20,11 @@ const SCALE: Record<Grown, number> = { baby: 0.8, teen: 0.92, adult: 1, legend: 
  * (0, -20) and the neck at y = 20, so every item fits every animal.
  */
 export function drawCreature(ctx: Ctx, species: Species, stage: StageId, mood: Mood, outfit: Readonly<Outfit> = {}, blink = false): void {
-  if (stage === 'egg') return drawSeed(ctx, species, mood, outfit, blink);
-  const scale = SCALE[stage];
-  at(ctx, 0, (1 - scale) * 60, scale, () => drawAnimal(ctx, species, stage, mood, outfit, blink));
+  withVolume(() => {
+    if (stage === 'egg') return drawSeed(ctx, species, mood, outfit, blink);
+    const scale = SCALE[stage];
+    at(ctx, 0, (1 - scale) * 60, scale, () => drawAnimal(ctx, species, stage, mood, outfit, blink));
+  });
 }
 
 /** The first stage is a small thing with a face: a pebble, a ball of yarn, a drop of water... */
@@ -113,11 +115,11 @@ function drawEyes(ctx: Ctx, y: number, s: number, mood: Mood, blink: boolean): v
       carve(ctx, (c) => { c.moveTo(x - 10 * s, y); c.quadraticCurveTo(x, y + 10 * s, x + 10 * s, y); }, 5);
       continue;
     }
-    shape(ctx, ellipse(x, y, 12 * s, 13 * s), { fill: C.white, width: 4.5 });
+    shape(ctx, ellipse(x, y, 12 * s, 13 * s), { fill: C.white, width: 4.5, flat: true });
     // Hungry eyes look down at the bowl, sulking ones look away.
     const [lookX, lookY] = mood === 'hungry' ? [side * -1, 5] : mood === 'sulking' ? [-5, 1] : [side * -2, 1];
-    shape(ctx, ellipse(x + lookX * s, y + lookY * s, 6 * s, 7.5 * s), { fill: C.ink, stroke: null });
-    shape(ctx, ellipse(x + (lookX - 2) * s, y + (lookY - 3) * s, 2.2 * s), { fill: C.white, stroke: null });
+    shape(ctx, ellipse(x + lookX * s, y + lookY * s, 6 * s, 7.5 * s), { fill: C.ink, stroke: null, flat: true });
+    shape(ctx, ellipse(x + (lookX - 2) * s, y + (lookY - 3) * s, 2.2 * s), { fill: C.white, stroke: null, flat: true });
     const [outer, inner] = mood === 'sulking' ? [-20, -8] : mood === 'hungry' ? [-12, -21] : [-14, -17];
     carve(ctx, (c) => {
       c.moveTo(x + side * 14 * s, y + outer * s);

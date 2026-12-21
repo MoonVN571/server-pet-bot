@@ -1,4 +1,4 @@
-# Server Pet Bot: specification (v4.3)
+# Server Pet Bot: specification (v4.4)
 
 Two people raise one virtual pet together. A server can raise one of its own next to them. Pets never die: a neglected one runs away until it is coaxed back.
 
@@ -28,7 +28,7 @@ Later steps are listed in [docs/STATUS.md](docs/STATUS.md).
 - *Read my mind:* either of them starts a game from the pet or the couple page; it is posted for both and pings the partner. Each secretly picks one of three folk toys (shuttlecock, spinning top, rattan ball), guessing what the other picks. Same toy: 40 coins, 20 XP and 15 happiness. Different: 15 coins, 8 XP and 8 happiness. A game lasts 30 minutes, then the pet needs 2 hours of rest. A pet that sulks or ran away does not play.
 - The couple page shows the streak, who is still missing today, whether the pass is free, the next gift, closeness and the next anniversary. The pet panel shows the streak and level in one line.
 
-**Changing species:** one of them picks another species on the couple page; the other agrees or refuses. On agreement the fund pays 300 coins and the pet becomes the new animal, keeping its name, XP, stage, gate and wardrobe. Either may drop the request. Leaving drops it too.
+**Changing species:** one of them picks another species on the couple page; the other agrees or refuses. On agreement the fund pays 300 coins and the pet becomes the new animal, keeping its name, XP, stage, home and wardrobe; the home changes with the species. Either may drop the request. Leaving drops it too.
 
 **Memory garden:** a private page listing the pets of couples a person was in that have ended, newest first, at most 12: name, stage, the partner and the dates, with a picture of them asleep among flowers. Couples that ended while still choosing left no pet and do not appear.
 
@@ -65,7 +65,7 @@ There is no pet channel and no background job. When someone uses a pet and 2-4 h
 
 An event lasts 5 minutes and needs 1-3 different helpers, never more than can coax the pet back. Winning brings its reward, 15 coins per helper and a 15% chance of an item. A missed event costs 10 happiness.
 
-## Coins, gate and wardrobe
+## Coins, home and wardrobe
 
 Couples have one shared fund. For the server pet, each member has a purse per server. Coins have no real value and cannot be traded.
 
@@ -141,4 +141,16 @@ English and Vietnamese. Public messages use the language chosen in `/setup`, or 
 
 Folk woodblock print: thick ink lines, flat colors slightly off the lines, speckled paper, carved spirals. All pictures and emojis are drawn in code and hold no text.
 
-The pet panel shows a looping GIF: the pet breathes and blinks, shivers when hungry, sulks under a raincloud, snores, or leaves a trail when it ran away. Feeding and petting play their own scene. The gate and wardrobe pages show still pictures.
+The pet panel shows a looping GIF: the pet breathes and blinks, shivers when hungry, sulks under a raincloud, snores, or leaves a trail when it ran away. Feeding and petting play their own scene. The home and wardrobe pages show still pictures.
+
+Every pet lives where its animal would, and the five upgrades show differently in each home:
+
+| Species | Home | Roof | Pillars | Yard |
+| --- | --- | --- | --- | --- |
+| Cat | A corner of a room, with a throne cushion at the top level | Window, curtains, arch | Scratching post to cat tree | Floor, rug, cushion and plants |
+| Dog | A kennel in a yard | Kennel roof | Bamboo fence to brick wall | Grass, stones, flowers, a bone |
+| Buffalo | A byre before the rice fields | Thatch to tiles | Bamboo to carved posts | Earth, straw, haystack, trough |
+| Rooster | A coop of woven bamboo | Thatch to tiles | Lattice fence | Earth, grain, a nest with eggs |
+| Carp | A water pavilion on a lotus pond | Thatch to tiles | Bamboo to carved posts | Water, lily pads, lotus, stone edge |
+
+Lanterns hang from the roof, or as a lamp and string lights in the cat's room. The carp's bowl floats on a lotus pad. Pets and what they wear are shaded with light from the upper left and cast a soft shadow.

@@ -36,3 +36,5 @@
 | 2026-12-21 | 4.3: Tết and bầu cua, chosen by the owner | Tết 2027 is on 6 February, so the season is close |
 | 2026-12-21 | Tết dates are a list, not a lunar calendar | Six dates are simpler and easy to check; the list ends in 2032 |
 | 2026-12-21 | Bầu cua: 20 rolls per person a day, every roll in the activity | The fund is shared, so the partner must be able to see it, and it cannot vanish in one sitting |
+| 2026-12-21 | One home per species instead of the village gate | The owner wanted it more real: a cat lives in a room, the others in a byre, coop, yard or pond |
+| 2026-12-21 | Shade fills from the inside instead of drawing new art | Gives depth to every pet and item at once and keeps the folk print look |

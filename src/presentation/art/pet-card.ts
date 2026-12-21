@@ -73,12 +73,9 @@ export function renderPetGif(card: CardData, reaction?: Reaction): Buffer {
 }
 
 function drawScenery(ctx: Ctx, card: CardData): void {
-  ctx.fillStyle = card.night ? C.dusk : C.paper;
-  ctx.fillRect(0, 0, WIDTH, HEIGHT);
-  shape(ctx, ellipse(214, 172, 140), { fill: card.night ? C.paper : C.paperDeep, stroke: null }); // the sun or the moon
-  drawHome(ctx, card.home, card.night);
+  drawHome(ctx, card.species, card.home, card.night);
   if (card.tet) drawMaiBranch(ctx);
-  drawBowl(ctx, card.home.bowl, card.state !== 'hungry' && card.state !== 'ranAway');
+  drawBowl(ctx, card.home.bowl, card.state !== 'hungry' && card.state !== 'ranAway', card.species);
 }
 
 function drawMaiBranch(ctx: Ctx): void {
@@ -101,6 +98,8 @@ function drawActor(ctx: Ctx, card: CardData, tick: number, reaction?: Reaction):
   const hop = reaction ? Math.abs(Math.sin((tick / FRAMES) * Math.PI * 4)) * 9 : 0;
   const shiver = state === 'hungry' && !reaction ? (tick % 2) * 2.5 : 0;
   const breath = wave * (state === 'asleep' ? 0.028 : 0.016);
+  // A soft shadow on the ground, smaller while the pet hops.
+  shape(ctx, ellipse(214, 320, 92 - hop * 2, 13 - hop * 0.4), { fill: 'rgba(42,27,24,.22)', stroke: null });
   ctx.save();
   // Breathing grows upwards from the ground.
   ctx.translate(211 + shiver, 318 - hop);

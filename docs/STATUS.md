@@ -2,7 +2,7 @@
 
 The place to see what exists, what was checked and what comes next. Update it with every change.
 
-Last updated: 2026-12-17, version 4.3.0
+Last updated: 2026-12-17, version 4.4.0
 
 ## Features
 
@@ -52,8 +52,10 @@ Before 2032: add the next Tết dates to `domain/season.ts`. Nothing else is pla
 
 | Version | Change |
 | --- | --- |
+| 4.4.0 | Homes per species instead of one gate, shaded pets, gate renamed home |
 | 4.3.0 | Tết and bầu cua. Tết dates are listed up to 2032 |
-| 4.2.0 | Tết season (countdown, mai branch, red envelopes, 3 seasonal items, lion dance) and bầu cua with 20 rolls a day | Done | Yes |
+| 4.2.0 | A home for each species (room, yard, byre, coop, pond) and shaded pets | Done | Yes |
+| Tết season (countdown, mai branch, red envelopes, 3 seasonal items, lion dance) and bầu cua with 20 rolls a day | Done | Yes |
 | Changing species, memory garden, couple ranking. New index on couples for the ranking |
 | 4.1.0 | Bond: streaks, gifts, closeness, anniversaries, Read my mind. Couples from before keep working with a fresh bond |
 | 4.0.2 | 24 more items; new kinds: back, held and effects |

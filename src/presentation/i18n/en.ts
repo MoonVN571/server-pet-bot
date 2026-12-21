@@ -11,7 +11,7 @@ export const en = {
     rooster: { egg: 'Egg', baby: 'Chick', teen: 'Young Rooster', adult: 'Rooster', legend: 'Phoenix' },
   },
   states: {
-    normal: { label: 'Happy', line: 'Zooming around the village gate.' },
+    normal: { label: 'Happy', line: 'Zooming around the house.' },
     hungry: { label: 'Hungry', line: 'Its tummy is rumbling. Got any food?' },
     sulking: { label: 'Sulking', line: 'Facing the wall and refusing food. Pet it first.' },
     asleep: { label: 'Asleep', line: 'Shh... keep it down.' },
@@ -31,7 +31,7 @@ export const en = {
     garden: 'Memory garden', couples: 'Couples', newSpecies: 'Change species', caretakers: 'Caretakers',
     play: 'Play',
     feed: 'Feed', stroke: 'Pet', coax: 'Coax back', help: 'Help out', open: 'Open',
-    home: 'Gate', wardrobe: 'Wardrobe', quests: 'Quests', top: 'Ranking', rename: 'Rename', activity: 'Activity', couple: 'Us two',
+    home: 'Home', wardrobe: 'Wardrobe', quests: 'Quests', top: 'Ranking', rename: 'Rename', activity: 'Activity', couple: 'Us two',
     checkIn: 'Check in', claim: 'Collect', putOn: 'Put on', takeOff: 'Take off', agree: 'Agree', refuse: 'Refuse', takeBack: 'Take back',
     accept: 'Accept', decline: 'Decline', cancel: 'Cancel', adoptServer: 'Adopt the server pet',
   },
@@ -165,7 +165,7 @@ export const en = {
   },
   newSpecies: {
     title: 'Change species',
-    hint: (price: string) => `The pet keeps its name, XP, gate and wardrobe. Once the other one agrees, the fund pays ${price}.`,
+    hint: (price: string) => `The pet keeps its name, XP, home and wardrobe. Once the other one agrees, the fund pays ${price}.`,
     asked: (who: string, species: string) => `${who} wants the pet to become a **${species}**.`,
     sent: 'Asked the other one.',
     same: 'The pet already is one.',
@@ -267,7 +267,7 @@ export const en = {
     inviteUsage: (example: string) => `Mention the person to invite, for example \`${example}\`.`,
   },
   home: {
-    title: (pet: string) => `The gate of ${pet}`,
+    title: (pet: string) => `The home of ${pet}`,
     parts: {
       roof: { name: 'Roof', perk: 'happiness drops 5% slower per level' },
       pillars: { name: 'Pillars', perk: 'fullness drops 5% slower per level' },
@@ -283,7 +283,7 @@ export const en = {
     leveledUp: (user: string, part: string, level: number) => `${user} finished the work: **${part}** is now level ${level}!`,
     maxLevel: 'This part is already at its highest level.',
     noCoins: 'Not enough coins. Care for the pet and do quests to earn some.',
-    serverHint: 'Everyone in the server pays into the same gate, from their own purse.',
+    serverHint: 'Everyone in the server pays into the same home, from their own purse.',
     coupleHint: 'Paid from your shared fund.',
   },
   wardrobe: {
@@ -317,7 +317,7 @@ export const en = {
   },
   quests: {
     title: 'Daily quests',
-    names: { feed: 'Feed a pet', stroke: 'Pet a pet', chat: 'Chat, once a minute', contribute: 'Give coins to a gate', event: 'Help in an event' },
+    names: { feed: 'Feed a pet', stroke: 'Pet a pet', chat: 'Chat, once a minute', contribute: 'Give coins to a home', event: 'Help in an event' },
     goesTo: { couple: 'Coins go to your shared fund', server: 'Coins go to your purse in this server' },
     streak: (days: number) => `Check-in streak: ${days} ${days === 1 ? 'day' : 'days'}`,
     bonus: (reward: string) => `Finish all three for ${reward} more.`,
@@ -327,7 +327,7 @@ export const en = {
   },
   leaderboard: { caretakers: 'Top caretakers of the server pet', empty: 'Nobody here yet. Be the first!' },
   events: {
-    lionDance: { title: 'Lion dance!', text: (pet: string) => `A lion dance troupe stops by **${pet}**'s gate. Cheer and drum along!` },
+    lionDance: { title: 'Lion dance!', text: (pet: string) => `A lion dance troupe stops by **${pet}**'s home. Cheer and drum along!` },
     brokenVase: { title: 'Crash!', text: (pet: string) => `**${pet}** broke a vase and is pretending to be a statue. Help clean up!` },
     lostCoin: { title: 'Shiny!', text: (pet: string) => `**${pet}** found a coin and wants to buy snacks, but cannot reach the counter.` },
     angryCat: { title: 'Cat alert!', text: (pet: string) => `The alley cat is chasing **${pet}** three laps around the block. Save it!` },
@@ -367,7 +367,7 @@ export const en = {
     title: 'Developer tools',
     target: (pet: string) => `Changes apply to **${pet}** at once.`,
     items: 'All items',
-    gate: 'Gate +1 level',
+    gate: 'Home +1 level',
     fill: 'Fill up',
     starve: 'Make it leave',
     cooldowns: 'Reset cooldowns',

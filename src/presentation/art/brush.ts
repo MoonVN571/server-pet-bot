@@ -18,9 +18,44 @@ export interface Style {
   width?: number;
   /** How far the color plate sits from the ink lines, like a print that was not aligned. */
   shift?: number;
+  /** Keeps a shape flat when volume is on, for eyes and other small shiny parts. */
+  flat?: boolean;
 }
 
-export function shape(ctx: Ctx, path: Path, { fill, stroke = COLORS.ink, width = 5, shift = 0 }: Style): void {
+let rounded = 0;
+
+/** Draws with light from the upper left, so every colored shape looks round instead of flat. */
+export function withVolume(draw: () => void): void {
+  rounded++;
+  try { draw(); } finally { rounded--; }
+}
+
+/**
+ * Shades the inside of a shape without knowing its size: a frame around the shape casts its shadow inwards,
+ * dark on the lower right and light on the upper left. Shadows ignore the transform, so they are scaled by hand.
+ */
+function shade(ctx: Ctx, path: Path): void {
+  const m = ctx.getTransform();
+  const k = Math.hypot(m.a, m.b);
+  ctx.save();
+  ctx.beginPath();
+  path(ctx);
+  ctx.clip();
+  for (const [color, dx, dy, blur] of [['rgba(42,27,24,.32)', -5, -7, 12], ['rgba(255,250,235,.5)', 3.5, 4.5, 7]] as const) {
+    ctx.shadowColor = color;
+    ctx.shadowBlur = blur * k;
+    ctx.shadowOffsetX = dx * k;
+    ctx.shadowOffsetY = dy * k;
+    ctx.beginPath();
+    ctx.rect(-4000, -4000, 8000, 8000);
+    path(ctx);
+    ctx.fillStyle = '#000';
+    ctx.fill('evenodd');
+  }
+  ctx.restore();
+}
+
+export function shape(ctx: Ctx, path: Path, { fill, stroke = COLORS.ink, width = 5, shift = 0, flat = false }: Style): void {
   if (fill) {
     ctx.save();
     ctx.translate(shift, shift * 0.8);
@@ -28,6 +63,7 @@ export function shape(ctx: Ctx, path: Path, { fill, stroke = COLORS.ink, width =
     path(ctx);
     ctx.fillStyle = fill;
     ctx.fill();
+    if (rounded > 0 && !flat) shade(ctx, path);
     ctx.restore();
   }
   if (stroke) {
