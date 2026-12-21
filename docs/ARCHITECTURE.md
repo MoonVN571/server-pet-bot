@@ -18,6 +18,7 @@ Dependencies only point towards `domain`. `test/architecture.test.ts` enforces i
 | --- | --- |
 | How does a pet get hungry, evolve or run away? | `domain/pet.ts` |
 | What can two people do with their couple? | `domain/couple.ts` |
+| Tết and bầu cua? | Rules in `domain/season.ts` and `domain/dice.ts`, use cases `celebrate-tet.ts` and `roll-dice.ts`, buttons in `components/seasonal.ts` |
 | Changing species, the garden and the couple ranking? | `use-cases/change-species.ts`, `use-cases/remember-couples.ts`, panels in `panels/memory-panels.ts` |
 | Streaks, closeness, anniversaries, games? | `domain/bond.ts`, kept inside the couple; rewards are given in `CoupleHousehold.bondAfterCare` and `use-cases/play-together.ts` |
 | Who is a person across servers? | `domain/user.ts` (couple cooldowns, quests, preferences) |

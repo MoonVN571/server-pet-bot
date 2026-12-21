@@ -6,7 +6,7 @@ import { ICON_IDS, renderIcon, type IconId } from './art/icons.ts';
 const FALLBACK: Record<IconId, string> = {
   dog: '🐶', cat: '🐱', buffalo: '🐃', carp: '🐟', rooster: '🐓',
   normal: '😊', hungry: '🤤', sulking: '😤', asleep: '😴', ranAway: '🧳',
-  bowl: '🍚', streak: '🔥', gift: '🎁', shuttlecock: '🏸', spinningTop: '🪀', rattanBall: '⚽', hand: '🤚', heart: '❤️', xp: '🔔',
+  bowl: '🍚', deer: '🦌', gourd: '🍐', crab: '🦀', shrimp: '🦐', lionDance: '🦁', aoDai: '👘', redEnvelope: '🧧', banhChung: '🟩', streak: '🔥', gift: '🎁', shuttlecock: '🏸', spinningTop: '🪀', rattanBall: '⚽', hand: '🤚', heart: '❤️', xp: '🔔',
   gate: '⛩️', wardrobe: '👕', quests: '📜', rename: '🖌️',
   conicalHat: '👒', lotusCrown: '🪷', sunglasses: '🕶️', checkScarf: '🧣', bowTie: '🎀', brocadeVest: '🦺',
   partyHat: '🥳', beanie: '🧢', helmet: '⛑️', turban: '👳', royalCrown: '👑', eyePatch: '🏴‍☠️', roundGlasses: '👓', heartGlasses: '😍',

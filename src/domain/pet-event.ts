@@ -8,10 +8,13 @@ export const PET_EVENTS = {
   angryCat: { helpers: 3, reward: { fullness: 0, happiness: 25, xp: 25 } },
   suddenRain: { helpers: 2, reward: { fullness: 5, happiness: 15, xp: 15 } },
   foodTruck: { helpers: 2, reward: { fullness: 30, happiness: 5, xp: 10 } },
-} as const satisfies Record<string, { helpers: number; reward: Effect }>;
+  lionDance: { helpers: 3, reward: { fullness: 10, happiness: 30, xp: 30 }, season: 'tet' },
+} as const satisfies Record<string, { helpers: number; reward: Effect; season?: 'tet' }>;
 
 export type PetEventId = keyof typeof PET_EVENTS;
 export const PET_EVENT_IDS = Object.keys(PET_EVENTS) as PetEventId[];
+/** Seasonal events happen only in their season, and then half of the time. */
+export const eventsFor = (tet: boolean): PetEventId[] => PET_EVENT_IDS.filter((id) => !('season' in PET_EVENTS[id]) || tet);
 
 export const EVENT_DURATION = 5 * MINUTE;
 export const EVENT_HELPER_XP = 5;

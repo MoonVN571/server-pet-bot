@@ -1,3 +1,4 @@
+import { isTet } from '../../domain/season.ts';
 import {
   ActionRowBuilder, AttachmentBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, escapeMarkdown, MediaGalleryBuilder,
   MediaGalleryItemBuilder, SeparatorBuilder, StringSelectMenuBuilder, TextDisplayBuilder, time, TimestampStyles,
@@ -93,6 +94,7 @@ export class PanelKit {
       stage: pet.stage.id,
       state: pet.state,
       night: isAsleepAt(now),
+      tet: isTet(now),
       fullness: pet.fullness,
       happiness: pet.happiness,
       progress: next ? (pet.xp - pet.stage.xp) / (next.xp - pet.stage.xp) : 1,

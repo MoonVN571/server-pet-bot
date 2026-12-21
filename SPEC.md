@@ -1,4 +1,4 @@
-# Server Pet Bot: specification (v4.2)
+# Server Pet Bot: specification (v4.3)
 
 Two people raise one virtual pet together. A server can raise one of its own next to them. Pets never die: a neglected one runs away until it is coaxed back.
 
@@ -95,6 +95,19 @@ In its first form a pet has no neck or body, so those two kinds show once it gro
 
 **Daily:** checking in brings 30 coins, plus 5 per day in a row up to 60. Three quests a day bring 20-30 each, and 30 more for all three. Coins go to the couple's fund, or to the purse of people without a couple.
 
+## Tết
+
+The season runs from the Kitchen Gods' day, 7 days before the lunar new year, to the 7th day of the year, by the calendar in Vietnam. The dates of Tết are listed in `domain/season.ts` up to 2032.
+
+- Before the new year the pet panel counts the days down; from the first day it wishes a happy new year. The pet picture gets a branch of mai blossoms.
+- On the 1st, 2nd and 3rd day each person can open one red envelope a day per pet. It holds 20 coins (40%), 50 (30%), 100 (20%), 200 (8%) or 888 (2%), paid into the pet's coins (the fund in a couple, the member's coins for the server pet).
+- Three Tết items are sold only in the season: áo dài 400 (clothes), red envelope 150 and bánh chưng 200 (in the paw). Bought ones stay forever. Events never drop them.
+- The lion dance is an event of the season only: 3 helpers, +10 fullness, +30 happiness, +30 XP. In the season it is half of all events.
+
+## Bầu cua
+
+Played with the pet's coins from a private page (the **Bầu cua** button on the pet panel, or `.baucua`). Bets are 10, 50 or 100. Three dice with deer, gourd, rooster, fish, crab and shrimp are rolled: each die showing the chosen picture wins the bet, none loses it. Each person has 20 rolls a day per pet. In a couple the coins are the shared fund, so every roll is written in the activity.
+
 ## Commands
 
 Names are always English; descriptions follow the language of each person. Almost everything else is a button, menu or form.
@@ -107,6 +120,7 @@ Names are always English; descriptions follow the language of each person. Almos
 | `/couple garden` | `garden` | The memory garden (private) |
 | `/server-pet` | `serverpet` | The pet of the server |
 | `/daily` | `daily` | Check-in and quests (private) |
+| none | `dice`, `baucua` | Bầu cua (private) |
 | `/leaderboard` | `top` | Top caretakers of the server pet, and a button to the couple ranking (private) |
 | `/profile` | `profile` | Invitations and reminders on or off (private) |
 | `/setup` | `setup` | Prefix, language, news, server pet (private, Manage Server) |

@@ -188,6 +188,51 @@ const ICONS = {
     for (const [x, y, r] of holes) shape(ctx, poly(Array.from({ length: 5 }, (_, k) => [x + r * Math.cos(k * 1.257 - 1.57), y + r * Math.sin(k * 1.257 - 1.57)] as const)), { fill: C.paperDeep, width: 4.5 });
   },
 
+  deer: (ctx) => {
+    for (const side of [-1, 1]) {
+      ink(ctx, (c) => { c.moveTo(side * 14, -24); c.quadraticCurveTo(side * 26, -50, side * 22, -64); c.moveTo(side * 21, -44); c.lineTo(side * 40, -54); c.moveTo(side * 24, -56); c.lineTo(side * 8, -64); }, 8);
+      shape(ctx, (c) => { c.moveTo(side * 14, -24); c.quadraticCurveTo(side * 26, -50, side * 22, -64); c.moveTo(side * 21, -44); c.lineTo(side * 40, -54); c.moveTo(side * 24, -56); c.lineTo(side * 8, -64); }, { stroke: C.copper, width: 3.5 });
+      solid(ctx, ellipse(side * 34, -16, 13), C.copper, 6);
+    }
+    solid(ctx, (c) => { c.moveTo(-26, -24); c.bezierCurveTo(-34, 10, -18, 48, 0, 54); c.bezierCurveTo(18, 48, 34, 10, 26, -24); c.quadraticCurveTo(0, -36, -26, -24); c.closePath(); }, C.copper);
+    for (const [x, y] of [[-12, 0], [14, 10], [-2, 22]] as const) shape(ctx, ellipse(x, y, 4), { fill: C.paperDeep, stroke: null });
+    for (const side of [-1, 1]) shape(ctx, ellipse(side * 13, -8, 4.5), { fill: C.ink, stroke: null });
+    shape(ctx, ellipse(0, 42, 7), { fill: C.ink, stroke: null });
+  },
+  gourd: (ctx) => {
+    solid(ctx, (c) => { c.moveTo(0, -40); c.bezierCurveTo(-26, -40, -24, -8, -12, -2); c.bezierCurveTo(-48, 6, -46, 58, 0, 58); c.bezierCurveTo(46, 58, 48, 6, 12, -2); c.bezierCurveTo(24, -8, 26, -40, 0, -40); c.closePath(); }, C.gold);
+    solid(ctx, box(-6, -56, 12, 18, 4), C.copper, 6);
+    solid(ctx, (c) => { c.moveTo(6, -50); c.bezierCurveTo(24, -66, 46, -56, 40, -44); c.bezierCurveTo(28, -40, 16, -42, 6, -50); c.closePath(); }, C.leaf, 6);
+    shape(ctx, (c) => { c.moveTo(-22, 22); c.quadraticCurveTo(-22, 40, -8, 46); }, { stroke: C.paper, width: 5 });
+  },
+  crab: (ctx) => {
+    for (const side of [-1, 1]) {
+      for (const y of [8, 20, 32]) ink(ctx, (c) => { c.moveTo(side * 30, y); c.quadraticCurveTo(side * 50, y - 4, side * 56, y + 10); }, 7);
+      solid(ctx, (c) => { c.moveTo(side * 22, -16); c.quadraticCurveTo(side * 36, -34, side * 34, -44); c.bezierCurveTo(side * 56, -50, side * 62, -30, side * 48, -22); c.lineTo(side * 40, -32); c.quadraticCurveTo(side * 36, -18, side * 26, -8); c.closePath(); }, C.red, 6);
+    }
+    solid(ctx, (c) => { c.moveTo(-40, 8); c.bezierCurveTo(-40, -26, 40, -26, 40, 8); c.bezierCurveTo(40, 36, -40, 36, -40, 8); c.closePath(); }, C.red);
+    for (const side of [-1, 1]) { ink(ctx, poly([[side * 10, -18], [side * 12, -30]], false), 5); solid(ctx, ellipse(side * 12, -32, 5), C.white, 4); }
+    shape(ctx, (c) => { c.moveTo(-18, 4); c.quadraticCurveTo(0, 14, 18, 4); }, { stroke: C.gold, width: 4.5 });
+  },
+  shrimp: (ctx) => {
+    ink(ctx, (c) => { c.moveTo(-24, -34); c.quadraticCurveTo(-10, -62, 30, -58); c.moveTo(-18, -38); c.quadraticCurveTo(10, -50, 44, -40); }, 4.5);
+    solid(ctx, (c) => {
+      c.moveTo(-38, -24); c.bezierCurveTo(-22, -46, 30, -40, 40, -8); c.bezierCurveTo(48, 20, 30, 44, 6, 44); c.lineTo(-6, 58); c.lineTo(-18, 40);
+      c.bezierCurveTo(4, 36, 22, 22, 18, 2); c.bezierCurveTo(14, -16, -14, -18, -38, -24); c.closePath();
+    }, C.copper);
+    for (const [a, b] of [[[6, -30], [10, -14]], [[24, -22], [18, -2]], [[34, 4], [18, 12]], [[30, 26], [14, 24]]] as const) ink(ctx, poly([a, b], false), 4);
+    solid(ctx, ellipse(-22, -28, 5), C.ink, 3);
+  },
+  lionDance: (ctx) => {
+    solid(ctx, (c) => { c.moveTo(-52, -6); c.bezierCurveTo(-54, -54, 54, -54, 52, -6); c.bezierCurveTo(52, 30, 30, 46, 0, 46); c.bezierCurveTo(-30, 46, -52, 30, -52, -6); c.closePath(); }, C.red);
+    solid(ctx, (c) => { c.moveTo(-10, -44); c.lineTo(0, -64); c.lineTo(10, -44); c.closePath(); }, C.gold, 6);
+    solid(ctx, (c) => { c.moveTo(-44, -18); c.quadraticCurveTo(0, -42, 44, -18); c.quadraticCurveTo(0, -28, -44, -18); c.closePath(); }, C.gold, 5);
+    for (const side of [-1, 1]) { solid(ctx, ellipse(side * 20, -4, 12), C.white, 5); shape(ctx, ellipse(side * 20, -3, 5.5), { fill: C.ink, stroke: null }); }
+    solid(ctx, ellipse(0, 16, 11), C.gold, 5);
+    solid(ctx, (c) => { c.moveTo(-30, 30); c.quadraticCurveTo(0, 22, 30, 30); c.quadraticCurveTo(22, 58, 0, 60); c.quadraticCurveTo(-22, 58, -30, 30); c.closePath(); }, C.white, 6);
+    shape(ctx, (c) => { c.moveTo(-14, 36); c.quadraticCurveTo(0, 44, 14, 36); }, { stroke: C.red, width: 5 });
+  },
+
   first: medal(C.gold, C.red),
   second: medal(C.stonePale, C.leaf),
   third: medal(C.copper, C.paperDeep),
@@ -211,6 +256,7 @@ const ITEM_FRAME: Record<ItemId, readonly [x: number, y: number, scale: number]>
   raincoat: [0, 29, 1.05], overalls: [0, 28, 1.25], starShirt: [0, 27, 1.25], brocadeVest: [0, 27, 1.2],
   backpack: [48, 12, 1.5], kite: [-72, -30, 1.02], cape: [0, 28, 0.78], wings: [0, 0, 0.64],
   palmFan: [-68, 16, 1.4], balloon: [-72, -20, 0.92], milkTea: [-56, 18, 1.5], starLantern: [-70, 10, 1.45],
+  aoDai: [0, 34, 0.98], redEnvelope: [-66, 14, 1.6], banhChung: [-68, 24, 1.55],
   hearts: [0, 8, 1.25], blossoms: [2, 8, 1.35], fireflies: [0, 4, 1.4],
 };
 

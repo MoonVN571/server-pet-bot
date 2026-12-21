@@ -1,4 +1,5 @@
-import { PET_EVENT_IDS, type ActiveEvent } from '../../domain/pet-event.ts';
+import { isTet } from '../../domain/season.ts';
+import { eventsFor, type ActiveEvent } from '../../domain/pet-event.ts';
 import type { Actor, Household, Households, HomeRef, Unavailable } from '../households.ts';
 import type { GuildRepository, Random } from '../ports.ts';
 
@@ -35,7 +36,10 @@ export class Happen {
   }
 
   private event(home: Household, now: number): Moment {
-    const id = PET_EVENT_IDS[Math.floor(this.random() * PET_EVENT_IDS.length)]!;
+    const tet = isTet(now);
+    const events = eventsFor(tet);
+    // In the season, the lion dance comes half of the time.
+    const id = tet && this.random() < 0.5 ? 'lionDance' : events[Math.floor(this.random() * events.length)]!;
     return { kind: 'event', home, event: home.pet.startEvent(id, home.coaxersNeeded, now) };
   }
 }

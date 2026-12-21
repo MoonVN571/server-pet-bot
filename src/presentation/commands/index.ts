@@ -97,6 +97,7 @@ export function createCommands({ kit, couples, households, care, news, inviter, 
       names: ['help'],
       run: async (context) => context.show(helpPanel(kit, context.t, await context.prefix(), botId(), abilities.readsMessages)),
     },
+    { slash: null, names: ['dice', 'baucua'], run: async (context) => context.open('dice', await ownRef(context.user.id)) },
     { slash: null, names: ['prefix'], run: (context, { words }) => prefix.change(context, words[0] ?? '') },
     { slash: null, names: ['dev'], run: async (context, { words }) => dev.run(context, words, await ownRef(context.user.id)) },
   ];

@@ -14,7 +14,7 @@ export function leaderboardPanel(kit: PanelKit, t: Messages, members: readonly M
 }
 
 const SLASH: Record<keyof Messages['help']['commands'], string | null> = {
-  pet: '/pet', invite: '/couple invite', couple: '/couple status', garden: '/couple garden', feed: null, stroke: null, daily: '/daily',
+  pet: '/pet', invite: '/couple invite', couple: '/couple status', garden: '/couple garden', dice: null, feed: null, stroke: null, daily: '/daily',
   serverpet: '/server-pet', top: '/leaderboard', profile: '/profile', setup: '/setup',
 };
 

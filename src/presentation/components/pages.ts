@@ -86,7 +86,7 @@ export class WardrobeHandler implements ComponentHandler {
     const { kind, home } = result;
     // After taking an item off, the preview must not put it back on.
     const selected = item && (kind !== 'done' || home.pet.isWearing(item)) ? item : undefined;
-    const notes = { done: undefined, asked: undefined, notOwned: undefined, noCoins: t.home.noCoins, noWish: t.wardrobe.noWish };
+    const notes = { done: undefined, asked: undefined, notOwned: undefined, noCoins: t.home.noCoins, noWish: t.wardrobe.noWish, outOfSeason: t.wardrobe.outOfSeason };
     await redraw(interaction, wardrobePanel(this.kit, t, home, now, { slot: item && ITEMS[item].slot, selected, note: notes[kind] }));
   }
 }

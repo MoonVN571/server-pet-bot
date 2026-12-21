@@ -7,6 +7,7 @@ Raise a pet with someone you like. Invite a person, choose an animal together, a
 ![Five species, from their first form to legend](assets/species-preview.png)
 
 - Two people, one pet, equal rights: shared coins, own cooldowns, and a diary only the two of you see
+- Tết with red envelopes, áo dài and a lion dance, and bầu cua with the pet's coins
 - A memory garden for pets of the past, a ranking of the closest couples, and a new species if you both want one
 - Days in a row caring together, gifts at 7, 30, 100 and 365 days, anniversaries and a guessing game for two
 - Five animals that grow into legends, such as a carp that becomes a dragon

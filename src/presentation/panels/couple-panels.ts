@@ -167,6 +167,8 @@ function describe(t: Messages, { type, count, detail }: Activity, species: keyof
     case 'milestone': return t.activity.milestone(Number(detail));
     case 'anniversary': return t.activity.anniversary(Number(detail));
     case 'species': return t.activity.species(isSpecies(detail) ? t.species[detail] : '');
+    case 'luckyMoney': return t.activity.luckyMoney(Number(detail));
+    case 'dice': return t.activity.dice(Number(detail));
     case 'play': return t.activity.play(detail === 'guessed');
     case 'rename': return `${t.activity.types.rename}: ${escapeMarkdown(detail ?? '')}`;
     default: return t.activity.types[type];

@@ -16,6 +16,8 @@ import { ManageCouple } from './application/use-cases/manage-couple.ts';
 import { PlayTogether } from './application/use-cases/play-together.ts';
 import { ChangeSpecies } from './application/use-cases/change-species.ts';
 import { RememberCouples } from './application/use-cases/remember-couples.ts';
+import { CelebrateTet } from './application/use-cases/celebrate-tet.ts';
+import { RollDice } from './application/use-cases/roll-dice.ts';
 import { PlayEvent } from './application/use-cases/play-event.ts';
 import { RenamePet } from './application/use-cases/rename-pet.ts';
 import { UpdateProfile } from './application/use-cases/update-profile.ts';
@@ -23,6 +25,7 @@ import { ChatListener } from './presentation/chat-listener.ts';
 import { createCommands } from './presentation/commands/index.ts';
 import { ChooseHandler, CoupleHandler, InviteHandler, Inviter, ProfileHandler } from './presentation/components/couple.ts';
 import { PlayHandler } from './presentation/components/play.ts';
+import { DiceHandler, TetHandler } from './presentation/components/seasonal.ts';
 import { DevHandler } from './presentation/components/dev.ts';
 import { HomeHandler, OpenHandler, QuestsHandler, WardrobeHandler } from './presentation/components/pages.ts';
 import { CareHandler, CoaxHandler, RenameHandler } from './presentation/components/pet.ts';
@@ -75,7 +78,8 @@ export function createApp(store: Store, { client, abilities, random, newId }: Su
   const settings = new ServerSettings(guilds);
   const chat = new ChatListener(care, couples);
   const news = new News(new Happen(households, guilds, random), kit, random);
-  const pages = new Pages(kit, households, couples, manage, daily, new RememberCouples(couples, store), store, abilities);
+  const dice = new RollDice(households, random);
+  const pages = new Pages(kit, households, couples, manage, daily, new RememberCouples(couples, store), dice, store, abilities);
   const inviter = new Inviter(invite, kit);
   const dev = new DevHandler(new Grant(households), news, abilities, kit);
   const prefix = new PrefixHandler(configure, settings);
@@ -92,6 +96,8 @@ export function createApp(store: Store, { client, abilities, random, newId }: Su
     new WardrobeHandler(households, new DressPet(households), kit), new QuestsHandler(daily, kit),
     new InviteHandler(invite, inviter, kit), choose, new CoupleHandler(manage, new ChangeSpecies(households), couples, pages, pets, client, kit, random),
     new PlayHandler(new PlayTogether(households), kit),
+    new DiceHandler(households, dice, kit),
+    new TetHandler(new CelebrateTet(households, random), kit),
     new ProfileHandler(new UpdateProfile(users, mutex), kit),
     setup, prefix, new EventHandler(new PlayEvent(households, random), kit), dev,
   ];

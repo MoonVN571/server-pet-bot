@@ -2,6 +2,7 @@ import type { Couples } from '../application/couples.ts';
 import { Household, type HomeRef, type Households } from '../application/households.ts';
 import type { GuildRepository, MemberRepository, PetRepository, UserRepository } from '../application/ports.ts';
 import type { EarnDaily } from '../application/use-cases/earn-daily.ts';
+import type { RollDice } from '../application/use-cases/roll-dice.ts';
 import type { RememberCouples } from '../application/use-cases/remember-couples.ts';
 import type { ManageCouple } from '../application/use-cases/manage-couple.ts';
 import type { Context } from './context.ts';
@@ -9,12 +10,13 @@ import { activityPanel, choosePanel, couplePanel, profilePanel, soloPanel } from
 import { homePanel } from './panels/home-panel.ts';
 import { devPanel, leaderboardPanel } from './panels/info-panels.ts';
 import type { PanelKit, View } from './panels/kit.ts';
+import { dicePanel } from './panels/dice-panel.ts';
 import { gardenPanel, rankingPanel } from './panels/memory-panels.ts';
 import { questsPanel } from './panels/quests-panel.ts';
 import { settingsPanel } from './panels/settings-panel.ts';
 import { wardrobePanel } from './panels/wardrobe-panel.ts';
 
-export const PAGE_IDS = ['home', 'wardrobe', 'quests', 'activity', 'top', 'couples', 'couple', 'garden', 'profile', 'setup', 'dev'] as const;
+export const PAGE_IDS = ['home', 'wardrobe', 'dice', 'quests', 'activity', 'top', 'couples', 'couple', 'garden', 'profile', 'setup', 'dev'] as const;
 export type PageId = (typeof PAGE_IDS)[number];
 export const isPage = (value: string | undefined): value is PageId => PAGE_IDS.includes(value as PageId);
 
@@ -35,6 +37,7 @@ export class Pages {
     private readonly manage: ManageCouple,
     private readonly daily: EarnDaily,
     private readonly memories: RememberCouples,
+    private readonly dice: RollDice,
     private readonly store: { guilds: GuildRepository; members: MemberRepository; pets: PetRepository; users: UserRepository },
     private readonly abilities: Abilities,
   ) {}
@@ -44,11 +47,12 @@ export class Pages {
     const { kit } = this;
     const { t, actor } = context;
     switch (page) {
-      case 'home': case 'wardrobe': case 'dev': {
+      case 'home': case 'wardrobe': case 'dice': case 'dev': {
         if (page === 'dev' && !this.abilities.isDeveloper(actor.userId)) return t.setup.forbidden;
         const home = await this.households.load(ref, actor, now);
         if (!(home instanceof Household)) return t.unavailable[home.kind];
         if (page === 'dev') return devPanel(kit, t, home, await context.prefix(), note);
+        if (page === 'dice') return dicePanel(kit, t, home, this.dice.rollsLeft(home, now), undefined, undefined, note);
         return page === 'home' ? homePanel(kit, t, home, now, undefined, note) : wardrobePanel(kit, t, home, now, { note });
       }
       case 'quests': return questsPanel(kit, t, await this.daily.view(actor, now), now, note);

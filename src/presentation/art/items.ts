@@ -151,6 +151,16 @@ export const ITEM_ART: Record<ItemId, (ctx: Ctx) => void> = {
     print(ctx, star(0, 33, 15), C.gold, 3.5);
   },
 
+  aoDai: (ctx) => {
+    print(ctx, (c) => {
+      c.moveTo(-28, 2); c.bezierCurveTo(-40, 20, -44, 32, -42, 42); c.lineTo(-24, 42); c.lineTo(-20, 70); c.lineTo(20, 70); c.lineTo(24, 42); c.lineTo(42, 42);
+      c.bezierCurveTo(44, 32, 40, 20, 28, 2); c.closePath();
+    }, C.red, 6);
+    print(ctx, box(-20, -2, 40, 11, 4), C.gold, 4.5);
+    shape(ctx, (c) => { c.moveTo(-14, 9); c.quadraticCurveTo(10, 14, 22, 30); }, { stroke: C.gold, width: 4.5 });
+    for (const [x, y] of [[-26, 28], [26, 32], [0, 56]] as const) shape(ctx, spiral(x, y, 6, 1, 1), { stroke: C.gold, width: 3.2 });
+  },
+
   // Back, drawn behind the body
   backpack: (ctx) => {
     print(ctx, box(22, -14, 46, 62, 14), C.leaf, 6);
@@ -209,6 +219,25 @@ export const ITEM_ART: Record<ItemId, (ctx: Ctx) => void> = {
     print(ctx, star(-72, 4, 25), C.red, 5);
     shape(ctx, ellipse(-72, 5, 8), { fill: C.gold, width: 3.5 });
     for (const x of [-78, -66]) shape(ctx, poly([[x, 28], [x, 40]], false), { stroke: C.gold, width: 4 });
+  },
+
+  redEnvelope: (ctx) => {
+    shape(ctx, poly([[-46, 46], [-58, 30]], false), { width: 9 });
+    at(ctx, -66, 14, 1, () => {
+      print(ctx, box(-17, -26, 34, 50, 4), C.red, 5.5);
+      shape(ctx, (c) => { c.moveTo(-17, -12); c.lineTo(0, 0); c.lineTo(17, -12); }, { stroke: C.gold, width: 3.5 });
+      print(ctx, ellipse(0, 4, 8), C.gold, 3.5);
+      shape(ctx, box(-12, 12, 24, 6, 2), { fill: C.gold, stroke: null });
+    }, -0.25);
+  },
+  banhChung: (ctx) => {
+    shape(ctx, poly([[-46, 50], [-56, 38]], false), { width: 9 });
+    at(ctx, -68, 24, 1, () => {
+      print(ctx, box(-24, -22, 48, 44, 4), C.leaf, 6);
+      for (const x of [-9, 9]) shape(ctx, poly([[x, -22], [x, 22]], false), { stroke: C.paperDeep, width: 5 });
+      for (const y of [-8, 8]) shape(ctx, poly([[-24, y], [24, y]], false), { stroke: C.paperDeep, width: 5 });
+      shape(ctx, (c) => { c.moveTo(-9, -22); c.quadraticCurveTo(-4, -34, 4, -30); }, { stroke: C.paperDeep, width: 4 });
+    }, 0.12);
   },
 
   // Auras move around the pet; these are their emblems

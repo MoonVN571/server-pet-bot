@@ -54,3 +54,6 @@ writeFileSync('assets/pet-feed.gif', renderPetGif({ ...cards[6]!, night: false }
 writeFileSync('assets/pet-dressed.gif', renderPetGif({
   ...cards[4]!, species: 'cat', stage: 'adult', outfit: { head: 'royalCrown', eyes: 'heartGlasses', neck: 'pearlNecklace', back: 'wings', held: 'milkTea', aura: 'blossoms' },
 }));
+writeFileSync('assets/pet-tet.png', renderPetCard({
+  ...cards[4]!, species: 'dog', stage: 'adult', tet: true, outfit: { body: 'aoDai', held: 'redEnvelope' },
+}));

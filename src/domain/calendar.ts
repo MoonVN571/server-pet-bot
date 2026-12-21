@@ -2,7 +2,7 @@ export const MINUTE = 60_000;
 export const HOUR = 60 * MINUTE;
 export const DAY = 24 * HOUR;
 
-const VIETNAM_OFFSET = 7 * HOUR; // Asia/Ho_Chi_Minh has no daylight saving time
+export const VIETNAM_OFFSET = 7 * HOUR; // Asia/Ho_Chi_Minh has no daylight saving time
 const WAKE_HOUR = 6;
 
 const timeOfDay = (t: number) => (t + VIETNAM_OFFSET) % DAY;

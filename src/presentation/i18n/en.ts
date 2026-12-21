@@ -27,6 +27,7 @@ export const en = {
     xpMax: (xp: number) => `${xp} XP, fully grown`,
   },
   buttons: {
+    dice: 'Bầu cua', luckyMoney: 'Red envelope',
     garden: 'Memory garden', couples: 'Couples', newSpecies: 'Change species', caretakers: 'Caretakers',
     play: 'Play',
     feed: 'Feed', stroke: 'Pet', coax: 'Coax back', help: 'Help out', open: 'Open',
@@ -174,6 +175,26 @@ export const en = {
     changed: (pet: string, species: string) => `**${pet}** is now a **${species}**!`,
     noWish: 'Nobody asked for a change.',
   },
+  tet: {
+    greeting: 'Happy Lunar New Year! The mai is in bloom.',
+    soon: (days: number) => `Lunar New Year in ${days} day${days === 1 ? '' : 's'}. Tết items are in the wardrobe.`,
+    luckyMoney: (who: string, coins: string) => `${who} opened a red envelope for the pet: **${coins}**!`,
+    alreadyToday: 'You already opened today\'s envelope. Come back tomorrow.',
+    notNow: 'Red envelopes are only for the first three days of the new year.',
+    seasonal: 'Tết only',
+  },
+  dice: {
+    title: 'Bầu cua',
+    rules: 'Pick a bet and a picture. Three dice roll: each one showing your picture wins the bet, none loses it.',
+    status: (coins: string, left: number) => `Coins: ${coins} · ${left} rolls left today`,
+    faces: { deer: 'Deer', gourd: 'Gourd', rooster: 'Rooster', fish: 'Fish', crab: 'Crab', shrimp: 'Shrimp' },
+    rolled: (who: string, bet: string, face: string, dice: string) => `${who} bet ${bet} on **${face}**: ${dice}`,
+    won: (coins: string) => `Won ${coins}!`,
+    lost: (coins: string) => `Lost ${coins}.`,
+    noCoins: 'Not enough coins for that bet.',
+    enough: 'That is enough dice for today.',
+    shared: 'In a couple this is the shared fund, and each roll shows in the activity.',
+  },
   activity: {
     title: 'Activity',
     today: 'Today',
@@ -204,6 +225,8 @@ export const en = {
     anniversary: (months: number) => `celebrated ${months} month${months > 1 ? 's' : ''} together`,
     play: (guessed: boolean): string => (guessed ? 'played and read each other\'s mind' : 'played Read my mind'),
     species: (species: string) => `turned the pet into: ${species}`,
+    luckyMoney: (coins: number) => `opened a red envelope: ${coins} coins`,
+    dice: (change: number): string => (change > 0 ? `won ${change} coins at bầu cua` : `lost ${-change} coins at bầu cua`),
     evolved: (stage: string) => `made it evolve: ${stage}`,
   },
   profile: {
@@ -236,7 +259,7 @@ export const en = {
     intro: 'Two people raise one pet together. Almost everything happens with buttons.',
     prefix: (prefix: string, mention: string) => `Prefix here: \`${prefix}\`. You can also write ${mention} followed by a command.`,
     commands: {
-      garden: 'Pets of couples that ended', 
+      garden: 'Pets of couples that ended', dice: 'Bầu cua with the pet\'s coins', 
       pet: 'Your pet, or the one of someone else', invite: 'Invite someone to raise a pet with you', couple: 'You two: fund, activity, leaving',
       serverpet: 'The pet of this server', daily: 'Check-in and daily quests', top: 'Top caretakers of the server pet',
       profile: 'Your own settings', setup: 'Server settings', feed: 'Feed your pet', stroke: 'Pet your pet',
@@ -266,6 +289,7 @@ export const en = {
   wardrobe: {
     title: (pet: string) => `The wardrobe of ${pet}`,
     items: {
+      aoDai: 'Áo dài', redEnvelope: 'Red envelope', banhChung: 'Bánh chưng',
       partyHat: 'Party hat', conicalHat: 'Conical hat', beanie: 'Beanie', helmet: 'Scooter helmet', turban: 'Festive turban',
       lotusCrown: 'Lotus crown', royalCrown: 'Royal crown',
       eyePatch: 'Pirate eye patch', roundGlasses: 'Round glasses', sunglasses: 'Sunglasses', heartGlasses: 'Heart glasses',
@@ -276,6 +300,7 @@ export const en = {
       hearts: 'Floating hearts', blossoms: 'Falling blossoms', fireflies: 'Fireflies',
     },
     slots: { head: 'Hats', eyes: 'Glasses', neck: 'Neck', body: 'Clothes', back: 'On the back', held: 'In the paw', aura: 'Effects' },
+    outOfSeason: 'This one is only sold around Tết.',
     pickSlot: 'Choose a kind',
     ownedCount: (owned: number, total: number) => `${owned}/${total} owned`,
     pick: 'Choose an item to try on',
@@ -302,6 +327,7 @@ export const en = {
   },
   leaderboard: { caretakers: 'Top caretakers of the server pet', empty: 'Nobody here yet. Be the first!' },
   events: {
+    lionDance: { title: 'Lion dance!', text: (pet: string) => `A lion dance troupe stops by **${pet}**'s gate. Cheer and drum along!` },
     brokenVase: { title: 'Crash!', text: (pet: string) => `**${pet}** broke a vase and is pretending to be a statue. Help clean up!` },
     lostCoin: { title: 'Shiny!', text: (pet: string) => `**${pet}** found a coin and wants to buy snacks, but cannot reach the counter.` },
     angryCat: { title: 'Cat alert!', text: (pet: string) => `The alley cat is chasing **${pet}** three laps around the block. Save it!` },

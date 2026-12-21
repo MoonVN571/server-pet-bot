@@ -108,7 +108,7 @@ function suite(label: string, skip: boolean, withStore: (run: (store: Store) => 
     rich.earn(1000);
     await store.couples.save(rich);
     const shelf = textOf(await game.click('a', `wardrobe:slot:${id}`, { values: ['back'] }));
-    assert.match(shelf, /0\/30 owned/);
+    assert.match(shelf, /0\/33 owned/);
     await game.click('a', `wardrobe:buy:${id}:conicalHat`);
     assert.equal(await coins(store, id), 850);
     await game.click('a', `wardrobe:buy:${id}:brocadeVest`);
@@ -255,6 +255,46 @@ function suite(label: string, skip: boolean, withStore: (run: (store: Store) => 
     assert.match(garden, /with <@b>/);
     assert.match(textOf(await game.slash('c', 'couple garden')), /garden is empty/);
     assert.match(textOf(await game.click('c', 'open:couples:server')), /No couples yet/);
+  });
+
+  scenario('bầu cua uses the fund, shows in the activity and stops after twenty rolls', async (game, store) => {
+    const id = await raise(game);
+    assert.match(textOf(await game.write('a', '.baucua')), /Bầu cua/);
+    const page = textOf(await game.click('a', `open:dice:${id}`));
+    assert.match(page, /20 rolls left/);
+    const couple = (await store.couples.find(id))!;
+    couple.earn(1000);
+    await store.couples.save(couple);
+    await game.click('a', `dice:bet:${id}:100`);
+    const won = textOf(await game.click('a', `dice:roll:${id}:shrimp:100`)); // the test dice always show shrimp
+    assert.match(won, /Won 300/);
+    assert.equal((await store.couples.find(id))!.coins, 1300);
+    const lost = textOf(await game.click('a', `dice:roll:${id}:crab:50`));
+    assert.match(lost, /Lost 50/);
+    assert.match(textOf(await game.click('b', 'couple:activity')), /lost 50 coins at bầu cua/);
+    for (let i = 0; i < 18; i++) await game.click('a', `dice:roll:${id}:crab:10`);
+    assert.match(textOf(await game.click('a', `dice:roll:${id}:crab:10`)), /enough dice/);
+    assert.match(textOf(await game.click('b', `dice:roll:${id}:crab:10`)), /Lost 10/); // each person has their own rolls
+  });
+
+  scenario('at Tết the pet gets red envelopes, Tết items and the lion dance', async (game, store) => {
+    const id = await raise(game);
+    mock.timers.setTime(Date.parse('2027-02-01T12:00:00+07:00'));
+    const before = textOf(await game.slash('a', 'pet'));
+    assert.match(before, /Lunar New Year in 5 days/);
+    assert.match(textOf(await game.click('a', `tet:envelope:${id}`)), /first three days/);
+    mock.timers.setTime(Date.parse('2027-02-06T09:00:00+07:00'));
+    assert.match(textOf(await game.slash('a', 'pet')), /Happy Lunar New Year/);
+    const coins = (await store.couples.find(id))!.coins;
+    assert.match(textOf(await game.click('a', `tet:envelope:${id}`)), /red envelope for the pet: \*\*888/);
+    assert.match(textOf(await game.click('a', `tet:envelope:${id}`)), /already opened/);
+    assert.match(textOf(await game.click('b', `tet:envelope:${id}`)), /888/);
+    assert.equal((await store.couples.find(id))!.coins, coins + 2 * 888);
+    await game.click('a', `wardrobe:buy:${id}:redEnvelope`);
+    assert.ok((await store.pets.find(id))!.owns('redEnvelope'));
+    mock.timers.setTime(Date.parse('2027-03-01T12:00:00+07:00'));
+    assert.match(textOf(await game.click('a', `wardrobe:buy:${id}:banhChung`)), /only sold around Tết/);
+    assert.match(textOf(await game.click('a', `wardrobe:pick:${id}`, { values: ['aoDai'] })), /only sold around Tết/);
   });
 
   scenario('developers can grant, others cannot', async (game, store) => {

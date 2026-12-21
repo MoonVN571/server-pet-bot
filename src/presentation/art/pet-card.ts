@@ -18,6 +18,8 @@ export interface CardData {
   stage: StageId;
   state: PetState;
   night: boolean;
+  /** The new year season: a branch of mai blossoms. */
+  tet?: boolean;
   fullness: number;
   happiness: number;
   /** Progress to the next stage, 0-1. */
@@ -75,7 +77,19 @@ function drawScenery(ctx: Ctx, card: CardData): void {
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
   shape(ctx, ellipse(214, 172, 140), { fill: card.night ? C.paper : C.paperDeep, stroke: null }); // the sun or the moon
   drawHome(ctx, card.home, card.night);
+  if (card.tet) drawMaiBranch(ctx);
   drawBowl(ctx, card.home.bowl, card.state !== 'hungry' && card.state !== 'ranAway');
+}
+
+function drawMaiBranch(ctx: Ctx): void {
+  shape(ctx, (c) => { c.moveTo(-10, 26); c.bezierCurveTo(60, 20, 110, 52, 170, 44); c.moveTo(70, 30); c.quadraticCurveTo(96, 70, 120, 86); c.moveTo(120, 48); c.quadraticCurveTo(140, 20, 168, 12); }, { stroke: C.ink, width: 9 });
+  shape(ctx, (c) => { c.moveTo(-10, 26); c.bezierCurveTo(60, 20, 110, 52, 170, 44); c.moveTo(70, 30); c.quadraticCurveTo(96, 70, 120, 86); c.moveTo(120, 48); c.quadraticCurveTo(140, 20, 168, 12); }, { stroke: C.copper, width: 4 });
+  for (const [x, y, s] of [[22, 22, 1.2], [58, 30, 1], [96, 44, 1.3], [138, 44, 1], [172, 42, 1.1], [92, 62, 0.9], [122, 86, 1.1], [150, 22, 1], [170, 10, 0.8], [40, 12, 0.7]] as const) {
+    at(ctx, x, y, s, () => {
+      for (let p = 0; p < 5; p++) shape(ctx, ellipse(8 * Math.cos(p * 1.257 - 1.57), 8 * Math.sin(p * 1.257 - 1.57), 6.5), { fill: C.gold, width: 2.8 });
+      shape(ctx, ellipse(0, 0, 3.8), { fill: C.red, stroke: null });
+    });
+  }
 }
 
 /** Everything that can move, at a moment from 0 to 7. Moment 0 is the still picture. */

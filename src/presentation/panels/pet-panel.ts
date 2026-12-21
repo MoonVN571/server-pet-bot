@@ -1,3 +1,4 @@
+import { luckyMoneyDayAt, tetDayAt } from '../../domain/season.ts';
 import { ButtonStyle, userMention } from 'discord.js';
 import { CoupleHousehold, type Household, type HomeRef } from '../../application/households.ts';
 import type { Couple } from '../../domain/couple.ts';
@@ -38,11 +39,13 @@ export function petPanel(kit: PanelKit, t: Messages, { pet, ref, coaxersNeeded, 
   const keepers = couple
     ? `${kit.icon('heart')} ${couple.members.map(userMention).join(' & ')} · ${t.relations[couple.relation]}`
     : `${kit.icon('gate')} ${t.card.server}`;
+  const tetDay = tetDayAt(now);
   const facts = [
     `${kit.icon(state)} **${mood.label}** · ${stages[stage.id]}`,
     `${kit.icon('bowl')} ${t.card.fullness} ${points(pet.fullness)}/100 · ${kit.icon('heart')} ${t.card.happiness} ${points(pet.happiness)}/100`,
     `${kit.icon('xp')} ${next ? t.card.xpToNext(pet.xp, next.xp - pet.xp, stages[next.id]) : t.card.xpMax(pet.xp)}`,
     couple ? `${kit.icon('streak')} ${t.bond.short(couple.bond.streakAt(now), t.bond.levels[couple.bond.level]!)}` : '',
+    tetDay === null ? '' : tetDay < 0 ? `${kit.icon('redEnvelope')} ${t.tet.soon(-tetDay)}` : `${kit.icon('redEnvelope')} ${t.tet.greeting}`,
     pet.ranAway ? `${kit.icon('heart')} ${t.card.coaxers(pet.coaxers.length, coaxersNeeded)}` : '',
   ];
   const care = pet.ranAway
@@ -51,6 +54,8 @@ export function petPanel(kit: PanelKit, t: Messages, { pet, ref, coaxersNeeded, 
         kit.button(`care:feed:${id}`, t.buttons.feed, 'bowl', ButtonStyle.Success),
         kit.button(`care:stroke:${id}`, t.buttons.stroke, 'hand', ButtonStyle.Primary),
         ...(couple ? [kit.button(`play:open:${id}`, t.buttons.play, 'rattanBall', ButtonStyle.Primary)] : []),
+        kit.button(`open:dice:${id}`, t.buttons.dice, 'crab'),
+        ...(luckyMoneyDayAt(now) ? [kit.button(`tet:envelope:${id}`, t.buttons.luckyMoney, 'redEnvelope', ButtonStyle.Danger)] : []),
       ];
   const fifth = couple
     ? kit.button(`open:activity:${id}`, t.buttons.activity, 'asleep')

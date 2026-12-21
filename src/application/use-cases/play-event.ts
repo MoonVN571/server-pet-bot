@@ -2,7 +2,7 @@ import { PERKS } from '../../domain/home.ts';
 import type { Pet } from '../../domain/pet.ts';
 import { EVENT_DROP_CHANCE, EVENT_HELPER_COINS, EVENT_HELPER_XP, type ActiveEvent } from '../../domain/pet-event.ts';
 import type { Stage } from '../../domain/stage.ts';
-import { ITEM_IDS, type ItemId } from '../../domain/wardrobe.ts';
+import { ITEM_IDS, ITEMS, type ItemId } from '../../domain/wardrobe.ts';
 import type { Actor, Household, Households, HomeRef, Unavailable } from '../households.ts';
 import type { Random } from '../ports.ts';
 
@@ -43,7 +43,7 @@ export class PlayEvent {
   }
 
   private rollDrop(pet: Pet): ItemId | null {
-    const missing = ITEM_IDS.filter((item) => !pet.owns(item));
+    const missing = ITEM_IDS.filter((item) => !pet.owns(item) && !('season' in ITEMS[item]));
     if (missing.length === 0 || this.random() >= EVENT_DROP_CHANCE) return null;
     return missing[Math.floor(this.random() * missing.length)]!;
   }

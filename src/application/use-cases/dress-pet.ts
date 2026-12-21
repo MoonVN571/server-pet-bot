@@ -1,7 +1,8 @@
-import { ITEMS, NEEDS_CONSENT_FROM, type ItemId } from '../../domain/wardrobe.ts';
+import { isTet } from '../../domain/season.ts';
+import { inSeason, ITEMS, NEEDS_CONSENT_FROM, type ItemId } from '../../domain/wardrobe.ts';
 import { CoupleHousehold, type Actor, type Household, type Households, type HomeRef, type Unavailable } from '../households.ts';
 
-export type DressResult = Unavailable | { kind: 'done' | 'asked' | 'noCoins' | 'notOwned' | 'noWish'; home: Household };
+export type DressResult = Unavailable | { kind: 'done' | 'asked' | 'noCoins' | 'notOwned' | 'noWish' | 'outOfSeason'; home: Household };
 
 /** Items belong to the pet, so on a server a purchase is a gift to everyone. */
 export class DressPet {
@@ -11,6 +12,7 @@ export class DressPet {
   buy(ref: HomeRef, actor: Actor, item: ItemId, now: number): Promise<DressResult> {
     return this.households.open<DressResult>(ref, actor, now, async (home) => {
       if (home.pet.owns(item)) return { kind: 'done', home };
+      if (!inSeason(item, isTet(now))) return { kind: 'outOfSeason', home };
       const { price } = ITEMS[item];
       if (home.coins < price) return { kind: 'noCoins', home };
       if (home instanceof CoupleHousehold && price >= NEEDS_CONSENT_FROM) {

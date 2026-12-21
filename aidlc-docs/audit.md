@@ -33,3 +33,6 @@
 | 2026-12-20 | Build 4.2 right after 4.1 | The owner asked for it |
 | 2026-12-20 | The couple ranking shows pet names, not people | It is global, and people in it may not share a server with the reader |
 | 2026-12-20 | A new species costs 300 coins and needs both | Same rule as expensive items; the pet keeps everything it earned |
+| 2026-12-21 | 4.3: Tết and bầu cua, chosen by the owner | Tết 2027 is on 6 February, so the season is close |
+| 2026-12-21 | Tết dates are a list, not a lunar calendar | Six dates are simpler and easy to check; the list ends in 2032 |
+| 2026-12-21 | Bầu cua: 20 rolls per person a day, every roll in the activity | The fund is shared, so the partner must be able to see it, and it cannot vanish in one sitting |

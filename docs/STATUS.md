@@ -2,7 +2,7 @@
 
 The place to see what exists, what was checked and what comes next. Update it with every change.
 
-Last updated: 2026-12-17, version 4.2.0
+Last updated: 2026-12-17, version 4.3.0
 
 ## Features
 
@@ -37,7 +37,7 @@ Last updated: 2026-12-17, version 4.2.0
 
 ## Next
 
-Nothing is planned yet. Check the open items above before adding more; the owner chose to build 4.1 and 4.2 first, so they are just as unchecked on Discord.
+Before 2032: add the next Tết dates to `domain/season.ts`. Nothing else is planned yet. Check the open items above before adding more; the owner chose to build 4.1 and 4.2 first, so they are just as unchecked on Discord.
 
 ## Known limits
 
@@ -52,7 +52,9 @@ Nothing is planned yet. Check the open items above before adding more; the owner
 
 | Version | Change |
 | --- | --- |
-| 4.2.0 | Changing species, memory garden, couple ranking. New index on couples for the ranking |
+| 4.3.0 | Tết and bầu cua. Tết dates are listed up to 2032 |
+| 4.2.0 | Tết season (countdown, mai branch, red envelopes, 3 seasonal items, lion dance) and bầu cua with 20 rolls a day | Done | Yes |
+| Changing species, memory garden, couple ranking. New index on couples for the ranking |
 | 4.1.0 | Bond: streaks, gifts, closeness, anniversaries, Read my mind. Couples from before keep working with a fresh bond |
 | 4.0.2 | 24 more items; new kinds: back, held and effects |
 | 4.0.1 | Animated pet panel |

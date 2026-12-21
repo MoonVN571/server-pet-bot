@@ -26,6 +26,7 @@ export const ITEMS = {
   overalls: { slot: 'body', price: 280 },
   starShirt: { slot: 'body', price: 290 },
   brocadeVest: { slot: 'body', price: 500 },
+  aoDai: { slot: 'body', price: 400, season: 'tet' },
 
   backpack: { slot: 'back', price: 250 },
   kite: { slot: 'back', price: 280 },
@@ -36,11 +37,13 @@ export const ITEMS = {
   balloon: { slot: 'held', price: 100 },
   milkTea: { slot: 'held', price: 120 },
   starLantern: { slot: 'held', price: 260 },
+  redEnvelope: { slot: 'held', price: 150, season: 'tet' },
+  banhChung: { slot: 'held', price: 200, season: 'tet' },
 
   hearts: { slot: 'aura', price: 400 },
   blossoms: { slot: 'aura', price: 450 },
   fireflies: { slot: 'aura', price: 600 },
-} as const satisfies Record<string, { slot: Slot; price: number }>;
+} as const satisfies Record<string, { slot: Slot; price: number; season?: 'tet' }>;
 
 /** In a couple, the other person has to agree to anything this expensive. */
 export const NEEDS_CONSENT_FROM = 300;
@@ -50,6 +53,9 @@ export type Outfit = Partial<Record<Slot, ItemId>>;
 
 export const ITEM_IDS = Object.keys(ITEMS) as ItemId[];
 export const isItem = (value: string | undefined): value is ItemId => ITEM_IDS.includes(value as ItemId);
+/** Seasonal items are sold only in their season; once owned they stay. */
+export const inSeason = (item: ItemId, tet: boolean) => !('season' in ITEMS[item]) || tet;
+
 export const itemsFor = (slot: Slot): ItemId[] => ITEM_IDS.filter((item) => ITEMS[item].slot === slot);
 
 export interface Wardrobe {

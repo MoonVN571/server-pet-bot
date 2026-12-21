@@ -182,3 +182,28 @@ test('reading each other\'s mind needs both, and ends in a reward or a near miss
   assert.equal(bond.closeness, 8);
   assert.equal(bond.canPlayAt(NOON + HOUR), NOON + MIN + 2 * HOUR);
 });
+
+test('Tết lasts from the Kitchen Gods\' day to the seventh day, and envelopes are mostly small', async () => {
+  const { envelope, isTet, luckyMoneyDayAt, tetDayAt } = await import('../src/domain/season.ts');
+  const at = (date: string, time = '12:00') => Date.parse(`${date}T${time}:00+07:00`);
+  assert.equal(tetDayAt(at('2027-01-29')), null);
+  assert.equal(tetDayAt(at('2027-01-30')), -7);
+  assert.equal(tetDayAt(at('2027-02-06', '00:10')), 0); // just after midnight in Vietnam
+  assert.equal(tetDayAt(at('2027-02-12')), 6);
+  assert.equal(isTet(at('2027-02-13')), false);
+  assert.deepEqual(['2027-02-05', '2027-02-06', '2027-02-08', '2027-02-09'].map((d) => luckyMoneyDayAt(at(d))), [false, true, true, false]);
+  assert.deepEqual([0, 0.39, 0.4, 0.95, 0.99].map(envelope), [20, 20, 50, 200, 888]);
+});
+
+test('bầu cua pays the bet for each die showing the picture', async () => {
+  const { settle, throwDice } = await import('../src/domain/dice.ts');
+  assert.deepEqual(throwDice([0, 0.5, 0.999]), ['deer', 'fish', 'shrimp']);
+  assert.equal(settle('crab', 50, ['crab', 'fish', 'crab']), 100);
+  assert.equal(settle('crab', 50, ['deer', 'fish', 'gourd']), -50);
+});
+
+test('the lion dance only comes at Tết', async () => {
+  const { eventsFor } = await import('../src/domain/pet-event.ts');
+  assert.ok(eventsFor(true).includes('lionDance'));
+  assert.ok(!eventsFor(false).includes('lionDance'));
+});

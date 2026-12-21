@@ -26,6 +26,7 @@ export const vi: Messages = {
     xpMax: (xp) => `${xp} XP, lớn hết cỡ rồi`,
   },
   buttons: {
+    dice: 'Bầu cua', luckyMoney: 'Lì xì',
     garden: 'Vườn kỷ niệm', couples: 'Cặp đôi', newSpecies: 'Đổi loài', caretakers: 'Người chăm',
     play: 'Chơi cùng',
     feed: 'Cho ăn', stroke: 'Vuốt ve', coax: 'Dỗ về', help: 'Giúp một tay', open: 'Mở',
@@ -173,6 +174,26 @@ export const vi: Messages = {
     changed: (pet, species) => `**${pet}** giờ là **${species}**!`,
     noWish: 'Không có đề xuất nào.',
   },
+  tet: {
+    greeting: 'Chúc mừng năm mới! Mai đã nở rồi.',
+    soon: (days) => `Còn ${days} ngày nữa là Tết. Tủ đồ đã có đồ Tết.`,
+    luckyMoney: (who, coins) => `${who} lì xì cho pet: **${coins}**!`,
+    alreadyToday: 'Hôm nay bạn mở bao lì xì rồi. Mai quay lại nha.',
+    notNow: 'Lì xì chỉ có trong mùng 1, 2, 3.',
+    seasonal: 'Chỉ bán dịp Tết',
+  },
+  dice: {
+    title: 'Bầu cua',
+    rules: 'Chọn mức cược rồi chọn con. Lắc ba hột: mỗi hột ra đúng con bạn chọn thì ăn bằng tiền cược, không hột nào thì mất tiền cược.',
+    status: (coins, left) => `Xu: ${coins} · hôm nay còn ${left} lượt`,
+    faces: { deer: 'Nai', gourd: 'Bầu', rooster: 'Gà', fish: 'Cá', crab: 'Cua', shrimp: 'Tôm' },
+    rolled: (who, bet, face, dice) => `${who} đặt ${bet} vào **${face}**: ${dice}`,
+    won: (coins) => `Ăn ${coins}!`,
+    lost: (coins) => `Mất ${coins}.`,
+    noCoins: 'Không đủ xu cho mức cược này.',
+    enough: 'Hôm nay chơi đủ rồi, mai lắc tiếp nha.',
+    shared: 'Với cặp đôi đây là quỹ chung, và mỗi lần lắc đều hiện trong hoạt động.',
+  },
   activity: {
     title: 'Hoạt động',
     today: 'Hôm nay',
@@ -203,6 +224,8 @@ export const vi: Messages = {
     anniversary: (months) => `kỷ niệm ${months} tháng bên nhau`,
     play: (guessed) => (guessed ? 'chơi Đoán ý nhau và đoán trúng' : 'chơi Đoán ý nhau'),
     species: (species) => `đổi pet thành: ${species}`,
+    luckyMoney: (coins) => `mở bao lì xì: ${coins} xu`,
+    dice: (change) => (change > 0 ? `chơi bầu cua ăn ${change} xu` : `chơi bầu cua mất ${-change} xu`),
     evolved: (stage) => `giúp pet tiến hóa: ${stage}`,
   },
   profile: {
@@ -235,7 +258,7 @@ export const vi: Messages = {
     intro: 'Hai người nuôi chung một con pet. Gần như mọi thứ đều bấm nút là xong.',
     prefix: (prefix, mention) => `Prefix ở đây: \`${prefix}\`. Bạn cũng có thể gõ ${mention} rồi tới lệnh.`,
     commands: {
-      garden: 'Pet của các đôi đã kết thúc', 
+      garden: 'Pet của các đôi đã kết thúc', dice: 'Chơi bầu cua bằng xu của pet', 
       pet: 'Pet của bạn, hoặc của người khác', invite: 'Mời ai đó nuôi pet chung', couple: 'Hai đứa mình: quỹ chung, hoạt động, rời đôi',
       serverpet: 'Pet của server này', daily: 'Điểm danh và nhiệm vụ', top: 'Top người chăm pet server',
       profile: 'Cài đặt của riêng bạn', setup: 'Cài đặt server', feed: 'Cho pet ăn', stroke: 'Vuốt ve pet',
@@ -265,6 +288,7 @@ export const vi: Messages = {
   wardrobe: {
     title: (pet) => `Tủ đồ của ${pet}`,
     items: {
+      aoDai: 'Áo dài', redEnvelope: 'Bao lì xì', banhChung: 'Bánh chưng',
       partyHat: 'Nón sinh nhật', conicalHat: 'Nón lá', beanie: 'Mũ len', helmet: 'Nón bảo hiểm', turban: 'Khăn đóng',
       lotusCrown: 'Mũ hoa sen', royalCrown: 'Vương miện',
       eyePatch: 'Bịt mắt cướp biển', roundGlasses: 'Kính tròn', sunglasses: 'Kính đen', heartGlasses: 'Kính trái tim',
@@ -275,6 +299,7 @@ export const vi: Messages = {
       hearts: 'Tim bay', blossoms: 'Mai vàng rơi', fireflies: 'Đom đóm',
     },
     slots: { head: 'Mũ nón', eyes: 'Kính', neck: 'Cổ', body: 'Áo quần', back: 'Sau lưng', held: 'Cầm tay', aura: 'Hiệu ứng' },
+    outOfSeason: 'Món này chỉ bán dịp Tết.',
     pickSlot: 'Chọn loại đồ',
     ownedCount: (owned, total) => `Có ${owned}/${total} món`,
     pick: 'Chọn một món để mặc thử',
@@ -301,6 +326,7 @@ export const vi: Messages = {
   },
   leaderboard: { caretakers: 'Top người chăm pet server', empty: 'Chưa có ai. Làm người đầu tiên đi!' },
   events: {
+    lionDance: { title: 'Múa lân!', text: (pet) => `Đoàn lân ghé cổng nhà **${pet}**. Ra cổ vũ, gõ trống cùng đi!` },
     brokenVase: { title: 'Xoảng!', text: (pet) => `**${pet}** làm vỡ bình hoa rồi đứng im giả làm tượng. Dọn giúp nó với!` },
     lostCoin: { title: 'Lấp lánh!', text: (pet) => `**${pet}** nhặt được đồng xu, đòi mua bánh mà với không tới quầy.` },
     angryCat: { title: 'Mèo rượt!', text: (pet) => `Con mèo đầu hẻm đang rượt **${pet}** chạy ba vòng xóm. Cứu nó!` },
