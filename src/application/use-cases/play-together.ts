@@ -11,7 +11,7 @@ export type StartResult =
   | Unavailable
   | { kind: 'refused'; home: CoupleHousehold }
   | { kind: 'tooSoon'; readyAt: number }
-  | { kind: 'started'; home: CoupleHousehold };
+  | { kind: 'started' | 'resumed'; home: CoupleHousehold };
 
 export type PickResult = Unavailable | { kind: 'refused' } | (GameResult & { home: CoupleHousehold });
 
@@ -24,7 +24,8 @@ export class PlayTogether {
       if (!(home instanceof CoupleHousehold)) return { kind: 'notYours' };
       if (home.pet.refusalFor('stroke')) return { kind: 'refused', home };
       const { bond } = home.couple;
-      const readyAt = bond.gameAt(now) ? null : bond.canPlayAt(now);
+      if (bond.gameAt(now)) return { kind: 'resumed', home };
+      const readyAt = bond.canPlayAt(now);
       if (readyAt !== null) return { kind: 'tooSoon', readyAt };
       bond.startGame(now);
       await home.save();

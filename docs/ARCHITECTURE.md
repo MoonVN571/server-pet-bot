@@ -18,6 +18,7 @@ Dependencies only point towards `domain`. `test/architecture.test.ts` enforces i
 | --- | --- |
 | How does a pet get hungry, evolve or run away? | `domain/pet.ts` |
 | What can two people do with their couple? | `domain/couple.ts` |
+| How pictures are drawn without blocking the bot? | `art/studio.ts` sends an `ArtJob` to the thread in `art/worker.ts`; `PanelKit.image` waits for it only when the message is sent |
 | How each species' home looks? | `art/home.ts`, one drawing per species in `HABITATS`; shading in `withVolume` of `art/brush.ts` |
 | Tết and bầu cua? | Rules in `domain/season.ts` and `domain/dice.ts`, use cases `celebrate-tet.ts` and `roll-dice.ts`, buttons in `components/seasonal.ts` |
 | Changing species, the garden and the couple ranking? | `use-cases/change-species.ts`, `use-cases/remember-couples.ts`, panels in `panels/memory-panels.ts` |

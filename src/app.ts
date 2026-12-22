@@ -30,6 +30,7 @@ import { DevHandler } from './presentation/components/dev.ts';
 import { HomeHandler, OpenHandler, QuestsHandler, WardrobeHandler } from './presentation/components/pages.ts';
 import { CareHandler, CoaxHandler, RenameHandler } from './presentation/components/pet.ts';
 import { EventHandler, PrefixHandler, SettingsHandler } from './presentation/components/server.ts';
+import { Studio } from './presentation/art/studio.ts';
 import { EmojiBook } from './presentation/emoji-book.ts';
 import { MessageRouter } from './presentation/message-router.ts';
 import { News } from './presentation/news.ts';
@@ -74,7 +75,7 @@ export function createApp(store: Store, { client, abilities, random, newId }: Su
   const daily = new EarnDaily(users, members, store.couples, couples, activities, mutex);
 
   const emojis = new EmojiBook();
-  const kit = new PanelKit(emojis);
+  const kit = new PanelKit(emojis, new Studio());
   const settings = new ServerSettings(guilds);
   const chat = new ChatListener(care, couples);
   const news = new News(new Happen(households, guilds, random), kit, random);

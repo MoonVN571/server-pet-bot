@@ -1,5 +1,5 @@
-import { createCanvas } from '@napi-rs/canvas';
-import type { Pet, PetState } from '../../domain/pet.ts';
+import { createCanvas, type Canvas } from '@napi-rs/canvas';
+import type { PetState } from '../../domain/pet.ts';
 import { SPECIES, type Species } from '../../domain/species.ts';
 import { STAGES, type StageId } from '../../domain/stage.ts';
 import { ITEM_IDS, ITEMS, type Outfit } from '../../domain/wardrobe.ts';
@@ -33,6 +33,8 @@ export type Reaction = 'feed' | 'stroke';
 
 const FRAMES = 8;
 const FRAME_DELAY = 180;
+/** Where the pet stands. */
+const FEET = [211, 318] as const;
 /** Animated cards are drawn smaller: Discord shows them at about this size, and every pixel counts eight times. */
 const GIF_SCALE = 0.8;
 
@@ -41,7 +43,7 @@ export function renderPetCard(card: CardData): Buffer {
   const canvas = createCanvas(WIDTH, HEIGHT);
   const ctx = canvas.getContext('2d');
   drawScenery(ctx, card);
-  drawActor(ctx, card, 0);
+  drawActor(ctx, card, 0, (blink) => drawPet(ctx, card, blink));
   grain(ctx, 0, 0, WIDTH, HEIGHT);
   drawMeters(ctx, card); // after the grain, so it stays easy to read
   return canvas.toBuffer('image/png');
@@ -59,12 +61,19 @@ export function renderPetGif(card: CardData, reaction?: Reaction): Buffer {
   };
   const behind = layer((ctx) => drawScenery(ctx, card));
   const front = layer((ctx) => { grain(ctx, 0, 0, WIDTH, HEIGHT); drawMeters(ctx, card); });
+  // The pet has only two faces, so it is drawn twice and moved around, not drawn again for every moment.
+  const faces = new Map<boolean, Canvas>();
+  const faceOf = (blink: boolean) => {
+    const face = faces.get(blink) ?? layer((ctx) => { ctx.translate(...FEET); drawPet(ctx, card, blink); });
+    faces.set(blink, face);
+    return face;
+  };
   const frames = Array.from({ length: FRAMES }, (_, tick) => {
     const canvas = createCanvas(width, height);
     const ctx = canvas.getContext('2d');
     ctx.drawImage(behind, 0, 0);
     ctx.scale(GIF_SCALE, GIF_SCALE);
-    drawActor(ctx, card, tick, reaction);
+    drawActor(ctx, card, tick, (blink) => ctx.drawImage(faceOf(blink), -FEET[0], -FEET[1], WIDTH, HEIGHT), reaction);
     ctx.resetTransform();
     ctx.drawImage(front, 0, 0);
     return { data: ctx.getImageData(0, 0, width, height).data, delay: FRAME_DELAY };
@@ -89,8 +98,14 @@ function drawMaiBranch(ctx: Ctx): void {
   }
 }
 
+/** The pet at rest, standing on the origin. */
+function drawPet(ctx: Ctx, card: CardData, blink: boolean): void {
+  const mood = card.state === 'ranAway' ? 'normal' : card.state;
+  at(ctx, 0, -104, 1.74, () => drawCreature(ctx, card.species, card.stage, mood, card.outfit, blink));
+}
+
 /** Everything that can move, at a moment from 0 to 7. Moment 0 is the still picture. */
-function drawActor(ctx: Ctx, card: CardData, tick: number, reaction?: Reaction): void {
+function drawActor(ctx: Ctx, card: CardData, tick: number, pet: (blink: boolean) => void, reaction?: Reaction): void {
   const { state } = card;
   const wave = Math.sin((tick / FRAMES) * Math.PI * 2);
   if (state === 'ranAway') return drawAbsence(ctx, tick);
@@ -102,9 +117,9 @@ function drawActor(ctx: Ctx, card: CardData, tick: number, reaction?: Reaction):
   shape(ctx, ellipse(214, 320, 92 - hop * 2, 13 - hop * 0.4), { fill: 'rgba(42,27,24,.22)', stroke: null });
   ctx.save();
   // Breathing grows upwards from the ground.
-  ctx.translate(211 + shiver, 318 - hop);
+  ctx.translate(FEET[0] + shiver, FEET[1] - hop);
   ctx.scale(1 - breath / 2, 1 + breath);
-  at(ctx, 0, -104, 1.74, () => drawCreature(ctx, card.species, card.stage, state, card.outfit, reaction ? tick % 4 !== 3 : tick === 5));
+  pet(reaction ? tick % 4 !== 3 : tick === 5);
   ctx.restore();
   at(ctx, 211, 214, 1.5, () => drawAura(ctx, card.outfit, tick, FRAMES));
 
@@ -171,8 +186,14 @@ export function renderLineup(): Buffer {
   return canvas.toBuffer('image/png');
 }
 
+export interface RestingPet {
+  species: Species;
+  stage: StageId;
+  outfit: Readonly<Outfit>;
+}
+
 /** Pets that rest in the memory garden, asleep among flowers, six to a row. */
-export function renderGarden(pets: readonly Pick<Pet, 'species' | 'stage' | 'outfit'>[]): Buffer {
+export function renderGarden(pets: readonly RestingPet[]): Buffer {
   const [columns, cell, row] = [6, WIDTH / 6, 200];
   const rows = Math.ceil(pets.length / columns);
   const canvas = createCanvas(WIDTH, rows * row);
@@ -189,7 +210,7 @@ export function renderGarden(pets: readonly Pick<Pet, 'species' | 'stage' | 'out
   pets.forEach((pet, i) => {
     const count = Math.min(columns, pets.length - Math.floor(i / columns) * columns);
     const x = (WIDTH - count * cell) / 2 + ((i % columns) + 0.5) * cell;
-    at(ctx, x, Math.floor(i / columns) * row + 110, 0.82, () => drawCreature(ctx, pet.species, pet.stage.id, 'asleep', pet.outfit));
+    at(ctx, x, Math.floor(i / columns) * row + 110, 0.82, () => drawCreature(ctx, pet.species, pet.stage, 'asleep', pet.outfit));
   });
   grain(ctx, 0, 0, WIDTH, canvas.height);
   return canvas.toBuffer('image/png');

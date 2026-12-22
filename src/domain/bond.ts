@@ -139,12 +139,14 @@ export class Bond {
     return news;
   }
 
-  /** An anniversary reached since the last one celebrated; a late visit still counts. */
+  /** Every anniversary since the last one celebrated, together; a late visit loses none of the gifts. */
   private celebrate(now: number): Anniversary | null {
     const months = this.monthsAt(now);
     if (months <= this.data.celebrated) return null;
+    let coins = 0;
+    for (let month = this.data.celebrated + 1; month <= months; month++) coins += month % 12 === 0 ? YEAR_GIFT : MONTH_GIFT;
     this.data.celebrated = months;
-    return { months, coins: months % 12 === 0 ? YEAR_GIFT : MONTH_GIFT };
+    return { months, coins };
   }
 
   /** When they may play again, or null when they may now. */

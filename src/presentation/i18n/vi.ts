@@ -157,7 +157,7 @@ export const vi: Messages = {
   },
   ranking: {
     title: 'Cặp đôi thân nhất',
-    intro: 'Xếp theo độ thân, rồi tới chuỗi dài nhất. Chỉ hiện tên pet.',
+    intro: 'Xếp theo độ thân, rồi tới chuỗi dài nhất. Không hiện tên của ai.',
     entry: (pet, level, points, best) => `**${pet}** · ${level} · ${points} · kỷ lục ${best} ngày`,
     own: (place) => `Đôi của bạn đang đứng thứ ${place}.`,
     empty: 'Chưa có cặp nào.',
@@ -193,6 +193,8 @@ export const vi: Messages = {
     noCoins: 'Không đủ xu cho mức cược này.',
     enough: 'Hôm nay chơi đủ rồi, mai lắc tiếp nha.',
     shared: 'Với cặp đôi đây là quỹ chung, và mỗi lần lắc đều hiện trong hoạt động.',
+    lossLeft: (coins) => `Hôm nay bạn còn được thua tối đa ${coins} của quỹ chung.`,
+    lostEnough: 'Cược mức này có thể vượt số xu quỹ chung mỗi người được thua trong ngày. Giảm mức cược hoặc mai chơi tiếp nha.',
   },
   activity: {
     title: 'Hoạt động',

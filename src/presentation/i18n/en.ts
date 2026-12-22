@@ -158,7 +158,7 @@ export const en = {
   },
   ranking: {
     title: 'Closest couples',
-    intro: 'By closeness, then by best streak. Only pet names are shown.',
+    intro: 'By closeness, then by best streak. Names stay private.',
     entry: (pet: string, level: string, points: number, best: number) => `**${pet}** · ${level} · ${points} · best ${days(best)}`,
     own: (place: number) => `Your couple is number ${place}.`,
     empty: 'No couples yet.',
@@ -194,6 +194,8 @@ export const en = {
     noCoins: 'Not enough coins for that bet.',
     enough: 'That is enough dice for today.',
     shared: 'In a couple this is the shared fund, and each roll shows in the activity.',
+    lossLeft: (coins: string) => `You can lose ${coins} more of the shared fund today.`,
+    lostEnough: 'That bet could lose more of the shared fund than one person may in a day. Bet less, or come back tomorrow.',
   },
   activity: {
     title: 'Activity',

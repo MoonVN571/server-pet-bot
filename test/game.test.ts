@@ -216,6 +216,10 @@ function suite(label: string, skip: boolean, withStore: (run: (store: Store) => 
     const opened = await game.click('a', `play:open:${id}`);
     assert.deepEqual(opened[0]!.payload.allowedMentions, { users: ['b'] });
     assert.ok((await game.click('c', `play:pick:${id}:rattanBall`))[0]!.hidden);
+    for (const person of ['a', 'b']) {
+      const again = await game.click(person, `play:open:${id}`); // shown again, without another ping
+      assert.deepEqual([again.length, again[0]!.payload.allowedMentions], [1, { users: [] }]);
+    }
     await game.click('a', `play:pick:${id}:rattanBall`);
     assert.match(textOf(await game.click('a', `play:pick:${id}:shuttlecock`)), /already picked/);
     assert.match(textOf(await game.click('b', `play:pick:${id}:rattanBall`)), /Great minds/);
@@ -241,12 +245,12 @@ function suite(label: string, skip: boolean, withStore: (run: (store: Store) => 
     assert.match(textOf(await game.slash('a', 'couple garden')), /garden is empty/);
   });
 
-  scenario('pets of ended couples rest in the garden; the ranking shows pet names only', async (game) => {
+  scenario('pets of ended couples rest in the garden; the ranking names nobody', async (game) => {
     const first = await raise(game);
     await game.click('a', `care:feed:${first}`);
     await game.click('b', `care:feed:${first}`);
-    assert.match(textOf(await game.click('c', 'open:couples:server')), /Mochi\*\* · Just met · 4/);
-    assert.doesNotMatch(textOf(await game.click('c', 'open:couples:server')), /<@a>/);
+    assert.match(textOf(await game.click('c', 'open:couples:server')), /Ball of Yarn\*\* · Just met · 4/);
+    assert.doesNotMatch(textOf(await game.click('c', 'open:couples:server')), /<@|Mochi/);
     assert.match(textOf(await game.click('a', 'open:couples:server')), /number 1/);
     await game.click('a', 'couple:goodbye');
     mock.timers.tick(8 * DAY);
@@ -275,6 +279,23 @@ function suite(label: string, skip: boolean, withStore: (run: (store: Store) => 
     for (let i = 0; i < 18; i++) await game.click('a', `dice:roll:${id}:crab:10`);
     assert.match(textOf(await game.click('a', `dice:roll:${id}:crab:10`)), /enough dice/);
     assert.match(textOf(await game.click('b', `dice:roll:${id}:crab:10`)), /Lost 10/); // each person has their own rolls
+  });
+
+  scenario('one person can lose only 200 coins of the shared fund a day, but may play with what they won', async (game, store) => {
+    const id = await raise(game);
+    const couple = (await store.couples.find(id))!;
+    couple.earn(1000);
+    await store.couples.save(couple);
+    const start = await coins(store, id);
+    const roll = async (who: string, face: string, bet: number) => textOf(await game.click(who, `dice:roll:${id}:${face}:${bet}`));
+    await roll('a', 'crab', 100);
+    assert.match(await roll('a', 'crab', 100), /can lose 0 /);
+    assert.match(await roll('a', 'shrimp', 10), /could lose more/);
+    assert.equal(await coins(store, id), start - 200);
+    assert.match(await roll('b', 'shrimp', 100), /Won 300/); // the other one has their own limit
+    assert.match(textOf(await game.click('b', `open:dice:${id}`)), /can lose 500 /);
+    mock.timers.tick(DAY);
+    assert.match(await roll('a', 'crab', 100), /Lost 100/);
   });
 
   scenario('at Tết the pet gets red envelopes, Tết items and the lion dance', async (game, store) => {

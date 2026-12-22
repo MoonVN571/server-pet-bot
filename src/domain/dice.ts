@@ -10,6 +10,9 @@ export const isBet = (value: number): value is Bet => BETS.includes(value as Bet
 /** Rolls per person, pet and day, so the fund cannot be lost in one sitting. */
 export const ROLLS_PER_DAY = 20;
 
+/** What one person may lose of a shared fund in a day, after counting what they won. Bigger purchases need the other one's consent too. */
+export const SHARED_LOSS_PER_DAY = 200;
+
 /** The coins won or lost: the bet for each die showing the face, or the bet lost when none does. */
 export function settle(face: Face, bet: Bet, roll: readonly Face[]): number {
   const hits = roll.filter((die) => die === face).length;

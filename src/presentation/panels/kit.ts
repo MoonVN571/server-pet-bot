@@ -1,4 +1,4 @@
-import { isTet } from '../../domain/season.ts';
+import { Readable } from 'node:stream';
 import {
   ActionRowBuilder, AttachmentBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, escapeMarkdown, MediaGalleryBuilder,
   MediaGalleryItemBuilder, SeparatorBuilder, StringSelectMenuBuilder, TextDisplayBuilder, time, TimestampStyles,
@@ -6,11 +6,14 @@ import {
 import { isAsleepAt } from '../../domain/calendar.ts';
 import { HOME_PARTS } from '../../domain/home.ts';
 import type { Pet } from '../../domain/pet.ts';
+import { isTet } from '../../domain/season.ts';
 import { stageAfter } from '../../domain/stage.ts';
 import type { Outfit } from '../../domain/wardrobe.ts';
 import type { HomeLevels } from '../art/home.ts';
 import type { IconId } from '../art/icons.ts';
-import { renderPetCard, renderPetGif, type CardData, type Reaction } from '../art/pet-card.ts';
+import type { ArtJob } from '../art/jobs.ts';
+import type { CardData, Reaction } from '../art/pet-card.ts';
+import type { Studio } from '../art/studio.ts';
 import type { EmojiBook } from '../emoji-book.ts';
 
 /** A Components V2 message body. */
@@ -26,7 +29,7 @@ export const relative = (at: number) => time(Math.ceil(at / 1000), TimestampStyl
 
 /** Small building blocks shared by every panel, so they all look alike. */
 export class PanelKit {
-  constructor(private readonly emojis: EmojiBook) {}
+  constructor(private readonly emojis: EmojiBook, private readonly studio: Studio) {}
 
   icon(id: IconId): string {
     return this.emojis.get(id);
@@ -69,8 +72,10 @@ export class PanelKit {
     return new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(menu);
   }
 
-  /** A picture that is not about one pet. */
-  image(data: Buffer, alt: string, name = 'picture.png') {
+  /** A picture that is drawn in the background, once discord.js reads it to send the message. */
+  image(job: ArtJob, alt: string, name = 'picture.png') {
+    const { studio } = this;
+    const data = Readable.from((async function* () { yield await studio.render(job); })());
     return {
       file: new AttachmentBuilder(data, { name, description: alt }),
       gallery: new MediaGalleryBuilder().addItems(new MediaGalleryItemBuilder().setURL(`attachment://${name}`).setDescription(alt)),
@@ -79,12 +84,12 @@ export class PanelKit {
 
   /** The pet, alive. `reaction` shows what someone just did. */
   animation(pet: Pet, now: number, alt: string, reaction?: Reaction) {
-    return this.image(renderPetGif(this.cardOf(pet, now, pet.outfit), reaction), alt, 'pet.gif');
+    return this.image({ kind: 'animation', card: this.cardOf(pet, now, pet.outfit), reaction }, alt, 'pet.gif');
   }
 
   /** A still picture, for pages where people compare things. `outfit` allows trying on other items. */
   picture(pet: Pet, now: number, alt: string, outfit: Readonly<Outfit> = pet.outfit) {
-    return this.image(renderPetCard(this.cardOf(pet, now, outfit)), alt);
+    return this.image({ kind: 'card', card: this.cardOf(pet, now, outfit) }, alt);
   }
 
   private cardOf(pet: Pet, now: number, outfit: Readonly<Outfit>): CardData {
@@ -95,11 +100,12 @@ export class PanelKit {
       state: pet.state,
       night: isAsleepAt(now),
       tet: isTet(now),
-      fullness: pet.fullness,
-      happiness: pet.happiness,
-      progress: next ? (pet.xp - pet.stage.xp) / (next.xp - pet.stage.xp) : 1,
+      // Rounded to what the eye can see, so nearly equal cards share one picture.
+      fullness: Math.round(pet.fullness),
+      happiness: Math.round(pet.happiness),
+      progress: next ? Math.round(((pet.xp - pet.stage.xp) / (next.xp - pet.stage.xp)) * 100) / 100 : 1,
       home: Object.fromEntries(HOME_PARTS.map((part) => [part, pet.home[part].level])) as HomeLevels,
-      outfit,
+      outfit: { ...outfit },
     };
   }
 }

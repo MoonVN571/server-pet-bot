@@ -52,7 +52,7 @@ export class Pages {
         const home = await this.households.load(ref, actor, now);
         if (!(home instanceof Household)) return t.unavailable[home.kind];
         if (page === 'dev') return devPanel(kit, t, home, await context.prefix(), note);
-        if (page === 'dice') return dicePanel(kit, t, home, this.dice.rollsLeft(home, now), undefined, undefined, note);
+        if (page === 'dice') return dicePanel(kit, t, home, this.dice.allowance(home, now), undefined, undefined, note);
         return page === 'home' ? homePanel(kit, t, home, now, undefined, note) : wardrobePanel(kit, t, home, now, { note });
       }
       case 'quests': return questsPanel(kit, t, await this.daily.view(actor, now), now, note);

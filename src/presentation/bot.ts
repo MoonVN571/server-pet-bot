@@ -2,6 +2,7 @@ import { Events, type Client, type Interaction } from 'discord.js';
 import { isRelation } from '../domain/invite.ts';
 import type { ChatListener } from './chat-listener.ts';
 import { SLASH_COMMANDS } from './commands/slash.ts';
+import { InFlight } from './in-flight.ts';
 import { InteractionContext } from './context.ts';
 import type { Command, ComponentHandler, ModalHandler } from './contracts.ts';
 import type { EmojiBook } from './emoji-book.ts';
@@ -9,11 +10,16 @@ import type { MessageRouter } from './message-router.ts';
 import type { Pages } from './pages.ts';
 import type { ServerSettings } from './server-settings.ts';
 
+/** Railway allows some seconds between SIGTERM and SIGKILL. */
+const STOP_LIMIT = 5000;
+
 /** Connects Discord events to their handlers. It knows no command in particular. */
 export class Bot {
   private readonly commands: Map<string | null, Command>;
   private readonly components: Map<string, ComponentHandler>;
   private readonly modals: Map<string, ModalHandler>;
+  private readonly inFlight = new InFlight();
+  private stopping = false;
 
   constructor(
     private readonly client: Client,
@@ -39,14 +45,20 @@ export class Bot {
     });
     this.client.on(Events.Error, (error) => console.error('Discord client error', error));
     this.client.on(Events.MessageCreate, (message) => {
-      chat.onMessage(message).catch((error) => console.error('Could not count a chat message', error));
-      router.onMessage(message).catch((error) => console.error('Could not read a command', error));
+      if (this.stopping) return;
+      this.inFlight.track(chat.onMessage(message).catch((error) => console.error('Could not count a chat message', error)));
+      this.inFlight.track(router.onMessage(message).catch((error) => console.error('Could not read a command', error)));
     });
-    this.client.on(Events.InteractionCreate, (interaction) => void this.onInteraction(interaction));
+    this.client.on(Events.InteractionCreate, (interaction) => {
+      if (!this.stopping) this.inFlight.track(this.onInteraction(interaction));
+    });
     await this.client.login(token);
   }
 
+  /** Takes no new work, and lets what has started save and answer first. */
   async stop(): Promise<void> {
+    this.stopping = true;
+    await this.inFlight.settle(STOP_LIMIT);
     await this.client.destroy();
   }
 

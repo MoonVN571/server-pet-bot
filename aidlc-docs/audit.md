@@ -38,3 +38,7 @@
 | 2026-12-21 | Bầu cua: 20 rolls per person a day, every roll in the activity | The fund is shared, so the partner must be able to see it, and it cannot vanish in one sitting |
 | 2026-12-21 | One home per species instead of the village gate | The owner wanted it more real: a cat lives in a room, the others in a byre, coop, yard or pond |
 | 2026-12-21 | Shade fills from the inside instead of drawing new art | Gives depth to every pet and item at once and keeps the folk print look |
+| 2026-12-22 | Review of 4.4, then only fixes | Four versions had been added without a live check |
+| 2026-12-22 | 200 coins a day is the most one person can lose of a shared fund | Purchases from 300 coins need consent, so a gamble must not get around that |
+| 2026-12-22 | The global ranking shows no names | Pet names are free text, and a word list would always miss some |
+| 2026-12-22 | Pictures as lazy streams | Panels stay simple functions, and nothing is drawn for a message that is never sent |

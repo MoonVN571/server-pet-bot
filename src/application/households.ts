@@ -34,6 +34,8 @@ export abstract class Household {
   abstract readonly ref: HomeRef;
   abstract readonly coins: number;
   abstract readonly cooldowns: Cooldowns;
+  /** Whether the coins also belong to someone else, who did not agree to a gamble. */
+  abstract readonly sharesCoins: boolean;
   /** How many different people have to coax the pet back. */
   abstract readonly coaxersNeeded: number;
 
@@ -62,6 +64,7 @@ export class ServerHousehold extends Household {
 
   get coins() { return this.member.coins; }
   get cooldowns() { return this.member.cooldowns; }
+  get sharesCoins() { return false; }
   get coaxersNeeded() { return this.guild.coaxersNeeded; }
 
   earn(coins: number) { this.member.earn(coins); }
@@ -102,6 +105,7 @@ export class CoupleHousehold extends Household {
   get ref() { return { coupleId: this.couple.id }; }
   get coins() { return this.couple.coins; }
   get cooldowns() { return this.user.cooldowns; }
+  get sharesCoins() { return true; }
   get coaxersNeeded() { return 2; }
 
   earn(coins: number) { this.couple.earn(coins); }

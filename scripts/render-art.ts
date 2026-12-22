@@ -42,9 +42,9 @@ writeFileSync('assets/cards-preview.png', board.toBuffer('image/png'));
 
 writeFileSync('assets/wardrobe-preview.png', renderWardrobeChart());
 const resting = (['dog', 'cat', 'carp', 'buffalo', 'rooster', 'cat', 'dog'] as const).map((species, i) => ({
-  species, stage: { id: (['legend', 'adult', 'teen', 'adult', 'baby', 'egg', 'teen'] as const)[i]! }, outfit: i === 1 ? { head: 'lotusCrown' } as const : {},
+  species, stage: (['legend', 'adult', 'teen', 'adult', 'baby', 'egg', 'teen'] as const)[i]!, outfit: i === 1 ? { head: 'lotusCrown' } as const : {},
 }));
-writeFileSync('assets/garden-preview.png', renderGarden(resting as never));
+writeFileSync('assets/garden-preview.png', renderGarden(resting));
 
 // Animated samples
 writeFileSync('assets/pet-calm.gif', renderPetGif(cards[0]!));

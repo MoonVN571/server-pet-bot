@@ -20,9 +20,10 @@ export class PlayHandler implements ComponentHandler {
       const result = await this.play.start(coupleId, actor, now);
       if (result.kind === 'tooSoon') return context.whisper(t.play.tooSoon(relative(result.readyAt)));
       if (result.kind === 'refused') return context.whisper(t.play.refused);
-      if (result.kind !== 'started') return context.whisper(t.unavailable[result.kind]);
-      const partner = result.home.couple.partnerOf(actor.userId);
-      return context.show(playPanel(this.kit, await context.publicMessages(), result.home, now), [partner]);
+      if (result.kind !== 'started' && result.kind !== 'resumed') return context.whisper(t.unavailable[result.kind]);
+      // A game under way is shown again, in case its message is far up, but the partner was already called.
+      const ping = result.kind === 'started' ? [result.home.couple.partnerOf(actor.userId)] : [];
+      return context.show(playPanel(this.kit, await context.publicMessages(), result.home, now), ping);
     }
     if (action !== 'pick' || !isToy(toy)) return;
     await interaction.deferUpdate();

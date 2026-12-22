@@ -1,4 +1,4 @@
-import { createCanvas, type SKRSContext2D } from '@napi-rs/canvas';
+import { createCanvas, type Canvas, type SKRSContext2D } from '@napi-rs/canvas';
 
 export type Ctx = SKRSContext2D;
 export type Path = (ctx: Ctx) => void;
@@ -120,14 +120,27 @@ export function at(ctx: Ctx, x: number, y: number, scale: number, draw: () => vo
 
 /** Speckled paper. Seeded, so the same picture always comes out identical. */
 export function grain(ctx: Ctx, x: number, y: number, w: number, h: number): void {
-  let seed = 7;
-  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < (w * h) / 60; i++) {
-    ctx.fillStyle = random() < 0.65 ? 'rgba(242,226,192,.45)' : 'rgba(42,27,24,.10)';
-    const size = 0.6 + random() * 1.6;
-    ctx.fillRect(x + random() * w, y + random() * h, size, size);
+  const { a, d } = ctx.getTransform();
+  const key = [w, h, a, d].join();
+  let sheet = grainSheets.get(key);
+  if (!sheet) {
+    sheet = createCanvas(Math.ceil(w * a), Math.ceil(h * d));
+    const speck = sheet.getContext('2d');
+    speck.scale(a, d);
+    let seed = 7;
+    const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < (w * h) / 60; i++) {
+      speck.fillStyle = random() < 0.65 ? 'rgba(242,226,192,.45)' : 'rgba(42,27,24,.10)';
+      const size = 0.6 + random() * 1.6;
+      speck.fillRect(random() * w, random() * h, size, size);
+    }
+    grainSheets.set(key, sheet);
   }
+  ctx.drawImage(sheet, x, y, sheet.width / a, sheet.height / d);
 }
+
+/** The specks are the same every time, and there are only a handful of picture sizes. */
+const grainSheets = new Map<string, Canvas>();
 
 /** Draws with a paper rim around the silhouette, so ink lines stay visible on Discord's dark theme. */
 export function withRim(ctx: Ctx, size: number, rim: number, draw: (ctx: Ctx) => void): void {

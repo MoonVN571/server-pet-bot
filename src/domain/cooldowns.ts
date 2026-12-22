@@ -15,11 +15,11 @@ export class Cooldowns {
     return this.last[action] ?? null;
   }
 
-  /** How often an action was done today; `count` adds one. Kept beside the times, under the action's name. */
-  today(action: string, day: number, count = false): number {
+  /** A number that starts at 0 every day, after adding `amount`. Kept beside the times, under the action's name. */
+  today(action: string, day: number, amount = 0): number {
     const [dayKey, countKey] = [`${action}:day`, `${action}:count`];
     if (this.last[dayKey] !== day) { this.last[dayKey] = day; this.last[countKey] = 0; }
-    if (count) this.last[countKey]! += 1;
+    this.last[countKey]! += amount;
     return this.last[countKey]!;
   }
 

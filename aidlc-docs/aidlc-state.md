@@ -2,7 +2,7 @@
 
 A lightweight take on the [AI-DLC workflow](https://github.com/awslabs/aidlc-workflows), sized for a hobby project. The owner delegated most decisions; they are recorded in [audit.md](audit.md).
 
-| Phase | Output | Status for v4.4 |
+| Phase | Output | Status for v4.4.1 |
 | --- | --- | --- |
 | Inception | [SPEC.md](../SPEC.md) | Done |
 | Construction | [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md) and the code | Done, open checks in [docs/STATUS.md](../docs/STATUS.md) |

@@ -166,7 +166,9 @@ test('anniversaries count calendar months, and come late rather than never', asy
   assert.equal(bond.cared('b', after(40), false).anniversary, null);
   assert.equal(bond.monthsAt(after(59)), 2); // 28 February
   assert.equal(bond.monthsAt(after(365)), 12);
-  assert.deepEqual(bond.cared('a', after(365), false).anniversary, { months: 12, coins: 1000 });
+  // Months 2 to 13 at once: eleven small gifts and the one for the full year.
+  assert.deepEqual(bond.cared('a', after(400), false).anniversary, { months: 13, coins: 11 * 100 + 1000 });
+  assert.equal(bond.cared('a', after(401), false).anniversary, null);
 });
 
 test('reading each other\'s mind needs both, and ends in a reward or a near miss', async () => {

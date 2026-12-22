@@ -8,7 +8,6 @@ import { isSpecies, SPECIES, type Species } from '../../domain/species.ts';
 import { SPECIES_CHANGE_PRICE } from '../../domain/couple.ts';
 import type { User } from '../../domain/user.ts';
 import { isItem } from '../../domain/wardrobe.ts';
-import { renderLineup } from '../art/pet-card.ts';
 import type { Messages } from '../i18n/index.ts';
 import { ACCENT, petName, relative, type PanelKit, type View } from './kit.ts';
 
@@ -44,7 +43,7 @@ export const notePanel = (kit: PanelKit, note: string): View => only(kit.contain
 
 /** Both use this one, public, so each sees what the other picks. */
 export function choosePanel(kit: PanelKit, t: Messages, couple: Couple): View {
-  const { file, gallery } = kit.image(renderLineup(), t.couple.chooseTitle);
+  const { file, gallery } = kit.image({ kind: 'lineup' }, t.couple.chooseTitle);
   const { agreedSpecies, nameIdea, fateVotes } = couple;
   const picks = couple.members.map((id) => {
     const species = couple.picks[id];

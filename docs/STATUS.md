@@ -2,7 +2,7 @@
 
 The place to see what exists, what was checked and what comes next. Update it with every change.
 
-Last updated: 2026-12-17, version 4.4.0
+Last updated: 2026-12-22, version 4.4.1
 
 ## Features
 
@@ -18,7 +18,10 @@ Last updated: 2026-12-17, version 4.4.0
 | News and events where a pet is used | Done | Yes |
 | Streaks with a monthly pass, gifts at 7, 30, 100 and 365 days, closeness, anniversaries, Read my mind | Done | Yes |
 | Changing species with both agreeing, memory garden, couple ranking by closeness | Done | Yes |
-| Village gate, 30 items of seven kinds, partner consent from 300 coins | Done | Yes |
+| A home for each species (room, yard, byre, coop, pond) with five upgrades | Done | Drawn and reviewed by eye |
+| 33 items of seven kinds, three of them only sold at Tết, partner consent from 300 coins | Done | Yes |
+| Tết: countdown, mai branch, red envelopes, lion dance | Done | Yes |
+| Bầu cua: 20 rolls a day, at most 200 coins of a shared fund lost per person and day | Done | Yes |
 | Check-in and daily quests | Done | Yes |
 | Prefix per server, mentions, slash commands | Done | Yes |
 | Settings, profile and help panels | Done | Yes |
@@ -41,9 +44,10 @@ Before 2032: add the next Tết dates to `domain/season.ts`. Nothing else is pla
 
 ## Known limits
 
-- Drawing an animated panel takes about 0.1 seconds of one CPU core and blocks other work meanwhile. Move it to a worker thread if the bot gets busy.
+- Pictures are drawn one after another in one background thread, about 0.15 seconds for an animated panel. The bot keeps answering meanwhile, but many new pictures at once have to queue. The latest 100 are remembered.
+- One save writes to several collections without a transaction. The order makes sure a crash in between can lose a reward or a purchase, but never pay twice. Transactions need a MongoDB replica set.
 - People who turned off GIF autoplay in Discord see the first frame.
-- One replica only. During a deploy the old and new process overlap for a moment, and a change made in that moment can be lost.
+- One replica only. During a deploy the old process stops taking work and finishes what it started, up to 5 seconds; a change to the same pet in that moment can still be lost.
 - A missed event closes its message only when someone clicks it.
 - After a decline, the 7 day wait is kept per pair and never cleaned up.
 - The leaderboard only covers server pets.
@@ -52,11 +56,10 @@ Before 2032: add the next Tết dates to `domain/season.ts`. Nothing else is pla
 
 | Version | Change |
 | --- | --- |
+| 4.4.1 | Fixes: no repeated pings for a game under way, a limit on losing the shared fund, late anniversaries keep every gift, no names in the global ranking. Drawing moved to a background thread. CI with MongoDB. Clean shutdown on Railway |
 | 4.4.0 | Homes per species instead of one gate, shaded pets, gate renamed home |
 | 4.3.0 | Tết and bầu cua. Tết dates are listed up to 2032 |
-| 4.2.0 | A home for each species (room, yard, byre, coop, pond) and shaded pets | Done | Yes |
-| Tết season (countdown, mai branch, red envelopes, 3 seasonal items, lion dance) and bầu cua with 20 rolls a day | Done | Yes |
-| Changing species, memory garden, couple ranking. New index on couples for the ranking |
+| 4.2.0 | Changing species, memory garden, couple ranking. New index on couples for the ranking |
 | 4.1.0 | Bond: streaks, gifts, closeness, anniversaries, Read my mind. Couples from before keep working with a fresh bond |
 | 4.0.2 | 24 more items; new kinds: back, held and effects |
 | 4.0.1 | Animated pet panel |

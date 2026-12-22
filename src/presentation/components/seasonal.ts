@@ -25,7 +25,7 @@ export class DiceHandler implements ComponentHandler {
     if (action === 'bet') {
       const home = await this.households.load(ref, actor, now);
       if (!(home instanceof Household)) return context.whisper(t.unavailable[home.kind]);
-      return redraw(interaction, dicePanel(this.kit, t, home, this.dice.rollsLeft(home, now), bet));
+      return redraw(interaction, dicePanel(this.kit, t, home, this.dice.allowance(home, now), bet));
     }
     if (action !== 'roll' || !isFace(first)) return;
     const result = await this.dice.roll(ref, actor, first, bet as Bet, now);
