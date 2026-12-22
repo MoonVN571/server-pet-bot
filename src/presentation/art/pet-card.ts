@@ -68,9 +68,11 @@ export function renderPetGif(card: CardData, reaction?: Reaction): Buffer {
     faces.set(blink, face);
     return face;
   };
+  // One canvas for all moments: the background covers what was there before.
+  const canvas = createCanvas(width, height);
+  const ctx = canvas.getContext('2d');
   const frames = Array.from({ length: FRAMES }, (_, tick) => {
-    const canvas = createCanvas(width, height);
-    const ctx = canvas.getContext('2d');
+    ctx.resetTransform();
     ctx.drawImage(behind, 0, 0);
     ctx.scale(GIF_SCALE, GIF_SCALE);
     drawActor(ctx, card, tick, (blink) => ctx.drawImage(faceOf(blink), -FEET[0], -FEET[1], WIDTH, HEIGHT), reaction);

@@ -2,7 +2,7 @@
 
 The place to see what exists, what was checked and what comes next. Update it with every change.
 
-Last updated: 2026-12-22, version 4.4.1
+Last updated: 2026-12-22, version 4.4.2
 
 ## Features
 
@@ -33,7 +33,7 @@ Last updated: 2026-12-22, version 4.4.1
 
 - [x] Type check
 - [x] Rules, use cases and panels, with a store in memory and simulated clicks
-- [ ] The same games against a real MongoDB (`TEST_MONGODB_URI`)
+- [x] The same games against a real MongoDB 7, by CI on every push
 - [ ] Anything on real Discord: Components V2 layout, forms, emojis upload, direct messages
 - [ ] Deployment on Railway
 - [ ] A game with two real accounts
@@ -56,6 +56,7 @@ Before 2032: add the next Tết dates to `domain/season.ts`. Nothing else is pla
 
 | Version | Change |
 | --- | --- |
+| 4.4.2 | The drawing thread frees its memory after every picture |
 | 4.4.1 | Fixes: no repeated pings for a game under way, a limit on losing the shared fund, late anniversaries keep every gift, no names in the global ranking. Drawing moved to a background thread. CI with MongoDB. Clean shutdown on Railway |
 | 4.4.0 | Homes per species instead of one gate, shaded pets, gate renamed home |
 | 4.3.0 | Tết and bầu cua. Tết dates are listed up to 2032 |

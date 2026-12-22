@@ -17,6 +17,9 @@ export class Studio {
   private worker: Worker | null = null;
   private lastId = 0;
   private readonly waiting = new Map<number, Waiting>();
+  /** Jobs the thread has not been given yet. It gets one at a time, so it can free memory in between. */
+  private readonly queue: { id: number; job: ArtJob }[] = [];
+  private busy = false;
   private readonly cache = new Map<string, Promise<Buffer>>();
 
   /** The same picture asked for twice, even at the same moment, is drawn once. */
@@ -33,12 +36,21 @@ export class Studio {
 
   private draw(job: ArtJob): Promise<Buffer> {
     return new Promise((resolve, reject) => {
-      const worker = (this.worker ??= this.start());
       const id = ++this.lastId;
       this.waiting.set(id, { resolve, reject });
-      worker.ref();
-      worker.postMessage({ id, job });
+      this.queue.push({ id, job });
+      this.next();
     });
+  }
+
+  private next(): void {
+    if (this.busy) return;
+    const task = this.queue.shift();
+    if (!task) return void this.worker?.unref();
+    this.busy = true;
+    const worker = (this.worker ??= this.start());
+    worker.ref();
+    worker.postMessage(task);
   }
 
   private start(): Worker {
@@ -46,13 +58,16 @@ export class Studio {
     worker.on('message', ({ id, data, error }: { id: number; data?: Uint8Array; error?: string }) => {
       const waiting = this.waiting.get(id);
       this.waiting.delete(id);
-      if (this.waiting.size === 0) worker.unref();
       if (data) waiting?.resolve(Buffer.from(data.buffer, data.byteOffset, data.byteLength));
       else waiting?.reject(new Error(`Could not draw: ${error}`));
+      this.busy = false;
+      this.next();
     });
     const fail = (error: Error) => {
       if (this.worker !== worker) return;
       this.worker = null;
+      this.busy = false;
+      this.queue.length = 0;
       for (const { reject } of this.waiting.values()) reject(error);
       this.waiting.clear();
     };
