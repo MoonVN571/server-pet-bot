@@ -7,7 +7,7 @@ export type Path = (ctx: Ctx) => void;
 export const COLORS = {
   paper: '#f2e2c0', paperDeep: '#e9c987', white: '#fffaf0',
   ink: '#2a1b18', red: '#c63d2c', gold: '#e3a32c', leaf: '#4c7a5a',
-  stone: '#9aa39b', stonePale: '#c3c8bd', pale: '#dcdccb', dusk: '#87938f', copper: '#b9703f',
+  stone: '#9aa39b', stonePale: '#c3c8bd', pale: '#dcdccb', dusk: '#87938f', copper: '#b9703f', indigo: '#5d7ba0',
 } as const;
 
 const FULL = Math.PI * 2;
