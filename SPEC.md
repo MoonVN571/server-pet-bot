@@ -1,4 +1,4 @@
-# Server Pet Bot: specification (v4.4.1)
+# Server Pet Bot: specification (v5.0)
 
 Two people raise one virtual pet together. A server can raise one of its own next to them. Pets never die: a neglected one runs away until it is coaxed back.
 
@@ -108,6 +108,41 @@ The season runs from the Kitchen Gods' day, 7 days before the lunar new year, to
 
 Played with the pet's coins from a private page (the **Bầu cua** button on the pet panel, or `.baucua`). Bets are 10, 50 or 100. Three dice with deer, gourd, rooster, fish, crab and shrimp are rolled: each die showing the chosen picture wins the bet, none loses it. Each person has 20 rolls a day per pet. In a couple the coins are the shared fund, so every roll is written in the activity, and one person can lose at most 200 coins of it a day, after counting what they won that day.
 
+## Trips and the album
+
+Only a couple's pet travels. A trip is computed when someone uses the pet, so nothing runs on a timer and nobody is pinged when it ends.
+
+**Leaving:** either person picks a place and a length on a private page and the fund pays. The pet has to be past its first form (100 XP), awake, not sulking, at least 40 full, without an event going on, and home with no gifts left to open. The longest trip costs at most 16 fullness, so a pet never runs away on the road. The bot posts the departure in the channel and pings the partner once, unless that person turned reminders off.
+
+**Packing:** the other one can pack something any time before the pet is back.
+
+| Length | Price | Souvenirs | Rare, each | If both packed | XP | Happiness |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 hour | 10 | 1 | 3% | 4.5% | 10 | +10 |
+| 4 hours | 20 | 1 | 8% | 12% | 20 | +15 |
+| 8 hours | 40 | 2 | 8% | 12% | 30 | +20 |
+
+Two trips a day, one of them of 8 hours, counted by the day of departure in Vietnam. At one place, the 15th souvenir in a row without a rare one is rare for sure. A duplicate becomes 10 coins, a rare one 100.
+
+**While it is away** the pet can still be fed and stroked, so the streak goes on; the texts call it a lunch box and a message. News and events wait. The panel shows the place, with the pet as it looked when it left.
+
+**Coming home:** whoever presses the button first opens the bag for both. Gifts wait as long as it takes. Leaving the couple calls a trip off and pays it back; a pet that is already back keeps its gifts.
+
+| Place | Opens at closeness | Souvenirs, the rare one last | Reward for the set |
+| --- | --- | --- | --- |
+| Đồng Tháp | 0 | Lotus seeds, lotus pod, little sampan, golden lotus | Lotus leaf hat |
+| Hội An | 0 | Paper lantern, tò he figure, pottery cup, five-color water lantern | Hội An lantern |
+| Đà Lạt | 30 | Pine cone, strawberry jam, artichoke, blue hydrangea | Wool sweater |
+| Cái Răng floating market | 30 | Pineapple, sample pole, wooden boat, silver oar | Fruit basket |
+| Sa Pa | 100 | Brocade cloth, bamboo flute, chestnuts, wild orchid | Bamboo back basket |
+| Huế | 100 | Sesame candy, poem hat, paper fan, jade seal | Nhật Bình robe |
+| Hạ Long | 250 | Sea snail shell, pebbles, white pearl, black pearl | Diving mask |
+| Phú Quốc | 250 | White sand, pepper, rose myrtle, message in a bottle | Sea bubbles |
+
+Rewards are never sold or dropped by events. A test keeps the pace: about 4 weeks for all sets with two trips every day, about 6 with one long trip a day.
+
+**Album:** every trip leaves a photo, stored as data and drawn again when needed: place, species, stage and outfit at departure, the name, the date and the gifts. Six to a page, for the two people only; one of them can show a single photo in the channel. After the couple has ended, both still find it in the memory garden.
+
 ## Commands
 
 Names are always English; descriptions follow the language of each person. Almost everything else is a button, menu or form.
@@ -118,6 +153,8 @@ Names are always English; descriptions follow the language of each person. Almos
 | `/couple invite` | `invite @someone` | An invitation |
 | `/couple status` | `couple` | Bond, fund, activity, playing, changing species, leaving (private) |
 | `/couple garden` | `garden` | The memory garden (private) |
+| `/trip` | `trip`, `phieuluu` | Plan a trip, or see the one under way (private) |
+| `/album` | `album` | Photos and souvenirs (private) |
 | `/server-pet` | `serverpet` | The pet of the server |
 | `/daily` | `daily` | Check-in and quests (private) |
 | none | `dice`, `baucua` | Bầu cua (private) |
@@ -131,7 +168,7 @@ Names are always English; descriptions follow the language of each person. Almos
 
 **Prefix:** `.` by default, per server, 1-5 characters without spaces or Discord syntax. Mentioning the bot works in place of the prefix, and a bare mention shows the help. Unknown words are ignored. Prefix commands need the Message Content Intent; without it the bot still runs, and slash commands and mentions still work. Messages cannot be private, so private pages are offered behind an Open button.
 
-**Developer tools** only work for the owner or team of the Discord app and for ids in `DEV_IDS`, and only on pets they raise themselves: `dev coins 1000`, `dev xp 500`, `dev item bowTie`, `dev item all`, `dev gate`, `dev fill`, `dev starve`, `dev cooldowns` (also lets a couple play again), `dev streak 6` and `dev closeness 100` (couples only), `dev event`, each optionally followed by `server`. `dev` alone opens a panel.
+**Developer tools** only work for the owner or team of the Discord app and for ids in `DEV_IDS`, and only on pets they raise themselves: `dev coins 1000`, `dev xp 500`, `dev item bowTie`, `dev item all`, `dev gate`, `dev fill`, `dev starve`, `dev cooldowns` (also lets a couple play again), `dev streak 6` and `dev closeness 100`, `dev trip` (the pet is back at once), `dev souvenirs` (couples only), `dev event`, each optionally followed by `server`. `dev` alone opens a panel.
 
 ## Languages
 

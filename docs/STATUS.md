@@ -2,7 +2,7 @@
 
 The place to see what exists, what was checked and what comes next. Update it with every change.
 
-Last updated: 2026-12-22, version 4.4.2
+Last updated: 2026-12-23, version 5.0.0 (branch `v5`, not deployed)
 
 ## Features
 
@@ -17,9 +17,10 @@ Last updated: 2026-12-22, version 4.4.2
 | Server pet, next to couples | Done | Yes |
 | News and events where a pet is used | Done | Yes |
 | Streaks with a monthly pass, gifts at 7, 30, 100 and 365 days, closeness, anniversaries, Read my mind | Done | Yes |
+| Trips to eight places, 32 souvenirs, eight set rewards, album | Done | Yes |
 | Changing species with both agreeing, memory garden, couple ranking by closeness | Done | Yes |
 | A home for each species (room, yard, byre, coop, pond) with five upgrades | Done | Drawn and reviewed by eye |
-| 33 items of seven kinds, three of them only sold at Tết, partner consent from 300 coins | Done | Yes |
+| 41 items of seven kinds, three only sold at Tết and eight only from trips, partner consent from 300 coins | Done | Yes |
 | Tết: countdown, mai branch, red envelopes, lion dance | Done | Yes |
 | Bầu cua: 20 rolls a day, at most 200 coins of a shared fund lost per person and day | Done | Yes |
 | Check-in and daily quests | Done | Yes |
@@ -40,7 +41,7 @@ Last updated: 2026-12-22, version 4.4.2
 
 ## Next
 
-Before 2032: add the next Tết dates to `domain/season.ts`. Nothing else is planned yet. Check the open items above before adding more; the owner chose to build 4.1 and 4.2 first, so they are just as unchecked on Discord.
+Before 2032: add the next Tết dates to `domain/season.ts`. Specs for neighbors, a pet family and a server village are being written. Check the open items above before adding more; the owner chose to build 4.1 and 4.2 first, so they are just as unchecked on Discord.
 
 ## Known limits
 
@@ -56,6 +57,7 @@ Before 2032: add the next Tết dates to `domain/season.ts`. Nothing else is pla
 
 | Version | Change |
 | --- | --- |
+| 5.0.0 | Trips, souvenirs and the album. New collection `v4_photos`; older couples start with an empty collection |
 | 4.4.2 | The drawing thread frees its memory after every picture |
 | 4.4.1 | Fixes: no repeated pings for a game under way, a limit on losing the shared fund, late anniversaries keep every gift, no names in the global ranking. Drawing moved to a background thread. CI with MongoDB. Clean shutdown on Railway |
 | 4.4.0 | Homes per species instead of one gate, shaded pets, gate renamed home |

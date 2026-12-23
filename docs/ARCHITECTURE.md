@@ -20,6 +20,7 @@ Dependencies only point towards `domain`. `test/architecture.test.ts` enforces i
 | What can two people do with their couple? | `domain/couple.ts` |
 | How pictures are drawn without blocking the bot? | `art/studio.ts` sends an `ArtJob` to the thread in `art/worker.ts`; `PanelKit.image` waits for it only when the message is sent |
 | How each species' home looks? | `art/home.ts`, one drawing per species in `HABITATS`; shading in `withVolume` of `art/brush.ts` |
+| Trips, souvenirs and the album? | Rules in `domain/journey.ts` and `domain/places.ts`, kept inside the couple; use cases `travel.ts` and `browse-album.ts`; scenes in `art/places.ts`, souvenirs in `art/souvenirs.ts`; buttons in `components/trip.ts` |
 | Tết and bầu cua? | Rules in `domain/season.ts` and `domain/dice.ts`, use cases `celebrate-tet.ts` and `roll-dice.ts`, buttons in `components/seasonal.ts` |
 | Changing species, the garden and the couple ranking? | `use-cases/change-species.ts`, `use-cases/remember-couples.ts`, panels in `panels/memory-panels.ts` |
 | Streaks, closeness, anniversaries, games? | `domain/bond.ts`, kept inside the couple; rewards are given in `CoupleHousehold.bondAfterCare` and `use-cases/play-together.ts` |

@@ -61,6 +61,7 @@ Kiến trúc nên vừa với dự án. Mấy thứ này không có vì chưa c�
 4. Viết test trước rồi mới code: pet no trên 95 thì từ chối ăn thêm.
 5. Thêm hành động **Tắm** (+5 vui, +5 XP, cooldown 2 giờ). Lớp nào phải đổi, lớp nào không?
 6. Đọc `domain/bond.ts` (chuỗi ngày của bản 4.1). Thêm mốc quà 50 ngày, viết test trước. Vì sao `Bond` không tự gọi `Date.now()`?
+7. Đọc `domain/journey.ts` và `use-cases/travel.ts`. Vì sao ảnh được lưu trước cặp đôi, và vì sao hai người đón pet cùng lúc chỉ nhận quà một lần?
 7. Viết một `PetRepository` lưu ra file JSON và cho nó chạy qua `test/game.test.ts`.
 
 ## Câu hỏi tự kiểm tra

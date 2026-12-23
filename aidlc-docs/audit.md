@@ -42,3 +42,7 @@
 | 2026-12-22 | 200 coins a day is the most one person can lose of a shared fund | Purchases from 300 coins need consent, so a gamble must not get around that |
 | 2026-12-22 | The global ranking shows no names | Pet names are free text, and a word list would always miss some |
 | 2026-12-22 | Pictures as lazy streams | Panels stay simple functions, and nothing is drawn for a message that is never sent |
+| 2026-12-23 | 5.0 trips and album, built on branch `v5` in small commits | The owner approved the spec and wants few conflicts with `main` |
+| 2026-12-23 | A trip lives in the couple's document, next to the fund | Paying, gifts and coins are one write, so a crash cannot split them |
+| 2026-12-23 | Photos are stored as data under couple and trip number | Small, and saving one twice changes nothing |
+| 2026-12-23 | Drop rates halved after a simulation | The first numbers finished all sets in two weeks |
