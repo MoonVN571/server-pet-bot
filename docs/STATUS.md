@@ -41,7 +41,7 @@ Last updated: 2026-12-23, version 5.0.0 (branch `v5`, not deployed)
 
 ## Next
 
-Before 2032: add the next Tết dates to `domain/season.ts`. Specs for neighbors, a pet family and a server village are being written. Check the open items above before adding more; the owner chose to build 4.1 and 4.2 first, so they are just as unchecked on Discord.
+Before 2032: add the next Tết dates to `domain/season.ts`. Drafts for 5.1 neighbors, 5.2 a pet family and 6.0 a server village are in [docs/specs](specs/README.vi.md) (Vietnamese), waiting for approval. Once one is built, its rules move to `SPEC.md`. Check the open items above before adding more; the owner chose to build 4.1 and 4.2 first, so they are just as unchecked on Discord.
 
 ## Known limits
 
