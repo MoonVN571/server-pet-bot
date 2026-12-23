@@ -1,6 +1,6 @@
 # Bàn giao: 2026-12-23
 
-Dành cho phiên Claude Code tiếp theo trên PC. File này là ảnh chụp tại một thời điểm; khi khác với [STATUS.md](STATUS.md) hoặc code thì tin STATUS và code. Xóa file này khi đã bắt nhịp xong.
+Dành cho phiên tiếp theo trên PC, chạy trong Orca hoặc trực tiếp bằng Claude Code. File này là ảnh chụp tại một thời điểm; khi khác với [STATUS.md](STATUS.md) hoặc code thì tin STATUS và code. Xóa file này khi đã bắt nhịp xong.
 
 ## Đang ở đâu
 
@@ -55,6 +55,26 @@ npm test
 Cần Node 22.13 trở lên. Đã có sẵn repo thì `git fetch` rồi `git switch v5`. Để chạy bot, chép `.env.example` thành `.env` và điền `DISCORD_TOKEN`, `MONGODB_URI`. Cách cài và vận hành: [README](../README.md), [runbook](../aidlc-docs/operations/runbook.md).
 
 Thử nhanh chuyến đi, với pet mình đang nuôi: `.dev xp 100`, `.dev coins 100`, `/trip`, rồi `.dev trip` cho pet về ngay. Lệnh có dấu chấm cần bật Message Content Intent.
+
+## Khi dùng Orca
+
+Mỗi việc nằm trong một worktree riêng, nên cần để ý:
+
+- Tạo worktree **từ `v5`**, không từ `main`. `main` còn là bản 4.4.2 và chưa có file này.
+- Worktree mới chưa có `node_modules` và `.env`: chạy `npm ci`, rồi chép `.env` vào nếu cần chạy bot.
+- Chỉ chạy **một** bot cho mỗi token và database. Khóa dữ liệu nằm trong bộ nhớ của một tiến trình, nên hai bot chung database có thể ghi đè nhau và trả lời hai lần.
+- Chưa làm bước tách file theo tính năng (việc số 3 ở trên) thì chưa nên cho nhiều agent code song song: chúng sẽ cùng sửa file chữ, `app.ts` và `pages.ts`.
+
+## Ý tưởng đã nêu, chưa chọn
+
+Chủ dự án hỏi thêm tính năng ngày 2026-12-23. Chưa ý nào được duyệt, chưa có spec:
+
+- **Đề xuất làm trước:** câu hỏi mỗi ngày (cả hai trả lời xong mới thấy đáp án của nhau) và thư hẹn ngày mở. Cả hai lưu chữ riêng tư: chỉ hai người xem, xóa được bất cứ lúc nào, tự xóa khi rời đôi.
+- Nhỏ: tính cách pet, ngày kỷ niệm tự đặt, danh hiệu.
+- Vừa: vườn và nấu ăn, tự trang trí nhà, thêm mini game cho hai người, ảnh tổng kết tháng.
+- Theo mùa: Trung thu, Valentine.
+
+Khi được chọn thì viết spec nháp vào `docs/specs` trước, duyệt xong mới code.
 
 ## Dễ vấp
 
