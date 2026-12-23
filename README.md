@@ -49,7 +49,7 @@ Never commit `.env`. On Railway, set these under **Variables** and keep a single
 | For | Read |
 | --- | --- |
 | What is done and what is next | [docs/STATUS.md](docs/STATUS.md) |
-| The rules of the game | [SPEC.md](SPEC.md) |
+| The rules of the game | [docs/SPEC.md](docs/SPEC.md) |
 | How the code is built | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | Học kiến trúc qua dự án này | [docs/LEARNING.vi.md](docs/LEARNING.vi.md) |
 | Why things are the way they are | [aidlc-docs](aidlc-docs/aidlc-state.md) |

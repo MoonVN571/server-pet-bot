@@ -4,6 +4,6 @@ A lightweight take on the [AI-DLC workflow](https://github.com/awslabs/aidlc-wor
 
 | Phase | Output | Status for v5.0 |
 | --- | --- | --- |
-| Inception | [SPEC.md](../SPEC.md) | Done |
+| Inception | [SPEC.md](../docs/SPEC.md) | Done |
 | Construction | [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md) and the code | Done, open checks in [docs/STATUS.md](../docs/STATUS.md) |
 | Operations | [runbook.md](operations/runbook.md) | Waiting for the first live check |

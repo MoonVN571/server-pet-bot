@@ -3,12 +3,12 @@
 Start here:
 
 1. [docs/STATUS.md](docs/STATUS.md): what exists, what was checked, what is next
-2. [SPEC.md](SPEC.md): how the game works
+2. [docs/SPEC.md](docs/SPEC.md): how the game works
 3. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): where things are, and the rules that keep data safe
 
 ## Rules
 
-- Change the spec, the status page and the code together.
+- Change the spec, the status page and the code together. Files in `docs/specs` are history or drafts; only `docs/SPEC.md` holds.
 - Game rules belong in `domain`. Pass time and randomness in; `Date.now()` and `Math.random()` are not allowed in `domain` or `application`.
 - Change stored data only inside `KeyedMutex`, with keys in the documented order.
 - Panels build messages and change nothing. Handlers validate button ids, call one use case and show the result.
