@@ -1,8 +1,11 @@
 // Regenerates everything in assets/ from the drawing code. Run with `npm run art`.
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { PLACE_IDS, PLACES, souvenirsOf, SOUVENIR_IDS } from '../src/domain/places.ts';
+import { SPECIES } from '../src/domain/species.ts';
+import { ITEMS } from '../src/domain/wardrobe.ts';
 import { ICON_IDS, renderAvatar, renderIcon } from '../src/presentation/art/icons.ts';
-import { renderGrowthChart, renderLineup, renderPetCard, renderGarden, renderPetGif, renderWardrobeChart, type CardData } from '../src/presentation/art/pet-card.ts';
+import { renderGrowthChart, renderLineup, renderPetCard, renderAlbum, renderCollection, renderGarden, renderPetGif, renderPhoto, type PhotoData, renderWardrobeChart, type CardData } from '../src/presentation/art/pet-card.ts';
 
 rmSync('assets', { recursive: true, force: true });
 mkdirSync('assets/emojis', { recursive: true });
@@ -57,3 +60,13 @@ writeFileSync('assets/pet-dressed.gif', renderPetGif({
 writeFileSync('assets/pet-tet.png', renderPetCard({
   ...cards[4]!, species: 'dog', stage: 'adult', tet: true, outfit: { body: 'aoDai', held: 'redEnvelope' },
 }));
+
+// Trips
+const visits: PhotoData[] = PLACE_IDS.map((place, i) => ({
+  place, species: SPECIES[i % SPECIES.length]!, stage: (['adult', 'teen', 'legend', 'baby'] as const)[i % 4]!, outfit: { [ITEMS[PLACES[place].reward].slot]: PLACES[place].reward },
+  gifts: souvenirsOf(place).slice(2),
+}));
+writeFileSync('assets/trip-photo.png', renderPhoto(visits[1]!));
+writeFileSync('assets/album-preview.png', renderAlbum(visits.slice(0, 6)));
+writeFileSync('assets/collection-preview.png', renderCollection(SOUVENIR_IDS.filter((_, i) => i < 6 || i % 3 === 0)));
+writeFileSync('assets/pet-away.gif', renderPetGif({ ...cards[4]!, species: 'cat', stage: 'adult', state: 'normal', night: false, place: 'dongThap', outfit: { head: 'lotusLeaf' } }));
