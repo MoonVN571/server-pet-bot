@@ -39,6 +39,8 @@ export abstract class Household {
   /** How many different people have to coax the pet back. */
   abstract readonly coaxersNeeded: number;
 
+  /** On a trip. It can still be cared for, but nothing happens at home. */
+  abstract isAway(now: number): boolean;
   abstract earn(coins: number): void;
   abstract spend(coins: number): boolean;
   /** Extra share for caring at the same time as the other one, for example 0.5. */
@@ -67,6 +69,7 @@ export class ServerHousehold extends Household {
   get sharesCoins() { return false; }
   get coaxersNeeded() { return this.guild.coaxersNeeded; }
 
+  isAway() { return false; }
   earn(coins: number) { this.member.earn(coins); }
   spend(coins: number) { return this.member.spend(coins); }
   togetherBonus() { return 0; }
@@ -108,6 +111,7 @@ export class CoupleHousehold extends Household {
   get sharesCoins() { return true; }
   get coaxersNeeded() { return 2; }
 
+  isAway(now: number) { return this.couple.journey.isAway(now); }
   earn(coins: number) { this.couple.earn(coins); }
   spend(coins: number) { return this.couple.spend(coins); }
   togetherBonus(now: number) { return this.couple.caredBy(this.user.id, now) ? TOGETHER_BONUS : 0; }
@@ -181,6 +185,8 @@ export class Households {
     const pet = await this.store.pets.find(couple.id);
     if (couple.phase === 'choosing' || !pet) return { kind: 'choosing' };
     pet.advanceTo(now, couple.pauses);
+    // Souvenirs and items are stored apart; this hands over an item that a crash in between left out.
+    for (const reward of couple.journey.rewards) pet.receive(reward);
     return new CoupleHousehold(pet, user, couple, this.store);
   }
 }

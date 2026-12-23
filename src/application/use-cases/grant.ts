@@ -5,7 +5,7 @@ import { CoupleHousehold, type Actor, type Household, type Households, type Home
 export type Gift =
   | { kind: 'coins' | 'xp' | 'streak' | 'closeness'; amount: number }
   | { kind: 'items'; items: readonly ItemId[] }
-  | { kind: 'gate' | 'fill' | 'starve' | 'cooldowns' };
+  | { kind: 'gate' | 'fill' | 'starve' | 'cooldowns' | 'trip' | 'souvenirs' };
 
 export const ALL_ITEMS: Gift = { kind: 'items', items: ITEM_IDS };
 const MAX_AMOUNT = 1_000_000;
@@ -39,8 +39,20 @@ export class Grant {
         return void pet.apply({ fullness: 100, happiness: 100, xp: 0 });
       case 'starve': return pet.starve();
       case 'cooldowns':
-        if (home instanceof CoupleHousehold) home.couple.bond.resetGame();
+        if (home instanceof CoupleHousehold) {
+          home.couple.bond.resetGame();
+          home.couple.journey.resetDay();
+        }
         return home.cooldowns.clear();
+      case 'trip':
+        if (home instanceof CoupleHousehold) home.couple.journey.finishNow(now);
+        return;
+      case 'souvenirs':
+        if (home instanceof CoupleHousehold) {
+          home.couple.journey.collectAll();
+          for (const reward of home.couple.journey.rewards) pet.receive(reward);
+        }
+        return;
       case 'streak': case 'closeness':
         if (home instanceof CoupleHousehold) home.couple.bond.boost(gift.kind, Math.trunc(gift.amount) || 0, now);
         return;

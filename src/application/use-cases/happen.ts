@@ -16,7 +16,7 @@ export class Happen {
     if (!(await this.guilds.find(actor.guildId)).momentsEnabled) return null;
     const result = await this.households.open<Moment | null>(ref, actor, now, async (home) => {
       const { pet } = home;
-      if (!pet.isMomentDue(now)) return null;
+      if (home.isAway(now) || !pet.isMomentDue(now)) return null;
       pet.momentHappened(now, this.random());
       const calm = pet.ranAway || pet.state === 'asleep';
       const moment: Moment = !calm && this.random() < EVENT_CHANCE ? this.event(home, now) : { kind: 'talk', home };

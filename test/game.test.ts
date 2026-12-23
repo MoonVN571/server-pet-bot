@@ -3,8 +3,22 @@ import { randomUUID } from 'node:crypto';
 import { mock, test } from 'node:test';
 import { MongoClient } from 'mongodb';
 import type { Store } from '../src/app.ts';
+import { Households } from '../src/application/households.ts';
+import { KeyedMutex } from '../src/application/keyed-mutex.ts';
+import { BrowseAlbum } from '../src/application/use-cases/browse-album.ts';
+import { Travel } from '../src/application/use-cases/travel.ts';
 import { openDatabase } from '../src/infrastructure/mongo/database.ts';
 import { DAY, HOUR, idsOf, memoryStore, MIN, NOON, play, raise, textOf, type Game } from './support.ts';
+
+/** The trip use cases on their own, without buttons. */
+function travelling(store: Store) {
+  const households = new Households(store, new KeyedMutex());
+  return {
+    travel: new Travel(households, store.photos, store.users, () => 0.99),
+    album: new BrowseAlbum(store.couples, store.photos),
+    as: (userId: string) => ({ guildId: 'g', userId, canManage: false }),
+  };
+}
 
 /** Plays the whole bot through its buttons, with a clock the test controls. */
 function suite(label: string, skip: boolean, withStore: (run: (store: Store) => Promise<void>) => Promise<void>) {
@@ -316,6 +330,74 @@ function suite(label: string, skip: boolean, withStore: (run: (store: Store) => 
     mock.timers.setTime(Date.parse('2027-03-01T12:00:00+07:00'));
     assert.match(textOf(await game.click('a', `wardrobe:buy:${id}:banhChung`)), /only sold around Tết/);
     assert.match(textOf(await game.click('a', `wardrobe:pick:${id}`, { values: ['aoDai'] })), /only sold around Tết/);
+  });
+
+  scenario('a trip is paid once, opened once, and leaves a photo', async (game, store) => {
+    const id = await raise(game);
+    const { travel, album, as } = travelling(store);
+    const ready = async (stats = { fullness: 100, happiness: 100, xp: 500 }) => {
+      const pet = (await store.pets.find(id))!;
+      pet.advanceTo(Date.now());
+      pet.apply(stats);
+      await store.pets.save(pet);
+      const couple = (await store.couples.find(id))!;
+      couple.earn(100);
+      await store.couples.save(couple);
+    };
+    await ready();
+    const start = await coins(store, id);
+    const both = await Promise.all([travel.depart(id, as('a'), 'hoiAn', 8, Date.now()), travel.depart(id, as('b'), 'hoiAn', 8, Date.now())]);
+    assert.deepEqual(both.map((r) => r.kind).sort(), ['left', 'refused']);
+    assert.equal(await coins(store, id), start - 40);
+    assert.equal((await travel.depart(id, as('c'), 'hoiAn', 1, Date.now())).kind, 'notYours');
+
+    // The streak goes on while the pet is away.
+    await game.click('a', `care:feed:${id}`);
+    assert.match(textOf(await game.click('b', `care:feed:${id}`)), /1 day\*\* in a row/);
+    const fund = await coins(store, id);
+
+    assert.equal((await travel.welcome(id, as('a'), Date.now())).kind, 'away');
+    mock.timers.tick(8 * HOUR);
+    const opened = await Promise.all(['a', 'b'].map((who) => travel.welcome(id, as(who), Date.now())));
+    assert.deepEqual(opened.map((r) => r.kind).sort(), ['home', 'noTrip']);
+    assert.equal(await coins(store, id), fund + 10); // two gifts of the same kind
+    const page = (await album.page(id, 'b'))!;
+    assert.deepEqual([page.total, page.photos[0]!.place, page.photos[0]!.name, page.photos[0]!.gifts.length], [1, 'hoiAn', 'Mochi', 2]);
+    assert.equal(await album.page(id, 'c'), null);
+    assert.equal(await album.photo(id, 'c', 1), null);
+    assert.equal((await album.photo(id, 'a', 1))!.hours, 8);
+  });
+
+  scenario('leaving calls a trip off and pays it back; the album stays', async (game, store) => {
+    const id = await raise(game);
+    const { travel, album, as } = travelling(store);
+    const pet = (await store.pets.find(id))!;
+    pet.apply({ fullness: 100, happiness: 100, xp: 500 });
+    await store.pets.save(pet);
+    const couple = (await store.couples.find(id))!;
+    couple.earn(100);
+    await store.couples.save(couple);
+    await travel.depart(id, as('a'), 'dongThap', 1, Date.now());
+    mock.timers.tick(HOUR);
+    await travel.welcome(id, as('b'), Date.now());
+    const before = await coins(store, id);
+    await travel.depart(id, as('b'), 'dongThap', 8, Date.now());
+    await game.click('a', 'couple:goodbye');
+    assert.equal(await coins(store, id), before);
+    assert.equal((await store.couples.find(id))!.journey.trip, null);
+    mock.timers.tick(8 * DAY);
+    await game.slash('a', 'pet'); // closes the couple
+    assert.equal((await album.page(id, 'a'))!.total, 1);
+  });
+
+  scenario('an item that was lost between two writes is handed over later', async (game, store) => {
+    const id = await raise(game);
+    const couple = (await store.couples.find(id))!;
+    couple.journey.collectAll();
+    await store.couples.save(couple);
+    assert.equal((await store.pets.find(id))!.owns('seaBubbles'), false);
+    await game.click('a', `care:feed:${id}`);
+    assert.equal((await store.pets.find(id))!.owns('seaBubbles'), true);
   });
 
   scenario('developers can grant, others cannot', async (game, store) => {
