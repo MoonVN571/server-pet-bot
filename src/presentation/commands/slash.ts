@@ -27,6 +27,8 @@ export const SLASH_COMMANDS = [
         .addChoices(RELATIONS.map((relation) => ({ name: en.relations[relation], name_localizations: { vi: vi.relations[relation] }, value: relation })))))
     .addSubcommand((s) => named(s, 'status', ...help('couple')))
     .addSubcommand((s) => named(s, 'garden', ...help('garden'))),
+  command('trip', ...help('trip')),
+  command('album', ...help('album')),
   command('server-pet', ...help('serverpet')),
   command('daily', ...help('daily')),
   command('leaderboard', ...help('top')),

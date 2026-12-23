@@ -54,7 +54,7 @@ function giftFrom(kind: string | undefined, value: string | undefined): Gift | n
     case 'item': case 'items':
       if (kind === 'items' || value === 'all') return ALL_ITEMS;
       return isItem(value) ? { kind: 'items', items: [value] } : null;
-    case 'gate': case 'fill': case 'starve': case 'cooldowns': return { kind };
+    case 'gate': case 'fill': case 'starve': case 'cooldowns': case 'trip': case 'souvenirs': return { kind };
     default: return null;
   }
 }

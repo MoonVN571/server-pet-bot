@@ -14,7 +14,7 @@ export function leaderboardPanel(kit: PanelKit, t: Messages, members: readonly M
 }
 
 const SLASH: Record<keyof Messages['help']['commands'], string | null> = {
-  pet: '/pet', invite: '/couple invite', couple: '/couple status', garden: '/couple garden', dice: null, feed: null, stroke: null, daily: '/daily',
+  pet: '/pet', invite: '/couple invite', couple: '/couple status', garden: '/couple garden', dice: null, trip: '/trip', album: '/album', feed: null, stroke: null, daily: '/daily',
   serverpet: '/server-pet', top: '/leaderboard', profile: '/profile', setup: '/setup',
 };
 
@@ -61,6 +61,8 @@ export function devPanel(kit: PanelKit, t: Messages, home: Household, prefix: st
         ...(id === 'server' ? [] : [
           kit.button(`dev:streak:${id}:6`, '+6', 'streak'),
           kit.button(`dev:closeness:${id}:100`, '+100', 'heart'),
+          kit.button(`dev:trip:${id}`, t.dev.tripHome, 'trip'),
+          kit.button(`dev:souvenirs:${id}`, t.dev.souvenirs, 'album'),
         ]),
       ))
       .addTextDisplayComponents(kit.text(`-# ${t.dev.usage(prefix).replace('\n', '\n-# ')}`))],

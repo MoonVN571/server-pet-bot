@@ -21,7 +21,7 @@ for (const locale of ['en-US', 'vi']) {
 
     const seen = new Set<string>();
     const menus: Record<string, Click> = {
-      'home:pick': { values: ['bowl'] }, 'wardrobe:pick': { values: ['lotusCrown'] }, 'wardrobe:slot': { values: ['aura'] }, 'setup:coaxers': { values: ['2'] }, 'invite:pick': { pick: { id: 'x' } },
+      'home:pick': { values: ['bowl'] }, 'wardrobe:pick': { values: ['lotusCrown'] }, 'wardrobe:slot': { values: ['aura'] }, 'trip:place': { values: ['hoiAn'] }, 'album:look': { values: ['1'] }, 'setup:coaxers': { values: ['2'] }, 'invite:pick': { pick: { id: 'x' } },
     };
     const explore = async (userId: string, sent: Sent[]): Promise<void> => {
       for (const { payload, how } of sent) {
@@ -49,7 +49,7 @@ for (const locale of ['en-US', 'vi']) {
     await explore('dev', await game.write('dev', '!dev'));
     await explore('lonely', await game.slash('lonely', 'pet'));
     await explore('lonely', await game.slash('lonely', 'couple invite', { member: 'friend' }));
-    for (const prefix of ['care', 'open', 'home', 'wardrobe', 'quests', 'rename', 'couple', 'profile', 'setup', 'prefix', 'dev', 'event', 'invite']) {
+    for (const prefix of ['care', 'open', 'home', 'wardrobe', 'quests', 'rename', 'couple', 'profile', 'setup', 'prefix', 'dev', 'event', 'invite', 'trip', 'album']) {
       assert.ok([...seen].some((key) => key.startsWith(`${prefix}:`)), `${prefix} was never reached`);
     }
   });

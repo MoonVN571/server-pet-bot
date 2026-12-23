@@ -400,6 +400,58 @@ function suite(label: string, skip: boolean, withStore: (run: (store: Store) => 
     assert.equal((await store.pets.find(id))!.owns('seaBubbles'), true);
   });
 
+  scenario('a whole trip through the buttons: plan, leave, pack, come home, album', async (game, store) => {
+    const id = await raise(game, 'dev', 'b');
+    await game.click('dev', `dev:xp:${id}:100`);
+    await game.click('dev', `dev:coins:${id}:100`);
+    const plan = await game.click('dev', `open:trip:${id}`);
+    assert.ok(plan[0]!.hidden);
+    assert.match(textOf(await game.click('dev', `trip:place:${id}:4`, { values: ['saPa'] })), /opens once you two are \*\*Close/);
+    assert.ok(!(await game.click('dev', `trip:go:${id}:saPa:4`)).some((s) => s.how === 'followUp')); // an old button cannot get around it
+    assert.match(textOf(await game.click('dev', `trip:plan:${id}:hoiAn:8`)), /Hội An\*\* · 0\/4/);
+
+    const left = await game.click('dev', `trip:go:${id}:hoiAn:8`);
+    const post = left.find((s) => s.how === 'followUp')!;
+    assert.deepEqual(post.payload.allowedMentions, { users: ['b'] });
+    assert.match(textOf([post]), /Mochi\*\* is off to Hội An/);
+    assert.match(textOf(await game.slash('b', 'pet')), /On a trip to \*\*Hội An/);
+    assert.match(textOf(await game.click('b', `care:feed:${id}`)), /sent a lunch box/);
+    assert.match(textOf(await game.click('b', `trip:pack:${id}`)), /You both packed/);
+    assert.match(textOf(await game.click('dev', `trip:pack:${id}`)), /already packed/);
+    assert.ok((await game.click('c', `trip:pack:${id}`))[0]!.hidden);
+    assert.match(textOf(await game.click('b', `trip:open:${id}`)), /Not back yet/);
+
+    await game.click('dev', `dev:trip:${id}`);
+    assert.ok(idsOf(await game.slash('b', 'pet')).includes(`trip:open:${id}`));
+    const home = textOf(await game.click('b', `trip:open:${id}`));
+    assert.match(home, /home from Hội An/);
+    assert.match(home, /Pottery cup\*\* · new/);
+    assert.match(textOf(await game.click('dev', `trip:open:${id}`)), /no trip to look after/);
+
+    assert.match(textOf(await game.click('b', `open:album:${id}`)), /1 photo · page 1\/1/);
+    assert.match(textOf(await game.click('b', `album:look:${id}:0`, { values: ['1'] })), /Pottery cup/);
+    assert.match(textOf(await game.click('b', `album:share:${id}:1`)), /shows a photo/);
+    for (const page of [`open:album:${id}`, `album:page:${id}:0`, `album:set:${id}`, `album:share:${id}:1`]) assert.match(textOf(await game.click('c', page)), /two other people/, page);
+    await game.click('dev', `dev:souvenirs:${id}`);
+    assert.match(textOf(await game.click('b', `album:set:${id}`)), /32\/32 found/);
+    assert.ok((await store.pets.find(id))!.owns('courtRobe'));
+
+    await game.click('b', 'couple:goodbye');
+    mock.timers.tick(8 * DAY);
+    const garden = await game.slash('b', 'couple garden');
+    assert.ok(idsOf(garden).includes('album:of:any'));
+    assert.match(textOf(await game.click('b', 'album:of:any', { values: [id] })), /1 photo/);
+  });
+
+  scenario('whoever turned reminders off is not called when the pet leaves', async (game) => {
+    const id = await raise(game, 'dev', 'b');
+    await game.click('dev', `dev:xp:${id}:100`);
+    await game.click('dev', `dev:coins:${id}:100`);
+    await game.click('b', 'profile:reminders:off');
+    const left = await game.click('dev', `trip:go:${id}:dongThap:1`);
+    assert.deepEqual(left.find((s) => s.how === 'followUp')!.payload.allowedMentions, { users: [] });
+  });
+
   scenario('developers can grant, others cannot', async (game, store) => {
     const id = await raise(game, 'dev', 'b');
     for (const line of ['.dev coins 1000', '.dev coins -100', '.dev xp 500', '.dev item bowTie', '.dev item all', '.dev gate', '.dev cooldowns']) await game.write('dev', line);

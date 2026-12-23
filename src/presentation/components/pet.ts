@@ -41,9 +41,9 @@ export class CareHandler implements ComponentHandler {
 /** Shared with the text commands that do the same. */
 export function careNote(
   kit: PanelKit, t: Context['t'], { user }: Context, action: 'feed' | 'stroke',
-  { coins, together, bond }: { coins: number; together: boolean; bond: BondNews | null },
+  { home, coins, together, bond }: { home: Household; coins: number; together: boolean; bond: BondNews | null },
 ): string {
-  const lines = [t.care[action === 'feed' ? 'fed' : 'stroked'](String(user), `+${kit.coins(coins)}`), together ? t.care.together : ''];
+  const lines = [(home.isAway(Date.now()) ? t.trip : t.care)[action === 'feed' ? 'fed' : 'stroked'](String(user), `+${kit.coins(coins)}`), together ? t.care.together : ''];
   if (bond) lines.push(...bondLines(kit, t, bond));
   return lines.filter(Boolean).join('\n');
 }

@@ -1,7 +1,8 @@
 import type { Couples } from '../application/couples.ts';
-import { Household, type HomeRef, type Households } from '../application/households.ts';
+import { CoupleHousehold, Household, type HomeRef, type Households } from '../application/households.ts';
 import type { GuildRepository, MemberRepository, PetRepository, UserRepository } from '../application/ports.ts';
 import type { EarnDaily } from '../application/use-cases/earn-daily.ts';
+import type { BrowseAlbum } from '../application/use-cases/browse-album.ts';
 import type { RollDice } from '../application/use-cases/roll-dice.ts';
 import type { RememberCouples } from '../application/use-cases/remember-couples.ts';
 import type { ManageCouple } from '../application/use-cases/manage-couple.ts';
@@ -10,13 +11,15 @@ import { activityPanel, choosePanel, couplePanel, profilePanel, soloPanel } from
 import { homePanel } from './panels/home-panel.ts';
 import { devPanel, leaderboardPanel } from './panels/info-panels.ts';
 import type { PanelKit, View } from './panels/kit.ts';
+import { albumPanel } from './panels/album-panels.ts';
+import { planPanel, tripPanel } from './panels/trip-panels.ts';
 import { dicePanel } from './panels/dice-panel.ts';
 import { gardenPanel, rankingPanel } from './panels/memory-panels.ts';
 import { questsPanel } from './panels/quests-panel.ts';
 import { settingsPanel } from './panels/settings-panel.ts';
 import { wardrobePanel } from './panels/wardrobe-panel.ts';
 
-export const PAGE_IDS = ['home', 'wardrobe', 'dice', 'quests', 'activity', 'top', 'couples', 'couple', 'garden', 'profile', 'setup', 'dev'] as const;
+export const PAGE_IDS = ['home', 'wardrobe', 'dice', 'trip', 'album', 'quests', 'activity', 'top', 'couples', 'couple', 'garden', 'profile', 'setup', 'dev'] as const;
 export type PageId = (typeof PAGE_IDS)[number];
 export const isPage = (value: string | undefined): value is PageId => PAGE_IDS.includes(value as PageId);
 
@@ -38,6 +41,7 @@ export class Pages {
     private readonly daily: EarnDaily,
     private readonly memories: RememberCouples,
     private readonly dice: RollDice,
+    private readonly album: BrowseAlbum,
     private readonly store: { guilds: GuildRepository; members: MemberRepository; pets: PetRepository; users: UserRepository },
     private readonly abilities: Abilities,
   ) {}
@@ -54,6 +58,15 @@ export class Pages {
         if (page === 'dev') return devPanel(kit, t, home, await context.prefix(), note);
         if (page === 'dice') return dicePanel(kit, t, home, this.dice.allowance(home, now), undefined, undefined, note);
         return page === 'home' ? homePanel(kit, t, home, now, undefined, note) : wardrobePanel(kit, t, home, now, { note });
+      }
+      case 'trip': {
+        const home = await this.households.load(ref, actor, now);
+        if (!(home instanceof CoupleHousehold)) return home instanceof Household ? t.unavailable.noCouple : t.unavailable[home.kind];
+        return home.couple.journey.trip ? tripPanel(kit, t, home, now) : planPanel(kit, t, home, now, { note });
+      }
+      case 'album': {
+        const album = ref === 'server' ? null : await this.album.page(ref.coupleId, actor.userId);
+        return album ? albumPanel(kit, t, album) : ref === 'server' ? t.unavailable.noCouple : t.unavailable.notYours;
       }
       case 'quests': return questsPanel(kit, t, await this.daily.view(actor, now), now, note);
       case 'top': return leaderboardPanel(kit, t, await this.store.members.top(actor.guildId, LEADERBOARD_SIZE));

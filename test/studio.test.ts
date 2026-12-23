@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { MessagePayload } from 'discord.js';
+import { PLACE_IDS, souvenirsOf, type PlaceId } from '../src/domain/places.ts';
 import { draw } from '../src/presentation/art/jobs.ts';
 import { Studio } from '../src/presentation/art/studio.ts';
 import { InFlight } from '../src/presentation/in-flight.ts';
@@ -20,6 +21,15 @@ test('a failed picture is reported, not remembered, and the next one still works
   const studio = new Studio();
   await assert.rejects(studio.render({ kind: 'garden', pets: [{ species: 'dragon', stage: 'teen', outfit: {} }] } as never), /Could not draw/);
   assert.ok((await studio.render({ kind: 'lineup' })).length > 0);
+});
+
+test('photos, albums and the collection can be drawn for every place and size', () => {
+  const photo = (place: PlaceId) => ({ place, species: 'carp', stage: 'teen', outfit: { back: 'wings' }, gifts: souvenirsOf(place) }) as const;
+  const sizes = new Set<string>();
+  for (const place of PLACE_IDS) sizes.add(draw({ kind: 'photo', photo: { ...photo(place), gifts: [...photo(place).gifts] } }).toString('base64'));
+  for (let n = 1; n <= 6; n++) sizes.add(draw({ kind: 'album', photos: PLACE_IDS.slice(0, n).map((place) => ({ ...photo(place), gifts: [] })) }).toString('base64'));
+  sizes.add(draw({ kind: 'collection', owned: [] }).toString('base64'));
+  assert.equal(sizes.size, PLACE_IDS.length + 6 + 1);
 });
 
 test('the bot can do other work while a picture is drawn', async () => {

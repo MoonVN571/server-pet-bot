@@ -18,6 +18,10 @@ export function gardenPanel(kit: PanelKit, t: Messages, userId: string, garden: 
   const container = kit.container(ACCENT.leaf, `## ${t.garden.title}`, t.garden.intro)
     .addMediaGalleryComponents(gallery)
     .addTextDisplayComponents(kit.text(lines.join('\n')));
+  const albums = garden.filter(({ couple }) => couple.journey.total > 0);
+  if (albums.length) {
+    container.addActionRowComponents(kit.menu('album:of:any', t.album.of, albums.map(({ couple, pet }) => ({ value: couple.id, label: pet.name, icon: pet.species }))));
+  }
   return { components: [container], files: [file] };
 }
 

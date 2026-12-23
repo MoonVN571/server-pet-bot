@@ -7,7 +7,7 @@ import { stageAfter } from '../../domain/stage.ts';
 import type { Reaction } from '../art/pet-card.ts';
 import type { Messages } from '../i18n/index.ts';
 import { encodeRef } from '../refs.ts';
-import { ACCENT, petName, type PanelKit, type View } from './kit.ts';
+import { ACCENT, petName, relative, type PanelKit, type View } from './kit.ts';
 
 const STATE_ACCENT: Record<PetState, number> = {
   normal: ACCENT.leaf, hungry: ACCENT.gold, sulking: ACCENT.red, asleep: ACCENT.stone, ranAway: ACCENT.stone,
@@ -34,7 +34,9 @@ export function petPanel(kit: PanelKit, t: Messages, { pet, ref, coaxersNeeded, 
   const next = stageAfter(pet.xp);
   const mood = t.states[state];
   const id = encodeRef(ref);
-  const { file, gallery } = kit.animation(pet, now, `${pet.name}: ${mood.label}`, reaction);
+  const journey = couple?.journey;
+  const away = journey?.isAway(now) ? journey.trip : null;
+  const { file, gallery } = kit.animation(pet, now, `${pet.name}: ${mood.label}`, reaction, away);
 
   const keepers = couple
     ? `${kit.icon('heart')} ${couple.members.map(userMention).join(' & ')} · ${t.relations[couple.relation]}`
@@ -45,6 +47,8 @@ export function petPanel(kit: PanelKit, t: Messages, { pet, ref, coaxersNeeded, 
     `${kit.icon('bowl')} ${t.card.fullness} ${points(pet.fullness)}/100 · ${kit.icon('heart')} ${t.card.happiness} ${points(pet.happiness)}/100`,
     `${kit.icon('xp')} ${next ? t.card.xpToNext(pet.xp, next.xp - pet.xp, stages[next.id]) : t.card.xpMax(pet.xp)}`,
     couple ? `${kit.icon('streak')} ${t.bond.short(couple.bond.streakAt(now), t.bond.levels[couple.bond.level]!)}` : '',
+    away ? `${kit.icon('trip')} ${t.trip.away(t.places[away.place], relative(journey!.returnsAt!))}` : '',
+    journey?.isWaiting(now) ? `${kit.icon('trip')} ${t.trip.openIt}` : '',
     tetDay === null ? '' : tetDay < 0 ? `${kit.icon('redEnvelope')} ${t.tet.soon(-tetDay)}` : `${kit.icon('redEnvelope')} ${t.tet.greeting}`,
     pet.ranAway ? `${kit.icon('heart')} ${t.card.coaxers(pet.coaxers.length, coaxersNeeded)}` : '',
   ];
@@ -61,7 +65,7 @@ export function petPanel(kit: PanelKit, t: Messages, { pet, ref, coaxersNeeded, 
     ? kit.button(`open:activity:${id}`, t.buttons.activity, 'asleep')
     : kit.button(`open:top:${id}`, t.buttons.top, 'first');
 
-  const container = kit.container(STATE_ACCENT[state], `## ${kit.icon(pet.species)} ${petName(pet)}`, keepers, mood.line, note && `\n${note}`)
+  const container = kit.container(STATE_ACCENT[state], `## ${kit.icon(pet.species)} ${petName(pet)}`, keepers, away ? t.trip.awayLine : mood.line, note && `\n${note}`)
     .addMediaGalleryComponents(gallery)
     .addTextDisplayComponents(kit.text(facts.filter(Boolean).join('\n')))
     .addActionRowComponents(kit.buttons(...care))
@@ -73,6 +77,14 @@ export function petPanel(kit: PanelKit, t: Messages, { pet, ref, coaxersNeeded, 
       fifth,
       kit.button(`rename:${id}`, t.buttons.rename, 'rename'),
     ));
+  if (journey) {
+    container.addActionRowComponents(kit.buttons(
+      journey.isWaiting(now)
+        ? kit.button(`trip:open:${id}`, t.trip.welcome, 'heart', ButtonStyle.Success)
+        : kit.button(`open:trip:${id}`, t.buttons.trip, 'trip', ButtonStyle.Primary),
+      kit.button(`open:album:${id}`, t.buttons.album, 'album'),
+    ));
+  }
   return { components: [container], files: [file] };
 }
 

@@ -5,6 +5,7 @@ import {
 } from 'discord.js';
 import { isAsleepAt } from '../../domain/calendar.ts';
 import { HOME_PARTS } from '../../domain/home.ts';
+import type { Trip } from '../../domain/journey.ts';
 import type { Pet } from '../../domain/pet.ts';
 import { isTet } from '../../domain/season.ts';
 import { stageAfter } from '../../domain/stage.ts';
@@ -83,8 +84,11 @@ export class PanelKit {
   }
 
   /** The pet, alive. `reaction` shows what someone just did. */
-  animation(pet: Pet, now: number, alt: string, reaction?: Reaction) {
-    return this.image({ kind: 'animation', card: this.cardOf(pet, now, pet.outfit), reaction }, alt, 'pet.gif');
+  animation(pet: Pet, now: number, alt: string, reaction?: Reaction, trip?: Readonly<Trip> | null) {
+    const card = this.cardOf(pet, now, pet.outfit);
+    // Away from home it looks the way it left.
+    if (trip) Object.assign(card, { place: trip.place, species: trip.species, stage: trip.stage, outfit: { ...trip.outfit }, tet: false });
+    return this.image({ kind: 'animation', card, reaction }, alt, 'pet.gif');
   }
 
   /** A still picture, for pages where people compare things. `outfit` allows trying on other items. */
