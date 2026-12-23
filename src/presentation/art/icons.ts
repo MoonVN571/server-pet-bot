@@ -1,9 +1,11 @@
 import { createCanvas } from '@napi-rs/canvas';
+import { SOUVENIR_IDS, type SouvenirId } from '../../domain/places.ts';
 import { SPECIES, type Species } from '../../domain/species.ts';
 import { ITEM_IDS, type ItemId } from '../../domain/wardrobe.ts';
 import { at, box, COLORS as C, ellipse, grain, heart, poly, shape, spiral, withRim, type Ctx, type Path } from './brush.ts';
 import { drawCollarAndPaws, drawCreature, type Mood } from './creature.ts';
 import { ITEM_ART } from './items.ts';
+import { SOUVENIR_ART } from './souvenirs.ts';
 
 const SIZE = 128;
 /** Emojis are shown at about 22 px, so lines are thicker than on the big drawings and nothing is carved. */
@@ -233,6 +235,23 @@ const ICONS = {
     shape(ctx, (c) => { c.moveTo(-14, 36); c.quadraticCurveTo(0, 44, 14, 36); }, { stroke: C.red, width: 5 });
   },
 
+  trip: (ctx) => { // a cloth bundle on a stick
+    ink(ctx, poly([[-50, 50], [44, -44]], false), 14);
+    shape(ctx, poly([[-50, 50], [44, -44]], false), { stroke: C.copper, width: 6 });
+    solid(ctx, (c) => { c.moveTo(18, -20); c.bezierCurveTo(-24, -20, -22, 34, 14, 40); c.bezierCurveTo(50, 40, 62, -4, 18, -20); c.closePath(); }, C.red);
+    for (const [x, y] of [[4, 6], [24, 2], [14, 22], [34, 18]] as const) shape(ctx, ellipse(x, y, 4.5), { fill: C.paper, stroke: null });
+    for (const side of [-1, 1]) solid(ctx, (c) => { c.moveTo(18, -20); c.quadraticCurveTo(18 + side * 12, -48, 18 + side * 28, -34); c.quadraticCurveTo(18 + side * 24, -18, 18, -20); c.closePath(); }, C.red, 6);
+  },
+  album: (ctx) => {
+    at(ctx, -8, -4, 1, () => solid(ctx, box(-36, -42, 72, 84, 5), C.leaf), -0.16);
+    at(ctx, 6, 2, 1, () => {
+      solid(ctx, box(-36, -44, 72, 88, 4), C.white);
+      solid(ctx, box(-26, -34, 52, 48, 2), C.gold, 5);
+      shape(ctx, ellipse(10, -20, 8), { fill: C.red, stroke: null });
+      shape(ctx, (c) => { c.moveTo(-24, 12); c.lineTo(-24, 0); c.lineTo(-8, -14); c.lineTo(6, 4); c.lineTo(14, -4); c.lineTo(24, 6); c.lineTo(24, 12); c.closePath(); }, { fill: C.leaf, width: 3.5 });
+      shape(ctx, heart(0, 29, 7), { fill: C.red, stroke: null });
+    }, 0.08);
+  },
   first: medal(C.gold, C.red),
   second: medal(C.stonePale, C.leaf),
   third: medal(C.copper, C.paperDeep),
@@ -264,12 +283,13 @@ const ITEM_FRAME: Record<ItemId, readonly [x: number, y: number, scale: number]>
 
 const SPECIES_ICONS = Object.fromEntries(SPECIES.map((species) => [species, speciesIcon(species)])) as Record<Species, Draw>;
 
-export type IconId = keyof typeof ICONS | ItemId | Species;
-export const ICON_IDS: IconId[] = [...(Object.keys(ICONS) as (keyof typeof ICONS)[]), ...ITEM_IDS, ...SPECIES];
+export type IconId = keyof typeof ICONS | ItemId | Species | SouvenirId;
+export const ICON_IDS: IconId[] = [...(Object.keys(ICONS) as (keyof typeof ICONS)[]), ...ITEM_IDS, ...SPECIES, ...SOUVENIR_IDS];
 
 function draw(ctx: Ctx, id: IconId): void {
   if (id in ICONS) return ICONS[id as keyof typeof ICONS](ctx);
   if (id in SPECIES_ICONS) return SPECIES_ICONS[id as Species](ctx);
+  if (id in SOUVENIR_ART) return SOUVENIR_ART[id as SouvenirId](ctx);
   const item = id as ItemId;
   const [x, y, scale] = ITEM_FRAME[item];
   at(ctx, -x * scale, -y * scale, scale, () => ITEM_ART[item](ctx));

@@ -13,6 +13,11 @@ const FALLBACK: Record<IconId, string> = {
   flowerGarland: '🌺', pearlNecklace: '📿', raincoat: '🧥', overalls: '👖', starShirt: '👕', backpack: '🎒', kite: '🪁', cape: '🦸', wings: '🪽',
   palmFan: '🪭', balloon: '🎈', milkTea: '🧋', starLantern: '🌟', hearts: '💞', blossoms: '🌼', fireflies: '✨',
   lotusLeaf: '🍃', divingMask: '🤿', woolSweater: '🧶', courtRobe: '🥻', fruitBasket: '🧺', bambooBasket: '🎍', silkLantern: '🏮', seaBubbles: '🫧',
+  trip: '🎒', album: '📔',
+  lotusSeeds: '🫘', lotusPod: '🪷', littleSampan: '🛶', goldenLotus: '🌼', paperLantern: '🏮', clayToy: '🪆', potteryCup: '🍵', waterLantern: '🪔',
+  pineCone: '🌲', strawberryJam: '🍓', artichoke: '🥬', blueHydrangea: '💠', pineapple: '🍍', samplePole: '🎋', woodenBoat: '⛵', silverOar: '🥄',
+  brocadeCloth: '🧵', bambooFlute: '🪈', chestnuts: '🌰', wildOrchid: '🌸', sesameCandy: '🍬', poemHat: '👒', paperFan: '🪭', jadeSeal: '🟢',
+  seaSnail: '🐚', pebble: '🪨', whitePearl: '⚪', blackPearl: '⚫', whiteSand: '🏖️', pepper: '🫛', roseMyrtle: '🫐', messageBottle: '🍾',
   brokenVase: '🏺', lostCoin: '🪙', angryCat: '🐈', suddenRain: '🌧️', foodTruck: '🍜',
   first: '🥇', second: '🥈', third: '🥉',
 };
