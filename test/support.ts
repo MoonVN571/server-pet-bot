@@ -6,6 +6,7 @@ import { Guild, type GuildSnapshot } from '../src/domain/guild.ts';
 import type { Invite } from '../src/domain/invite.ts';
 import { Member, type MemberSnapshot } from '../src/domain/member.ts';
 import { Pet, type PetSnapshot, type PetStats } from '../src/domain/pet.ts';
+import type { Photo } from '../src/domain/photo.ts';
 import { User, type UserSnapshot } from '../src/domain/user.ts';
 import { InteractionContext } from '../src/presentation/context.ts';
 import type { View } from '../src/presentation/panels/kit.ts';
@@ -38,6 +39,8 @@ export function memoryStore(): Store {
   const couples = table<CoupleSnapshot, Couple>(Couple.restore);
   const invites = new Map<string, Invite>();
   const diary: Activity[] = [];
+  const album = new Map<string, Photo>();
+  const photosOf = (coupleId: string) => [...album.values()].filter((p) => p.coupleId === coupleId).sort((a, b) => b.number - a.number);
   const openWith = (userId: string) => [...couples.rows.values()].find((c) => c.open && c.members.includes(userId));
   return {
     pets,
@@ -68,6 +71,12 @@ export function memoryStore(): Store {
       findFrom: async (userId) => structuredClone(invites.get(userId) ?? null),
       save: async (invite) => void invites.set(invite.from, structuredClone(invite)),
       delete: async (userId) => void invites.delete(userId),
+    },
+    photos: {
+      save: async (photo) => void album.set(`${photo.coupleId}:${photo.number}`, structuredClone(photo)),
+      find: async (coupleId, number) => structuredClone(album.get(`${coupleId}:${number}`) ?? null),
+      list: async (coupleId, skip, limit) => structuredClone(photosOf(coupleId).slice(skip, skip + limit)),
+      count: async (coupleId) => photosOf(coupleId).length,
     },
     activities: {
       add: async (activity) => void diary.push(structuredClone(activity)),

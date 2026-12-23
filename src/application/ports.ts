@@ -4,6 +4,7 @@ import type { Guild } from '../domain/guild.ts';
 import type { Invite } from '../domain/invite.ts';
 import type { Member } from '../domain/member.ts';
 import type { Pet } from '../domain/pet.ts';
+import type { Photo } from '../domain/photo.ts';
 import type { User } from '../domain/user.ts';
 
 // Interfaces owned by the application and implemented by outer layers (dependency inversion).
@@ -63,6 +64,15 @@ export interface ActivityRepository {
   /** Newest first. */
   recent(coupleId: string, limit: number): Promise<Activity[]>;
   since(coupleId: string, from: number): Promise<Activity[]>;
+}
+
+export interface PhotoRepository {
+  /** Saving the same photo again changes nothing. */
+  save(photo: Photo): Promise<void>;
+  find(coupleId: string, number: number): Promise<Photo | null>;
+  /** Newest first. */
+  list(coupleId: string, skip: number, limit: number): Promise<Photo[]>;
+  count(coupleId: string): Promise<number>;
 }
 
 /** Returns a number in [0, 1), like Math.random. */

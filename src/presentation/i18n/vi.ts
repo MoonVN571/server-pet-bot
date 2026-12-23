@@ -196,6 +196,7 @@ export const vi: Messages = {
     lossLeft: (coins) => `Hôm nay bạn còn được thua tối đa ${coins} của quỹ chung.`,
     lostEnough: 'Cược mức này có thể vượt số xu quỹ chung mỗi người được thua trong ngày. Giảm mức cược hoặc mai chơi tiếp nha.',
   },
+  places: { dongThap: 'Đồng Tháp', hoiAn: 'Hội An', daLat: 'Đà Lạt', caiRang: 'Chợ nổi Cái Răng', saPa: 'Sa Pa', hue: 'Huế', haLong: 'Hạ Long', phuQuoc: 'Phú Quốc' },
   activity: {
     title: 'Hoạt động',
     today: 'Hôm nay',
@@ -228,6 +229,9 @@ export const vi: Messages = {
     species: (species) => `đổi pet thành: ${species}`,
     luckyMoney: (coins) => `mở bao lì xì: ${coins} xu`,
     dice: (change) => (change > 0 ? `chơi bầu cua ăn ${change} xu` : `chơi bầu cua mất ${-change} xu`),
+    depart: (place) => `cho pet đi ${place}`,
+    packed: (place) => `gửi thêm hành lý đi ${place}`,
+    welcome: (place) => `đón pet về từ ${place}`,
     evolved: (stage) => `giúp pet tiến hóa: ${stage}`,
   },
   profile: {

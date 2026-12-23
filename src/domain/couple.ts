@@ -1,6 +1,7 @@
 import { Bond, type BondSnapshot } from './bond.ts';
 import { DAY, HOUR, MINUTE } from './calendar.ts';
 import type { Invite, Relation } from './invite.ts';
+import { Journey, type JourneySnapshot } from './journey.ts';
 import type { Pause } from './pet.ts';
 import type { Purse } from './purse.ts';
 import { SPECIES, type Species } from './species.ts';
@@ -37,6 +38,7 @@ export interface CoupleSnapshot {
   returnVotes: string[];
   createdAt: number;
   bond: BondSnapshot;
+  journey: JourneySnapshot;
 }
 
 /** Two people with equal rights who raise one pet and share one fund. */
@@ -47,13 +49,15 @@ export class Couple implements Purse {
     return new Couple({
       id, members: [invite.from, invite.to], relation: invite.relation, phase: 'choosing', open: true,
       picks: {}, fateVotes: [], nameIdea: null, coins: 0, wish: null, speciesWish: null, lastCare: null, remindedAt: {},
-      pauses: [], leavingSince: null, returnVotes: [], createdAt: now, bond: Bond.fresh(now),
+      pauses: [], leavingSince: null, returnVotes: [], createdAt: now, bond: Bond.fresh(now), journey: Journey.fresh(),
     });
   }
 
   static restore(snapshot: CoupleSnapshot): Couple {
-    // Couples from before 4.1 have no bond yet.
-    return new Couple(structuredClone({ ...snapshot, bond: snapshot.bond ?? Bond.fresh(snapshot.createdAt), speciesWish: snapshot.speciesWish ?? null }));
+    // Older couples have no bond (before 4.1) or journey (before 5.0) yet.
+    return new Couple(structuredClone({
+      ...snapshot, bond: snapshot.bond ?? Bond.fresh(snapshot.createdAt), journey: snapshot.journey ?? Journey.fresh(), speciesWish: snapshot.speciesWish ?? null,
+    }));
   }
 
   get id() { return this.data.id; }
@@ -72,6 +76,7 @@ export class Couple implements Purse {
   get returnVotes(): readonly string[] { return this.data.returnVotes; }
   get createdAt() { return this.data.createdAt; }
   get bond(): Bond { return new Bond(this.data.bond, this.data.members); }
+  get journey(): Journey { return new Journey(this.data.journey); }
   /** When a couple that is leaving can no longer come back. */
   get endsAt(): number | null { return this.data.leavingSince === null ? null : this.data.leavingSince + CHANGE_OF_MIND; }
 
@@ -173,6 +178,7 @@ export class Couple implements Purse {
     this.data.returnVotes = [];
     this.data.wish = null;
     this.data.speciesWish = null;
+    this.data.coins += this.journey.cancel(now);
     this.data.pauses.push({ from: now, to: null });
   }
 

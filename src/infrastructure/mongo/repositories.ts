@@ -1,6 +1,6 @@
 import { MongoServerError, type Collection, type OptionalUnlessRequiredId } from 'mongodb';
 import type {
-  ActivityRepository, CoupleRepository, GuildRepository, InviteRepository, MemberRepository, PetRepository, UserRepository,
+  ActivityRepository, CoupleRepository, GuildRepository, InviteRepository, MemberRepository, PetRepository, PhotoRepository, UserRepository,
 } from '../../application/ports.ts';
 import type { Activity } from '../../domain/activity.ts';
 import { DAY } from '../../domain/calendar.ts';
@@ -9,6 +9,7 @@ import { Guild, type GuildSnapshot } from '../../domain/guild.ts';
 import { expiryOf, type Invite } from '../../domain/invite.ts';
 import { Member, type MemberSnapshot } from '../../domain/member.ts';
 import { Pet, type PetSnapshot } from '../../domain/pet.ts';
+import type { Photo } from '../../domain/photo.ts';
 import { User, type UserSnapshot } from '../../domain/user.ts';
 import { fromDocument, toDocument, type Document } from './documents.ts';
 
@@ -115,6 +116,31 @@ export class MongoInviteRepository implements InviteRepository {
 
   async delete(userId: string): Promise<void> {
     await this.collection.deleteOne({ _id: userId });
+  }
+}
+
+export interface PhotoDocument extends Photo {
+  /** Couple and number, so the same photo cannot be stored twice. */
+  _id: string;
+}
+
+export class MongoPhotoRepository implements PhotoRepository {
+  constructor(private readonly collection: Collection<PhotoDocument>) {}
+
+  async save(photo: Photo): Promise<void> {
+    await this.collection.replaceOne({ _id: `${photo.coupleId}:${photo.number}` }, photo, { upsert: true });
+  }
+
+  find(coupleId: string, number: number): Promise<Photo | null> {
+    return this.collection.findOne<Photo>({ _id: `${coupleId}:${number}` }, { projection: { _id: 0 } });
+  }
+
+  list(coupleId: string, skip: number, limit: number): Promise<Photo[]> {
+    return this.collection.find({ coupleId }).sort({ number: -1 }).skip(skip).limit(limit).project<Photo>({ _id: 0 }).toArray();
+  }
+
+  count(coupleId: string): Promise<number> {
+    return this.collection.countDocuments({ coupleId });
   }
 }
 

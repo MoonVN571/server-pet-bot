@@ -4,6 +4,7 @@ import type { Activity } from '../../domain/activity.ts';
 import type { Couple } from '../../domain/couple.ts';
 import { isHomePart } from '../../domain/home.ts';
 import { expiryOf, RELATIONS, type Invite } from '../../domain/invite.ts';
+import { isPlace } from '../../domain/places.ts';
 import { isSpecies, SPECIES, type Species } from '../../domain/species.ts';
 import { SPECIES_CHANGE_PRICE } from '../../domain/couple.ts';
 import type { User } from '../../domain/user.ts';
@@ -168,6 +169,7 @@ function describe(t: Messages, { type, count, detail }: Activity, species: keyof
     case 'species': return t.activity.species(isSpecies(detail) ? t.species[detail] : '');
     case 'luckyMoney': return t.activity.luckyMoney(Number(detail));
     case 'dice': return t.activity.dice(Number(detail));
+    case 'depart': case 'packed': case 'welcome': return t.activity[type](isPlace(detail) ? t.places[detail] : '');
     case 'play': return t.activity.play(detail === 'guessed');
     case 'rename': return `${t.activity.types.rename}: ${escapeMarkdown(detail ?? '')}`;
     default: return t.activity.types[type];

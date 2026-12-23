@@ -197,6 +197,7 @@ export const en = {
     lossLeft: (coins: string) => `You can lose ${coins} more of the shared fund today.`,
     lostEnough: 'That bet could lose more of the shared fund than one person may in a day. Bet less, or come back tomorrow.',
   },
+  places: { dongThap: 'Đồng Tháp', hoiAn: 'Hội An', daLat: 'Đà Lạt', caiRang: 'Cái Răng floating market', saPa: 'Sa Pa', hue: 'Huế', haLong: 'Hạ Long', phuQuoc: 'Phú Quốc' },
   activity: {
     title: 'Activity',
     today: 'Today',
@@ -229,6 +230,9 @@ export const en = {
     species: (species: string) => `turned the pet into: ${species}`,
     luckyMoney: (coins: number) => `opened a red envelope: ${coins} coins`,
     dice: (change: number): string => (change > 0 ? `won ${change} coins at bầu cua` : `lost ${-change} coins at bầu cua`),
+    depart: (place: string) => `sent the pet to ${place}`,
+    packed: (place: string) => `packed for ${place}`,
+    welcome: (place: string) => `welcomed the pet back from ${place}`,
     evolved: (stage: string) => `made it evolve: ${stage}`,
   },
   profile: {

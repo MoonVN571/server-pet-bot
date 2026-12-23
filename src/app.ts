@@ -38,7 +38,7 @@ import { Pages } from './presentation/pages.ts';
 import { PanelKit } from './presentation/panels/kit.ts';
 import { ServerSettings } from './presentation/server-settings.ts';
 import type {
-  ActivityRepository, CoupleRepository, GuildRepository, InviteRepository, MemberRepository, NewId, PetRepository, Random, UserRepository,
+  ActivityRepository, CoupleRepository, GuildRepository, InviteRepository, MemberRepository, NewId, PetRepository, PhotoRepository, Random, UserRepository,
 } from './application/ports.ts';
 import type { ComponentHandler, ModalHandler } from './presentation/contracts.ts';
 import type { Abilities } from './presentation/pages.ts';
@@ -51,6 +51,7 @@ export interface Store {
   couples: CoupleRepository;
   invites: InviteRepository;
   activities: ActivityRepository;
+  photos: PhotoRepository;
 }
 
 export interface Surroundings {
