@@ -290,6 +290,8 @@ export const vi: Messages = {
   wardrobe: {
     title: (pet) => `Tủ đồ của ${pet}`,
     items: {
+      lotusLeaf: 'Lá sen đội đầu', divingMask: 'Kính lặn', woolSweater: 'Áo len', courtRobe: 'Áo Nhật Bình',
+      fruitBasket: 'Giỏ trái cây', bambooBasket: 'Gùi tre', silkLantern: 'Lồng đèn Hội An', seaBubbles: 'Bong bóng biển',
       aoDai: 'Áo dài', redEnvelope: 'Bao lì xì', banhChung: 'Bánh chưng',
       partyHat: 'Nón sinh nhật', conicalHat: 'Nón lá', beanie: 'Mũ len', helmet: 'Nón bảo hiểm', turban: 'Khăn đóng',
       lotusCrown: 'Mũ hoa sen', royalCrown: 'Vương miện',
@@ -302,6 +304,8 @@ export const vi: Messages = {
     },
     slots: { head: 'Mũ nón', eyes: 'Kính', neck: 'Cổ', body: 'Áo quần', back: 'Sau lưng', held: 'Cầm tay', aura: 'Hiệu ứng' },
     outOfSeason: 'Món này chỉ bán dịp Tết.',
+    tripReward: 'Quà phiêu lưu',
+    fromTrips: 'Món này không bán. Gom đủ quà lưu niệm của một nơi để nhận.',
     pickSlot: 'Chọn loại đồ',
     ownedCount: (owned, total) => `Có ${owned}/${total} món`,
     pick: 'Chọn một món để mặc thử',

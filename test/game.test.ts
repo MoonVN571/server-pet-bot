@@ -108,7 +108,7 @@ function suite(label: string, skip: boolean, withStore: (run: (store: Store) => 
     rich.earn(1000);
     await store.couples.save(rich);
     const shelf = textOf(await game.click('a', `wardrobe:slot:${id}`, { values: ['back'] }));
-    assert.match(shelf, /0\/33 owned/);
+    assert.match(shelf, /0\/41 owned/);
     await game.click('a', `wardrobe:buy:${id}:conicalHat`);
     assert.equal(await coins(store, id), 850);
     await game.click('a', `wardrobe:buy:${id}:brocadeVest`);

@@ -257,6 +257,8 @@ const ITEM_FRAME: Record<ItemId, readonly [x: number, y: number, scale: number]>
   backpack: [48, 12, 1.5], kite: [-72, -30, 1.02], cape: [0, 28, 0.78], wings: [0, 0, 0.64],
   palmFan: [-68, 16, 1.4], balloon: [-72, -20, 0.92], milkTea: [-56, 18, 1.5], starLantern: [-70, 10, 1.45],
   aoDai: [0, 34, 0.98], redEnvelope: [-66, 14, 1.6], banhChung: [-68, 24, 1.55],
+  lotusLeaf: [0, -56, 0.98], divingMask: [6, -28, 1.0], woolSweater: [0, 27, 1.2], courtRobe: [0, 32, 0.92],
+  fruitBasket: [52, 2, 1.35], bambooBasket: [52, -2, 1.1], silkLantern: [-70, 4, 1.15], seaBubbles: [0, 4, 1.35],
   hearts: [0, 8, 1.25], blossoms: [2, 8, 1.35], fireflies: [0, 4, 1.4],
 };
 

@@ -1,7 +1,7 @@
 import { ButtonStyle, userMention } from 'discord.js';
 import { CoupleHousehold, type Household } from '../../application/households.ts';
 import { isTet } from '../../domain/season.ts';
-import { inSeason, ITEM_IDS, ITEMS, itemsFor, NEEDS_CONSENT_FROM, SLOTS, type ItemId, type Slot } from '../../domain/wardrobe.ts';
+import { comesFromTrips, isSold, ITEM_IDS, ITEMS, itemsFor, NEEDS_CONSENT_FROM, SLOTS, type ItemId, type Slot } from '../../domain/wardrobe.ts';
 import type { Messages } from '../i18n/index.ts';
 import { encodeRef } from '../refs.ts';
 import { ACCENT, petName, type PanelKit, type View } from './kit.ts';
@@ -22,7 +22,7 @@ export function wardrobePanel(kit: PanelKit, t: Messages, home: Household, now: 
   const outfit = selected ? { ...pet.outfit, [ITEMS[selected].slot]: selected } : pet.outfit;
   const { file, gallery } = kit.picture(pet, now, t.wardrobe.title(pet.name), outfit);
   const statusOf = (item: ItemId) =>
-    pet.isWearing(item) ? t.wardrobe.wearing : pet.owns(item) ? t.wardrobe.owned
+    pet.isWearing(item) ? t.wardrobe.wearing : pet.owns(item) ? t.wardrobe.owned : comesFromTrips(item) ? t.wardrobe.tripReward
       : `${ITEMS[item].price} ${t.coins}${'season' in ITEMS[item] ? ` · ${t.tet.seasonal}` : ''}`;
 
   const container = kit.container(
@@ -39,12 +39,13 @@ export function wardrobePanel(kit: PanelKit, t: Messages, home: Household, now: 
   if (selected) {
     const { price, slot: place } = ITEMS[selected];
     const asks = home instanceof CoupleHousehold && price >= NEEDS_CONSENT_FROM;
-    const sold = inSeason(selected, isTet(now));
+    const sold = isSold(selected, isTet(now));
+    // A reward has no price, so there is no button until the pet owns it.
     const action = pet.owns(selected)
       ? kit.button(`wardrobe:wear:${id}:${selected}`, pet.isWearing(selected) ? t.buttons.takeOff : t.buttons.putOn, selected, pet.isWearing(selected) ? ButtonStyle.Secondary : ButtonStyle.Primary)
       : kit.button(`wardrobe:buy:${id}:${selected}`, asks ? t.wardrobe.ask(price) : t.wardrobe.buy(price), 'lostCoin', ButtonStyle.Success, coins < price || !sold);
-    container.addActionRowComponents(kit.buttons(action));
-    if (!pet.owns(selected) && !sold) container.addTextDisplayComponents(kit.text(`-# ${t.wardrobe.outOfSeason}`));
+    if (pet.owns(selected) || !comesFromTrips(selected)) container.addActionRowComponents(kit.buttons(action));
+    if (!pet.owns(selected) && !sold) container.addTextDisplayComponents(kit.text(`-# ${comesFromTrips(selected) ? t.wardrobe.fromTrips : t.wardrobe.outOfSeason}`));
     else if (!pet.owns(selected) && coins < price) container.addTextDisplayComponents(kit.text(`-# ${t.home.noCoins}`));
     if (pet.stage.id === 'egg' && (place === 'neck' || place === 'body')) container.addTextDisplayComponents(kit.text(`-# ${t.wardrobe.tooSmall}`));
   }

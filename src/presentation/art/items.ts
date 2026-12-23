@@ -240,9 +240,69 @@ export const ITEM_ART: Record<ItemId, (ctx: Ctx) => void> = {
     }, 0.12);
   },
 
+  // Trip rewards
+  lotusLeaf: (ctx) => {
+    print(ctx, (c) => {
+      c.moveTo(-60, -34); c.bezierCurveTo(-50, -62, -26, -76, 0, -76); c.bezierCurveTo(26, -76, 50, -62, 60, -34);
+      c.quadraticCurveTo(46, -42, 36, -32); c.quadraticCurveTo(24, -42, 12, -34); c.quadraticCurveTo(0, -42, -12, -34); c.quadraticCurveTo(-24, -42, -36, -32); c.quadraticCurveTo(-46, -42, -60, -34); c.closePath();
+    }, C.leaf, 6);
+    for (const x of [-40, -20, 0, 20, 40]) shape(ctx, (c) => { c.moveTo(0, -72); c.quadraticCurveTo(x * 0.7, -62, x, -44); }, { stroke: C.paperDeep, width: 3 });
+    shape(ctx, (c) => { c.moveTo(0, -76); c.quadraticCurveTo(2, -88, 12, -92); }, { width: 9 });
+    shape(ctx, (c) => { c.moveTo(0, -76); c.quadraticCurveTo(2, -88, 12, -92); }, { stroke: C.leaf, width: 4 });
+  },
+  divingMask: (ctx) => {
+    for (const side of [-1, 1]) shape(ctx, poly([[side * 38, -24], [side * 52, -28]], false), { width: 8 });
+    shape(ctx, (c) => { c.moveTo(34, -4); c.quadraticCurveTo(62, 2, 60, -30); c.lineTo(58, -66); }, { width: 12 });
+    shape(ctx, (c) => { c.moveTo(34, -4); c.quadraticCurveTo(62, 2, 60, -30); c.lineTo(58, -66); }, { stroke: C.gold, width: 6 });
+    print(ctx, (c) => { c.moveTo(-34, -42); c.lineTo(34, -42); c.quadraticCurveTo(46, -26, 36, -6); c.quadraticCurveTo(18, -2, 8, -12); c.quadraticCurveTo(0, -18, -8, -12); c.quadraticCurveTo(-18, -2, -36, -6); c.quadraticCurveTo(-46, -26, -34, -42); c.closePath(); }, C.gold, 5.5);
+    shape(ctx, (c) => { c.moveTo(-30, -36); c.lineTo(30, -36); c.quadraticCurveTo(37, -24, 31, -12); c.quadraticCurveTo(18, -9, 10, -18); c.quadraticCurveTo(0, -25, -10, -18); c.quadraticCurveTo(-18, -9, -31, -12); c.quadraticCurveTo(-37, -24, -30, -36); c.closePath(); }, { fill: C.stonePale, width: 4 });
+    for (const x of [-24, 12]) shape(ctx, poly([[x, -20], [x + 8, -31]], false), { stroke: C.white, width: 5 });
+  },
+  woolSweater: (ctx) => {
+    const knit: Path = (c) => { c.moveTo(-31, 4); c.bezierCurveTo(-42, 26, -44, 40, -43, 49); c.lineTo(43, 49); c.bezierCurveTo(44, 40, 42, 26, 31, 4); c.closePath(); };
+    print(ctx, knit, C.leaf, 6);
+    shape(ctx, poly([[-38, 32], [-28, 23], [-18, 32], [-8, 23], [2, 32], [12, 23], [22, 32], [32, 23], [38, 30]], false), { stroke: C.paper, width: 5 });
+    shape(ctx, poly([[-41, 41], [41, 41]], false), { stroke: C.red, width: 5 });
+    print(ctx, box(-26, -2, 52, 13, 6), C.paperDeep, 5);
+    for (const x of [-14, -2, 10]) shape(ctx, poly([[x, 1], [x, 8]], false), { width: 2.6 });
+  },
+  courtRobe: (ctx) => {
+    print(ctx, (c) => { c.moveTo(-30, 2); c.bezierCurveTo(-50, 20, -58, 34, -58, 44); c.lineTo(-38, 48); c.lineTo(-40, 66); c.lineTo(40, 66); c.lineTo(38, 48); c.lineTo(58, 44); c.bezierCurveTo(58, 34, 50, 20, 30, 2); c.closePath(); }, C.gold, 6);
+    print(ctx, box(-15, 0, 30, 40, 2), C.red, 5);
+    for (const y of [10, 21, 32]) shape(ctx, ellipse(0, y, 3.6), { fill: C.paperDeep, stroke: null });
+    for (const side of [-1, 1]) shape(ctx, spiral(side * 28, 30, 8, side, side < 0 ? Math.PI : 0), { stroke: C.red, width: 3.6 });
+    for (const [y, color] of [[53, C.leaf], [60, C.red]] as const) shape(ctx, poly([[-38, y], [38, y]], false), { stroke: color, width: 5 });
+  },
+  fruitBasket: (ctx) => {
+    for (const [x, y, r, fill] of [[40, -14, 13, C.gold], [62, -16, 13, C.red], [52, -28, 12, C.leaf], [74, -6, 10, C.gold]] as const) print(ctx, ellipse(x, y, r), fill, 4.5);
+    print(ctx, poly([[24, -6], [84, -6], [76, 42], [32, 42]]), C.copper, 6);
+    for (const y of [6, 18, 30]) shape(ctx, poly([[28, y], [81, y]], false), { width: 3 });
+    for (const x of [40, 54, 68]) shape(ctx, poly([[x, -4], [x, 40]], false), { width: 3 });
+  },
+  bambooBasket: (ctx) => {
+    for (const [x, turn] of [[40, -0.3], [54, 0.05], [68, 0.4]] as const) at(ctx, x, -34, 1, () => print(ctx, (c) => { c.moveTo(0, 8); c.quadraticCurveTo(-13, -10, 0, -30); c.quadraticCurveTo(13, -10, 0, 8); c.closePath(); }, C.leaf, 4.5), turn);
+    print(ctx, poly([[22, -34], [86, -34], [74, 46], [34, 46]]), C.paperDeep, 6);
+    for (let i = 0; i < 5; i++) {
+      shape(ctx, poly([[26 + i * 12, -32], [38 + i * 8, 44]], false), { width: 2.8 });
+      shape(ctx, poly([[25 + i * 1.8, -20 + i * 14], [83 - i * 1.8, -20 + i * 14]], false), { width: 2.8 });
+    }
+    print(ctx, box(18, -40, 72, 11, 5), C.copper, 5);
+  },
+  silkLantern: (ctx) => {
+    shape(ctx, (c) => { c.moveTo(-42, 46); c.lineTo(-54, -44); c.lineTo(-70, -48); }, { width: 9 });
+    shape(ctx, (c) => { c.moveTo(-42, 46); c.lineTo(-54, -44); c.lineTo(-70, -48); }, { stroke: C.copper, width: 4 });
+    shape(ctx, ellipse(-74, -6, 38), { fill: 'rgba(227,163,44,.3)', stroke: null });
+    shape(ctx, poly([[-74, -48], [-74, -30]], false), { width: 3.5 });
+    print(ctx, ellipse(-74, -6, 25, 22), C.red, 5.5);
+    for (const w of [9, 18]) shape(ctx, ellipse(-74, -6, w, 22), { stroke: C.gold, width: 3 });
+    for (const y of [-29, 15]) print(ctx, box(-85, y, 22, 8, 3), C.gold, 4);
+    for (const x of [-80, -74, -68]) shape(ctx, poly([[x, 25], [x, 40]], false), { stroke: C.red, width: 4 });
+  },
+
   // Auras move around the pet; these are their emblems
   hearts: (ctx) => { for (const [x, y, s] of [[-18, 8, 17], [20, -12, 22], [22, 30, 11]] as const) print(ctx, heart(x, y, s), C.red, 5.5); },
   blossoms: (ctx) => { for (const [x, y, s] of [[-16, -10, 1.9], [24, 14, 1.4], [-14, 34, 1]] as const) at(ctx, x, y, s, () => blossom(ctx)); },
+  seaBubbles: (ctx) => { for (const [x, y, r] of [[-14, 10, 24], [22, -16, 17], [20, 26, 10]] as const) bubble(ctx, x, y, r); },
   fireflies: (ctx) => { for (const [x, y, s] of [[-20, -14, 1.8], [22, -2, 1.4], [-4, 30, 1.2]] as const) at(ctx, x, y, s, () => firefly(ctx, 1)); },
 };
 
@@ -257,6 +317,11 @@ function star(x: number, y: number, r: number): Path {
 function blossom(ctx: Ctx): void {
   for (let p = 0; p < 5; p++) shape(ctx, ellipse(7.5 * Math.cos(p * 1.257 - 1.57), 7.5 * Math.sin(p * 1.257 - 1.57), 6.2), { fill: C.gold, width: 2.8 });
   shape(ctx, ellipse(0, 0, 3.6), { fill: C.red, stroke: null });
+}
+
+function bubble(ctx: Ctx, x: number, y: number, r: number): void {
+  shape(ctx, ellipse(x, y, r), { fill: 'rgba(195,200,189,.75)', width: 4 });
+  shape(ctx, (c) => c.arc(x, y, r * 0.62, Math.PI, Math.PI * 1.5), { stroke: C.white, width: Math.max(2.5, r * 0.2) });
 }
 
 function firefly(ctx: Ctx, light: number): void {
@@ -275,6 +340,7 @@ export function drawAura(ctx: Ctx, outfit: Readonly<Outfit>, tick: number, ticks
     const turn = ((tick + phase) % ticks) / ticks;
     const sway = Math.sin(turn * Math.PI * 2);
     if (aura === 'hearts') at(ctx, x + sway * 4, y - turn * 18, 1, () => print(ctx, heart(0, 0, 6 + 4 * Math.sin(turn * Math.PI)), C.red, 3.8));
+    else if (aura === 'seaBubbles') bubble(ctx, x + sway * 5, y + 10 - turn * 26, 7 + (phase % 3) * 2);
     else if (aura === 'blossoms') at(ctx, x + sway * 7, y - 12 + turn * 26, 0.95, () => blossom(ctx), turn * 1.257);
     else at(ctx, x + sway * 6, y + Math.cos(turn * Math.PI * 2) * 5, 1, () => firefly(ctx, (sway + 1) / 2));
   }

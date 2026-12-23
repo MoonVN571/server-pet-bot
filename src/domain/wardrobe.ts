@@ -43,7 +43,17 @@ export const ITEMS = {
   hearts: { slot: 'aura', price: 400 },
   blossoms: { slot: 'aura', price: 450 },
   fireflies: { slot: 'aura', price: 600 },
-} as const satisfies Record<string, { slot: Slot; price: number; season?: 'tet' }>;
+
+  // Rewards for complete sets of souvenirs, never sold.
+  lotusLeaf: { slot: 'head', price: 0, source: 'trip' },
+  divingMask: { slot: 'eyes', price: 0, source: 'trip' },
+  woolSweater: { slot: 'body', price: 0, source: 'trip' },
+  courtRobe: { slot: 'body', price: 0, source: 'trip' },
+  fruitBasket: { slot: 'back', price: 0, source: 'trip' },
+  bambooBasket: { slot: 'back', price: 0, source: 'trip' },
+  silkLantern: { slot: 'held', price: 0, source: 'trip' },
+  seaBubbles: { slot: 'aura', price: 0, source: 'trip' },
+} as const satisfies Record<string, { slot: Slot; price: number; season?: 'tet'; source?: 'trip' }>;
 
 /** In a couple, the other person has to agree to anything this expensive. */
 export const NEEDS_CONSENT_FROM = 300;
@@ -53,8 +63,9 @@ export type Outfit = Partial<Record<Slot, ItemId>>;
 
 export const ITEM_IDS = Object.keys(ITEMS) as ItemId[];
 export const isItem = (value: string | undefined): value is ItemId => ITEM_IDS.includes(value as ItemId);
+export const comesFromTrips = (item: ItemId) => 'source' in ITEMS[item];
 /** Seasonal items are sold only in their season; once owned they stay. */
-export const inSeason = (item: ItemId, tet: boolean) => !('season' in ITEMS[item]) || tet;
+export const isSold = (item: ItemId, tet: boolean) => !comesFromTrips(item) && (!('season' in ITEMS[item]) || tet);
 
 export const itemsFor = (slot: Slot): ItemId[] => ITEM_IDS.filter((item) => ITEMS[item].slot === slot);
 

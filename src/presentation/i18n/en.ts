@@ -291,6 +291,8 @@ export const en = {
   wardrobe: {
     title: (pet: string) => `The wardrobe of ${pet}`,
     items: {
+      lotusLeaf: 'Lotus leaf hat', divingMask: 'Diving mask', woolSweater: 'Wool sweater', courtRobe: 'Nhật Bình robe',
+      fruitBasket: 'Fruit basket', bambooBasket: 'Bamboo back basket', silkLantern: 'Hội An lantern', seaBubbles: 'Sea bubbles',
       aoDai: 'Áo dài', redEnvelope: 'Red envelope', banhChung: 'Bánh chưng',
       partyHat: 'Party hat', conicalHat: 'Conical hat', beanie: 'Beanie', helmet: 'Scooter helmet', turban: 'Festive turban',
       lotusCrown: 'Lotus crown', royalCrown: 'Royal crown',
@@ -303,6 +305,8 @@ export const en = {
     },
     slots: { head: 'Hats', eyes: 'Glasses', neck: 'Neck', body: 'Clothes', back: 'On the back', held: 'In the paw', aura: 'Effects' },
     outOfSeason: 'This one is only sold around Tết.',
+    tripReward: 'Trip reward',
+    fromTrips: 'Not for sale. Collect every souvenir of one place to get it.',
     pickSlot: 'Choose a kind',
     ownedCount: (owned: number, total: number) => `${owned}/${total} owned`,
     pick: 'Choose an item to try on',
